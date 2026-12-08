@@ -2,839 +2,153 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Laqta • لقطة</title>
 <style>
-  :root { --bg:#000000; --card:#121212; --text:#f5f5f5; --sub:#a8a8a8; --blue:#0095f6; --border:#262626; --input:#262626; --red:#ff3040; --green:#10b981; }
-  .light-mode { --bg:#ffffff; --card:#fafafa; --text:#000000; --sub:#737373; --blue:#0095f6; --border:#dbdbdb; --input:#efefef; --red:#ff3040; --green:#10b981; }
-  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
-  input, textarea { -webkit-user-select:text; user-select:text; }
-  body { background:var(--bg); color:var(--text); padding-bottom:66px; overflow-x:hidden; }
-  .top-bar { position:sticky; top:0; z-index:50; background:var(--bg); border-bottom:1px solid var(--border); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; }
-  .brand { font-size:24px; font-weight:800; font-style:italic; color:var(--text); }
-  .icon-btn { background:none; border:none; color:var(--text); font-size:21px; cursor:pointer; padding:4px; position:relative; }
-  .badge-dot { position:absolute; top:2px; right:2px; width:8px; height:8px; background:var(--red); border-radius:50%; }
-  .btn-ig { background:var(--blue); color:#fff; border:none; padding:11px 16px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; width:100%; transition:0.2s; }
-  .btn-ig:disabled { opacity:0.35; cursor:not-allowed; }
-  .btn-sec { background:var(--input); color:var(--text); border:none; padding:7px 12px; border-radius:8px; font-weight:600; font-size:12px; cursor:pointer; }
-  input, textarea, select { width:100%; background:var(--input); border:1px solid var(--border); color:var(--text); padding:11px 12px; border-radius:10px; font-size:13px; outline:none; margin-top:8px; }
-  .screen { display:none; max-width:480px; margin:auto; }
-  .screen.active { display:block; }
-  .stories { display:flex; gap:12px; overflow-x:auto; padding:10px 12px; border-bottom:1px solid var(--border); scrollbar-width:none; }
-  .stories::-webkit-scrollbar { display:none; }
-  .story { display:flex; flex-direction:column; align-items:center; min-width:66px; cursor:pointer; }
-  .ring { width:64px; height:64px; border-radius:50%; padding:2.5px; background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); display:flex; align-items:center; justify-content:center; }
-  .ring.add { background:var(--border); }
-  .avatar-in { width:57px; height:57px; border-radius:50%; background:var(--bg); border:2px solid var(--bg); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; }
-  .avatar-in img { width:100%; height:100%; object-fit:cover; }
-  .post { border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:6px; }
-  .post-hdr { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; }
-  .post-media { width:100%; max-height:420px; object-fit:cover; background:#111; display:block; }
-  .post-text-card { padding:26px 18px; background:linear-gradient(135deg,#0f172a,#1e293b); color:#fff; font-size:16px; font-weight:600; line-height:1.6; text-align:center; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
-  .post-actions { display:flex; justify-content:space-between; padding:10px 12px 4px; font-size:21px; }
-  .act-group { display:flex; gap:14px; align-items:center; }
-  .act-btn { background:none; border:none; color:var(--text); font-size:20px; cursor:pointer; display:flex; align-items:center; gap:4px; }
-  .act-btn span { font-size:12px; color:var(--sub); font-weight:600; }
-  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:8px; }
-  .grid-item { aspect-ratio:1/1; background:var(--card); overflow:hidden; display:flex; align-items:center; justify-content:center; padding:6px; text-align:center; font-size:11px; border:1px solid var(--border); }
-  .grid-item img { width:100%; height:100%; object-fit:cover; }
-  .reel-box { position:relative; height:76vh; border-bottom:1px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
-  .reel-bg { font-size:70px; opacity:0.9; }
-  .reel-side { position:absolute; left:12px; bottom:90px; display:flex; flex-direction:column; gap:16px; z-index:10; align-items:center; }
-  .reel-side button { background:rgba(0,0,0,0.45); border:none; color:#fff; width:44px; height:44px; border-radius:50%; font-size:20px; cursor:pointer; }
-  .reel-side span { font-size:11px; color:#fff; font-weight:700; display:block; text-align:center; margin-top:2px; }
-  .reel-info { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent,rgba(0,0,0,0.92)); padding:16px; color:#fff; z-index:5; }
-  .nav-bar { position:fixed; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:10px 0; z-index:50; }
-  .nav-btn { background:none; border:none; color:var(--sub); font-size:22px; cursor:pointer; }
-  .nav-btn.active { color:var(--text); transform:scale(1.1); }
-  .sheet { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:100; align-items:flex-end; justify-content:center; }
-  .sheet.open { display:flex; }
-  .sheet-box { background:var(--card); width:100%; max-width:480px; border-radius:20px 20px 0 0; padding:16px; max-height:86vh; overflow-y:auto; border-top:1px solid var(--border); animation:slideUp 0.25s ease; }
-  @keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
-  .sheet-handle { width:40px; height:4px; background:var(--sub); border-radius:4px; margin:0 auto 14px; opacity:0.5; }
-  .menu-row { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); font-size:14px; cursor:pointer; }
-  .verified { color:#0095f6; font-size:14px; margin:0 3px; }
-  .founder-tag { background:linear-gradient(45deg,#0095f6,#06b6d4); color:#fff; font-size:10px; font-weight:800; padding:2px 6px; border-radius:6px; margin-right:4px; }
-  .filter-bar { display:flex; gap:6px; overflow-x:auto; padding:8px 0; }
-  .f-chip { background:var(--input); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:16px; font-size:11px; white-space:nowrap; cursor:pointer; }
-  .f-chip.active { background:var(--blue); color:#fff; }
-  .f-vivid { filter:saturate(1.6) contrast(1.12); } .f-warm { filter:sepia(0.35) saturate(1.4); } .f-cool { filter:hue-rotate(15deg) saturate(1.2); } .f-dramatic { filter:contrast(1.45); } .f-noir { filter:grayscale(1) contrast(1.3); } .f-beauty { filter:brightness(1.08) contrast(0.95) saturate(1.2); }
-  .tab-switch { display:flex; gap:6px; margin-bottom:12px; background:var(--input); padding:4px; border-radius:10px; }
-  .tab-switch button { flex:1; border:none; background:none; color:var(--sub); padding:8px 4px; border-radius:8px; font-weight:700; font-size:11px; cursor:pointer; }
-  .tab-switch button.active { background:var(--blue); color:#fff; }
-  .msg-bubble { padding:10px 14px; border-radius:16px; margin-bottom:8px; max-width:82%; font-size:13px; line-height:1.5; }
-  .msg-in { background:var(--input); color:var(--text); align-self:flex-start; }
-  .msg-out { background:var(--blue); color:#fff; margin-right:auto; }
+:root{--bg:#000;--card:#121212;--text:#f5f5f5;--sub:#a8a8a8;--blue:#0095f6;--border:#262626;--input:#262626;--red:#ff3040;--green:#10b981}
+.light{--bg:#fff;--card:#fafafa;--text:#000;--sub:#737373;--border:#dbdbdb;--input:#efefef}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+body{background:var(--bg);color:var(--text);padding-bottom:65px;overflow-x:hidden}
+.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:24px;font-weight:800;font-style:italic}
+.btn{background:var(--blue);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.sec{background:var(--input);color:var(--text);border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer}
+input,textarea{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:11px;border-radius:10px;font-size:13px;outline:none;margin-top:8px}
+.scr{display:none;max-width:480px;margin:auto}.scr.act{display:block}
+.stories{display:flex;gap:12px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--border)}
+.ring{width:60px;height:60px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center}
+.av{width:54px;height:54px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700}
+.post{border-bottom:1px solid var(--border);padding-bottom:10px}
+.p-txt{padding:24px 16px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-size:15px;font-weight:600;text-align:center;line-height:1.6}
+.p-img{width:100%;max-height:400px;object-fit:cover;display:block}
+.acts{display:flex;justify-content:space-between;padding:8px 12px;font-size:20px}
+.abtn{background:none;border:none;color:var(--text);font-size:19px;cursor:pointer}
+.abtn span{font-size:12px;color:var(--sub)}
+.reel{position:relative;height:75vh;border-bottom:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.r-side{position:absolute;left:12px;bottom:85px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.r-side button{background:rgba(0,0,0,.5);border:none;color:#fff;width:42px;height:42px;border-radius:50%;font-size:19px}
+.r-inf{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.9));padding:15px;color:#fff}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0;z-index:50}
+.nbtn{background:none;border:none;color:var(--sub);font-size:22px;cursor:pointer}.nbtn.act{color:var(--text);transform:scale(1.1)}
+.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:flex-end;justify-content:center}.sheet.open{display:flex}
+.sbox{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px;max-height:85vh;overflow-y:auto}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:10px;background:var(--input);padding:4px;border-radius:10px}
+.tabs button{flex:1;border:none;background:none;color:var(--sub);padding:7px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer}
+.tabs button.act{background:var(--blue);color:#fff}
+.bub{padding:9px 13px;border-radius:14px;margin-bottom:8px;max-width:82%;font-size:13px}
+.bin{background:var(--input);align-self:flex-start}.bout{background:var(--blue);color:#fff;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:8px}
+.gitem{aspect-ratio:1/1;background:var(--card);display:flex;align-items:center;justify-content:center;padding:5px;font-size:11px;text-align:center;overflow:hidden}
+.gitem img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
+<div class="top" id="hdr" style="display:none"><div class="brand">Laqta</div><div style="display:flex;gap:10px"><button class="abtn" onclick="go('notif')">❤️</button><button class="abtn" onclick="go('chat')">✈️</button><button class="abtn" onclick="op('setS')">☰</button></div></div>
 
-<div class="top-bar" id="mainHeader" style="display:none;">
-  <div class="brand">Laqta</div>
-  <div style="display:flex; gap:10px; align-items:center;">
-    <button class="btn-sec" onclick="toggleLang()" style="padding:4px 8px; font-size:11px;">EN / عربي</button>
-    <button class="icon-btn" onclick="switchTab('notifScreen')">❤️<span id="notifDot" class="badge-dot"></span></button>
-    <button class="icon-btn" onclick="switchTab('chatScreen')">✈️<span class="badge-dot" style="background:var(--blue);"></span></button>
-    <button class="icon-btn" onclick="openSheet('privacySheet')">☰</button>
-  </div>
+<div class="scr act" id="auth" style="padding:20px">
+<div style="text-align:center;margin:20px 0"><div class="brand" style="font-size:38px">Laqta</div><p style="color:var(--sub);font-size:12px;margin-top:5px">احجز يوزرك النادر الآن 💎</p></div>
+<div class="tabs"><button id="tR" class="act" onclick="am('r')">حساب جديد</button><button id="tL" onclick="am('l')">تسجيل الدخول</button></div>
+<div id="bR">
+<input id="rN" placeholder="الاسم الكامل">
+<input id="rU" placeholder="اليوزر (مثال: al)" maxlength="40" dir="ltr" autocomplete="off">
+<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:5px"><span id="rSt" style="color:var(--sub)">اكتب اليوزر للتحقق...</span><span id="rCt" style="color:var(--sub)">0/40</span></div>
+<input id="rP" type="password" placeholder="كلمة المرور (6+ أحرف)">
+<textarea id="rB" rows="2" placeholder="السيرة الذاتية..."></textarea>
+<button class="btn" id="rBtn" onclick="reg()" style="margin-top:12px" disabled>إنشاء حساب جديد</button>
+</div>
+<div id="bL" style="display:none">
+<input id="lU" placeholder="اليوزر" dir="ltr"><input id="lP" type="password" placeholder="كلمة المرور">
+<div id="lSt" style="color:var(--red);font-size:12px;margin-top:5px"></div>
+<button class="btn" onclick="log()" style="margin-top:12px">دخول</button>
+</div></div>
+
+<div class="scr" id="feed"><div class="stories" id="stBar"></div><div style="padding:7px;text-align:center;font-size:11px;color:var(--sub);border-bottom:1px solid var(--border)">🔥 +1,000,000 مستخدم • +2,000 ريلز • Laqta AI 🤖</div><div id="pBox"></div></div>
+<div class="scr" id="search" style="padding:12px"><input placeholder="بحث عن مستخدمين..." oninput="srch(this.value)"><div id="sRes"></div></div>
+<div class="scr" id="create" style="padding:14px"><h3>نشر لقطة ✨</h3><input type="file" accept="image/*" onchange="prev(this)"><img id="pImg" style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px"><textarea id="pCap" rows="3" placeholder="اكتب شيئاً..."></textarea><button class="btn" id="pubB" onclick="pub()" style="margin-top:10px">مشاركة الآن 🚀</button></div>
+<div class="scr" id="reels"><div id="rBox"></div><button class="sec" onclick="rCnt+=8;renR()" style="width:100%;padding:12px">🎬 تحميل المزيد من الريلز (2,000+)</button></div>
+<div class="scr" id="notif" style="padding:14px"><h3>الإشعارات ❤️</h3><div class="row"><span>👑 تم تفعيل امتيازات حسابك بنجاح!</span><span>الآن</span></div><div class="row" onclick="go('chat')"><span>📩 لديك طلبات مراسلة جديدة</span><span style="color:var(--blue)">عرض</span></div></div>
+
+<div class="scr" id="chat" style="padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>الرسائل والمجتمع</strong><button class="sec" onclick="op('grpS')">+ كروب 👥</button></div>
+<div class="tabs"><button id="cAi" class="act" onclick="ct('ai')">مساعد AI 🤖</button><button id="cGr" onclick="ct('gr')">الكروبات 👥</button><button id="cRq" onclick="ct('rq')">الطلبات (<span id="rqN">2</span>)</button></div>
+<div id="pAi"><div id="aiB" style="height:48vh;overflow-y:auto;display:flex;flex-direction:column"><div class="bub bin"><strong>Laqta AI 🤖:</strong> أهلاً بك! اسألني أي شيء أو اطلب نكتة لنتونس ✨</div></div><div style="display:flex;gap:6px"><input id="aiI" placeholder="اكتب للذكاء الاصطناعي..." style="margin:0"><button class="btn" style="width:auto" onclick="ask()">إرسال</button></div></div>
+<div id="pGr" style="display:none"><div id="gLst"></div><div id="gBox" style="display:none;margin-top:8px"><strong id="gTit" style="color:var(--blue);font-size:13px"></strong><div id="gMsg" style="height:35vh;overflow-y:auto;display:flex;flex-direction:column;margin:6px 0"></div><div style="display:flex;gap:6px"><input id="gI" placeholder="رسالة للكروب..." style="margin:0"><button class="btn" style="width:auto" onclick="sGrp()">إرسال</button></div></div></div>
+<div id="pRq" style="display:none"><div id="rqL"></div></div>
 </div>
 
-<div class="screen active" id="authScreen" style="padding:20px;">
-  <div style="display:flex; justify-content:flex-end;">
-    <button class="btn-sec" onclick="toggleLang()" style="font-size:11px;">🌐 العربية / English</button>
-  </div>
-  <div style="text-align:center; margin:18px 0 14px;">
-    <div class="brand" style="font-size:38px;">Laqta</div>
-    <p style="color:var(--sub); font-size:12px; margin-top:6px;">احجز يوزرك النادر (1 إلى 40 حرفاً) قبل الجميع 💎</p>
-  </div>
-  <div class="tab-switch">
-    <button id="btnTabReg" class="active" onclick="toggleAuthMode('reg')">إنشاء حساب جديد</button>
-    <button id="btnTabLog" onclick="toggleAuthMode('log')">تسجيل الدخول</button>
-  </div>
-  <div id="regBox">
-    <input type="text" id="regName" placeholder="الاسم الكامل / Full Name">
-    <input type="text" id="regUser" placeholder="اليوزر الفريد / Username (1-40)" maxlength="40" dir="ltr" autocomplete="off">
-    <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:5px;">
-      <span id="regSt" style="color:var(--sub);">اكتب اليوزر للتحقق...</span>
-      <span id="regCnt" style="color:var(--sub);">0 / 40</span>
-    </div>
-    <input type="password" id="regPass" placeholder="كلمة المرور / Password (6+ أحرف)">
-    <textarea id="regBio" rows="2" placeholder="السيرة الذاتية / Bio..."></textarea>
-    <button class="btn-ig" id="regBtn" onclick="registerUser()" style="margin-top:12px;" disabled>إنشاء حساب جديد</button>
-  </div>
-  <div id="logBox" style="display:none;">
-    <input type="text" id="logUser" placeholder="اسم المستخدم / Username" dir="ltr">
-    <input type="password" id="logPass" placeholder="كلمة المرور / Password">
-    <div id="logSt" style="font-size:11px; color:var(--red); margin-top:6px;"></div>
-    <button class="btn-ig" id="logBtn" onclick="loginUser()" style="margin-top:12px;">دخول إلى لقطة</button>
-  </div>
+<div class="scr" id="prof" style="padding:14px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:18px;font-weight:700"><span id="pLck" style="display:none">🔒</span> <span id="pUsr"></span> <span id="pVer" style="display:none;color:var(--blue)">☑️</span> <span id="pFnd" style="display:none;background:var(--blue);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px">المؤسس</span></div><button class="abtn" onclick="op('setS')">☰</button></div>
+<div style="display:flex;align-items:center;gap:16px"><div style="width:74px;height:74px;border-radius:50%;background:linear-gradient(45deg,#0095f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:32px">👤</div><div style="flex:1;display:flex;justify-content:space-around;text-align:center"><div><strong id="sP">0</strong><div style="font-size:11px;color:var(--sub)">منشورات</div></div><div><strong id="sF">0</strong><div style="font-size:11px;color:var(--sub)">متابِعون</div></div><div><strong id="sG">0</strong><div style="font-size:11px;color:var(--sub)">أتابعهم</div></div></div></div>
+                                                                               <div style="margin-top:10px"><strong id="pNam" style="font-size:14px"></strong><p id="pBio" style="font-size:12px;color:var(--sub);margin-top:4px"></p></div>
+<div class="grid" id="pGrd"></div>
 </div>
 
-<div class="screen" id="feedScreen">
-  <div class="stories" id="storiesBar"></div>
-  <div style="background:var(--card); border-bottom:1px solid var(--border); padding:8px; text-align:center; font-size:11px; color:var(--sub);">🔥 مجتمع لقطة: +1,000,000 مستخدم • +2,000 ريلز • Laqta AI 🤖</div>
-  <div id="postsBox"></div>
+<div class="nav" id="nav" style="display:none">
+<button class="nbtn act" onclick="go('feed',this)">🏠</button>
+<button class="nbtn" onclick="go('search',this)">🔍</button>
+<button class="nbtn" onclick="go('create',this)">➕</button>
+<button class="nbtn" onclick="go('reels',this)">🎬</button>
+<button class="nbtn" onclick="go('prof',this)">👤</button>
 </div>
 
-<div class="screen" id="notifScreen" style="padding:14px;">
-  <h3 style="margin-bottom:12px;">الإشعارات والتفاعلات ❤️</h3>
-  <div id="notifList"></div>
-</div>
-
-<div class="screen" id="searchScreen" style="padding:12px;">
-  <input type="text" id="searchInp" placeholder="ابحث عن مستخدمين أو كروبات..." oninput="searchUsers(this.value)">
-  <div style="font-size:11px; color:var(--sub); margin:8px 0;">الحسابات المقترحة لك:</div>
-  <div id="searchResults"></div>
-</div>
-
-<div class="screen" id="createScreen" style="padding:14px;">
-  <h3 style="margin-bottom:10px;">نشر لقطة أو ريل جديد ✨</h3>
-  <div class="tab-switch">
-    <button id="typePostBtn" class="active" onclick="setCreateType('post')">منشور 🖼️</button>
-    <button id="typeReelBtn" onclick="setCreateType('reel')">ريلز 🎬</button>
-  </div>
-  <input type="file" id="mediaFile" accept="image/*" onchange="previewMedia(this)">
-  <div id="previewWrap" style="margin-top:10px; text-align:center;">
-    <img id="prevImg" style="display:none; width:100%; max-height:260px; object-fit:cover; border-radius:10px;">
-    <div id="imgFilters" style="display:none;">
-      <div class="filter-bar">
-        <button class="f-chip active" onclick="setFilter('',this)">Normal</button>
-        <button class="f-chip" onclick="setFilter('f-vivid',this)">Vivid</button>
-        <button class="f-chip" onclick="setFilter('f-warm',this)">Warm</button>
-        <button class="f-chip" onclick="setFilter('f-cool',this)">Cool</button>
-        <button class="f-chip" onclick="setFilter('f-dramatic',this)">Dramatic</button>
-        <button class="f-chip" onclick="setFilter('f-noir',this)">Noir</button>
-        <button class="f-chip" onclick="setFilter('f-beauty',this)">Beauty ✨</button>
-      </div>
-    </div>
-  </div>
-  <textarea id="postCap" rows="3" placeholder="اكتب شرحاً أو خاطرة... / Write a caption..."></textarea>
-  <button class="btn-ig" id="pubBtn" onclick="publish()" style="margin-top:10px;">مشاركة الآن 🚀</button>
-</div>
-
-<div class="screen" id="reelsScreen">
-  <div id="reelsBox"></div>
-  <div style="padding:16px; text-align:center;">
-    <button class="btn-sec" onclick="loadMoreReels()" style="width:100%; padding:12px;">🎬 تحميل المزيد من الريلز (2,000+ متاح)</button>
-  </div>
-</div>
-
-<!-- قسم الرسائل: الذكاء الاصطناعي + الكروبات + طلبات المراسلة -->
-<div class="screen" id="chatScreen" style="padding:12px;">
-  <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
-    <strong>الرسائل والمجتمع ✈️</strong>
-    <button class="btn-sec" onclick="openSheet('newGroupSheet')" style="font-size:11px;">+ إنشاء كروب 👥</button>
-  </div>
-  <div class="tab-switch" style="margin-top:10px;">
-    <button id="chatTabAi" class="active" onclick="switchChatTab('ai')">مساعد AI 🤖</button>
-    <button id="chatTabGroups" onclick="switchChatTab('groups')">الكروبات 👥</button>
-    <button id="chatTabReq" onclick="switchChatTab('req')">طلبات المراسلة <span id="reqBadge" style="background:var(--red);color:#fff;padding:1px 5px;border-radius:10px;font-size:10px;">2</span></button>
-  </div>
-
-  <!-- تبويب الذكاء الاصطناعي -->
-  <div id="paneAi">
-    <div id="aiChatBox" style="height:50vh; overflow-y:auto; padding:8px 0; display:flex; flex-direction:column;">
-      <div class="msg-bubble msg-in"><strong>Laqta AI 🤖:</strong> أهلاً بك في لقطة! أنا مساعدك الذكي، اسألني أي شيء أو اطلب نكتة أو نصيحة لنتونس معاً ✨</div>
-    </div>
-    <div style="display:flex; gap:6px; margin-top:8px;">
-      <input type="text" id="aiInp" placeholder="تحدث مع الذكاء الاصطناعي..." style="margin:0;">
-      <button class="btn-ig" style="width:auto;" onclick="askAi()">إرسال</button>
-    </div>
-  </div>
-
-  <!-- تبويب الكروبات -->
-  <div id="paneGroups" style="display:none;">
-    <div id="groupsList" style="margin-bottom:10px;"></div>
-    <div id="activeGroupBox" style="display:none; border-top:1px solid var(--border); padding-top:8px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <strong id="activeGroupTitle" style="font-size:13px; color:var(--blue);"></strong>
-        <button class="btn-sec" onclick="document.getElementById('activeGroupBox').style.display='none'" style="font-size:10px;">رجوع</button>
-      </div>
-      <div id="groupMsgs" style="height:36vh; overflow-y:auto; padding:6px 0; display:flex; flex-direction:column;"></div>
-      <div style="display:flex; gap:6px; margin-top:6px;">
-        <input type="text" id="groupInp" placeholder="رسالة للكروب..." style="margin:0;">
-        <button class="btn-ig" style="width:auto;" onclick="sendGroupMsg()">إرسال</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- تبويب طلبات المراسلة -->
-  <div id="paneReq" style="display:none;">
-    <div style="font-size:11px; color:var(--sub); margin-bottom:8px;">📩 رسائل من أشخاص لست صديقاً معهم (لا تتابعهم):</div>
-    <div id="reqList"></div>
-  </div>
-</div>
-
-<!-- البروفايل -->
-<div class="screen" id="profileScreen">
-  <div style="padding:14px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <div style="font-size:18px; font-weight:700; display:flex; align-items:center; gap:4px;">
-        <span id="privateLockIcon" style="display:none;">🔒</span>
-        <span id="topProfUser">username</span>
-        <span id="profVerBadge" class="verified" style="display:none;">☑️</span>
-        <span id="founderBadge" class="founder-tag" style="display:none;">المؤسس 💎</span>
-      </div>
-      <div style="display:flex; gap:12px;">
-        <button class="icon-btn" onclick="switchTab('createScreen')">➕</button>
-        <button class="icon-btn" onclick="openSheet('privacySheet')">☰</button>
-      </div>
-    </div>
-    <div style="display:flex; align-items:center; gap:18px;">
-      <img id="profPic" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23262626'/%3E%3Ctext x='50' y='64' font-size='42' text-anchor='middle' fill='white'%3E👤%3C/text%3E%3C/svg%3E" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:2px solid var(--blue);">
-      <div style="flex:1; display:flex; justify-content:space-around; text-align:center;">
-        <div><strong id="stPosts" style="font-size:16px;">0</strong><div style="font-size:12px; color:var(--sub);">منشورات</div></div>
-        <div><strong id="stFollowers" style="font-size:16px;">0</strong><div style="font-size:12px; color:var(--sub);">متابِعون</div></div>
-        <div><strong id="stFollowing" style="font-size:16px;">0</strong><div style="font-size:12px; color:var(--sub);">أتابعهم</div></div>
-      </div>
-    </div>
-    <div style="margin-top:10px;"><strong id="profName" style="font-size:14px;"></strong><p id="profBio" style="font-size:13px; margin-top:4px; color:var(--sub);"></p></div>
-    <div style="display:flex; gap:6px; margin-top:12px;">
-      <button class="btn-sec" style="flex:1;" onclick="openSheet('editSheet')">تعديل الملف</button>
-      <button class="btn-sec" style="flex:1;" onclick="openSheet('privacySheet')">الخصوصية 🔒</button>
-    </div>
-  </div>
-  <div style="display:flex; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
-    <div style="flex:1; text-align:center; padding:10px; border-bottom:2px solid var(--text);">⊞ منشوراتي</div>
-    <div style="flex:1; text-align:center; padding:10px; color:var(--sub);" onclick="switchTab('reelsScreen')">🎬 الريلز</div>
-  </div>
-  <div class="grid-3" id="profGrid"></div>
-</div>
-
-<div class="nav-bar" id="bottomNav" style="display:none;">
-  <button class="nav-btn active" onclick="switchTab('feedScreen',this)">🏠</button>
-  <button class="nav-btn" onclick="switchTab('searchScreen',this)">🔍</button>
-  <button class="nav-btn" onclick="switchTab('createScreen',this)">➕</button>
-  <button class="nav-btn" onclick="switchTab('reelsScreen',this)">🎬</button>
-  <button class="nav-btn" onclick="switchTab('profileScreen',this)">👤</button>
-</div>
-<!-- النوافذ المنبثقة (التعليقات، إنشاء كروب، الإعدادات، تعديل الملف) -->
-<div class="sheet" id="commentsSheet" onclick="if(event.target===this)closeSheet('commentsSheet')">
-  <div class="sheet-box">
-    <div class="sheet-handle"></div>
-    <h4 style="text-align:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">التعليقات 💬</h4>
-    <div id="commentsList" style="max-height:48vh; overflow-y:auto;"></div>
-    <div style="display:flex; gap:8px; margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
-      <input type="text" id="newCommentInp" placeholder="أضف تعليقاً..." style="margin:0;">
-      <button class="btn-ig" style="width:auto;" onclick="submitComment()">نشر</button>
-    </div>
-  </div>
-</div>
-
-<div class="sheet" id="newGroupSheet" onclick="if(event.target===this)closeSheet('newGroupSheet')">
-  <div class="sheet-box">
-    <div class="sheet-handle"></div>
-    <h4 style="margin-bottom:10px;">إنشاء كروب جديد 👥</h4>
-    <input type="text" id="newGroupName" placeholder="اسم الكروب (مثال: عشاق التصوير 📸)">
-    <input type="text" id="newGroupDesc" placeholder="وصف قصير للكروب...">
-    <button class="btn-ig" style="margin-top:12px;" onclick="createGroup()">إنشاء الكروب الآن</button>
-  </div>
-</div>
-
-<div class="sheet" id="editSheet" onclick="if(event.target===this)closeSheet('editSheet')">
-  <div class="sheet-box">
-    <div class="sheet-handle"></div>
-    <h4 style="margin-bottom:10px;">تعديل الملف الشخصي</h4>
-    <input type="text" id="edName" placeholder="الاسم الظاهر">
-    <textarea id="edBio" rows="2" placeholder="السيرة الذاتية"></textarea>
-    <button class="btn-ig" style="margin-top:12px;" onclick="saveProfileEdit()">حفظ التغييرات</button>
-  </div>
-</div>
-
-<div class="sheet" id="privacySheet" onclick="if(event.target===this)closeSheet('privacySheet')">
-  <div class="sheet-box">
-    <div class="sheet-handle"></div>
-    <h4 style="margin-bottom:10px;">الخصوصية والإعدادات ⚙️</h4>
-    <div class="menu-row" onclick="togglePrivateAccount()">
-      <span>حالة الحساب (خاص 🔒 / عام 🌍)</span>
-      <strong id="accPrivacyLabel" style="color:var(--blue);">عام 🌍</strong>
-    </div>
-    <div class="menu-row" onclick="toggleTheme()">
-      <span>تبديل الوضع الليلي / النهاري 🌓</span>
-      <span>تغيير</span>
-    </div>
-    <div class="menu-row" onclick="logoutUser()" style="color:var(--red);">
-      <span>تسجيل الخروج</span>
-      <span>🚪</span>
-    </div>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
-  import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, onSnapshot, updateDoc, increment, arrayUnion, serverTimestamp } from "https://gstatic.com";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBF4gJNOf_0dKc_hlywHbtYLD9ebvQA2wk",
-    authDomain: "https://firebaseapp.com",
-    projectId: "laqta-1e281",
-    storageBucket: "laqta-1e281.firebasestorage.app",
-    messagingSenderId: "51819608738",
-    appId: "1:51819608738:web:7541a4d2e18fe7faf7f5fb"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  let currentUser = null;
-  let allPosts = [];
-  let activeCommentPostId = null;
-  let curMedia = { type: "post", src: "", filter: "" };
-  let isUserValid = false;
-  let checkTimeout = null;
-  let virtualReelsCount = 12;
-
-  const sampleNames = ["سارة الأحمد","كريم الشامي","نور الهدى","طارق العلي","ليان الحسن","عمر الفاروق","ريم المحمد","زيد السالم","ميار خالد","فارس النجار"];
-  const sampleHandles = ["sara","karim","noor","tariq","layan","omar","reem","zaid","mayar","fares"];
-  const reelThemes = [
-    { bg:"linear-gradient(135deg,#0f2027,#203a43,#2c5364)", icon:"🌊", text:"هدوء البحر وجمال الأمواج وقت الغروب ✨ #لقطة #ريلز" },
-    { bg:"linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)", icon:"🌌", text:"سحر النجوم والمجرة في سماء صافية 🚀 #فضاء" },
-    { bg:"linear-gradient(135deg,#134e5e,#71b280)", icon:"🏔️", text:"إطلالة صباحية من قمم الجبال الخضراء 🌲☕ #طبيعة" },
-    { bg:"linear-gradient(135deg,#42275a,#734b6d)", icon:"🎨", text:"لمسات إبداعية في التصميم والفن الرقمي 💡🔥" },
-    { bg:"linear-gradient(135deg,#cb2d3e,#ef473a)", icon:"🏎️", text:"أدرينالين السرعة وعشاق السيارات الرياضية 🔥🏁" }
-  ];
-
-  // كروبات وطلبات مراسلة افتراضية
-  let groupsData = [
-    { id: "g1", name: "مجتمع مؤسسي لقطة 💎", desc: "نقاشات واقتراحات لتطوير التطبيق", members: "12,400 عضو", msgs: [{ sender: "sara", text: "أهلاً بالجميع في كروب لقطة الرسمي!" }] },
-    { id: "g2", name: "عشاق التصوير والمونتاج 📸", desc: "شارك لقطاتك وتعلم أسرار الفلاتر", members: "8,920 عضو", msgs: [{ sender: "karim", text: "جربوا فلتر Vivid على صور الغروب 🔥" }] }
-  ];
-  let messageRequests = [
-    { id: "r1", from: "ميار خالد", user: "mayar", text: "مرحباً! ممكن تقبل طلب المراسلة حابة أستفسر عن ميزة التوثيق؟ 🌸" },
-    { id: "r2", from: "زيد السالم", user: "zaid", text: "سلام عليكم، شفت حسابك بالريلز ويسعدني نكون أصدقاء 👋" }
-  ];
-
-  function formatNum(n) {
-    if (n >= 1000000) return (n / 1000000).toFixed(1).replace('.0','') + "M";
-    if (n >= 1000) return (n / 1000).toFixed(1).replace('.0','') + "K";
-    return n;
-  }
-
-  window.toggleAuthMode = (mode) => {
-    document.getElementById("btnTabReg").classList.toggle("active", mode === "reg");
-    document.getElementById("btnTabLog").classList.toggle("active", mode === "log");
-    document.getElementById("regBox").style.display = mode === "reg" ? "block" : "none";
-    document.getElementById("logBox").style.display = mode === "log" ? "block" : "none";
-  };
-
-  // فحص اليوزر الفوري
-  const regUserInp = document.getElementById("regUser");
-  regUserInp.addEventListener("input", () => {
-    const clean = regUserInp.value.trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
-    regUserInp.value = clean;
-    document.getElementById("regCnt").innerText = clean.length + " / 40";
-    const st = document.getElementById("regSt");
-    const btn = document.getElementById("regBtn");
-    isUserValid = false;
-    btn.disabled = true;
-
-    clearTimeout(checkTimeout);
-    if (!clean) { st.innerText = "اكتب اليوزر للتحقق..."; st.style.color = "var(--sub)"; return; }
-
-    st.innerText = "جاري فحص التوفر...";
-    st.style.color = "var(--blue)";
-
-    checkTimeout = setTimeout(async () => {
-      try {
-        const snap = await getDoc(doc(db, "usernames", clean));
-        if (snap.exists()) {
-          st.innerText = "❌ هذا اليوزر محجوز لشخص آخر";
-          st.style.color = "var(--red)";
-        } else {
-          if (clean === "al") {
-            st.innerText = "👑 يوزر المؤسس الرسمي متاح (توثيق + 1M متابع)";
-            st.style.color = "#fbbf24";
-          } else {
-            st.innerText = clean.length <= 3 ? "✅ متاح (يوزر نادر 💎)" : "✅ متاح للحجز";
-            st.style.color = "var(--green)";
-          }
-          isUserValid = true;
-          btn.disabled = false;
-        }
-      } catch (e) {
-        st.innerText = "تعذر الاتصال بالسيرفر، تحقق من الإنترنت";
-        st.style.color = "var(--red)";
-      }
-    }, 350);
-  });
-
-  window.registerUser = async () => {
-    if (!isUserValid) return;
-    const name = document.getElementById("regName").value.trim() || "مستخدم لقطة";
-    const user = document.getElementById("regUser").value.trim().toLowerCase();
-    const pass = document.getElementById("regPass").value || "123456";
-    const bio = document.getElementById("regBio").value.trim();
-    const btn = document.getElementById("regBtn");
-
-    if (pass.length < 6) { alert("كلمة المرور يجب أن تكون 6 أحرف على الأقل"); return; }
-    btn.disabled = true;
-    btn.innerText = "جاري تجهيز حسابك...";
-
-    const isFounder = (user === "al");
-    const profileData = {
-      name: isFounder && !document.getElementById("regName").value.trim() ? "AL • مؤسس لقطة" : name,
-      user: user,
-      bio: isFounder && !bio ? "المؤسس والمطور الرسمي لمنصة لقطة 💎🚀" : (bio || "أهلاً بكم في حسابي على لقطة ✨"),
-      verified: isFounder,
-      isFounder: isFounder,
-      isPrivate: false,
-      followersCount: isFounder ? 1000000 : 124,
-      followingCount: isFounder ? 15 : 42,
-      postsCount: 0,
-      createdAt: serverTimestamp()
-    };
-
-    try {
-      const cred = await createUserWithEmailAndPassword(auth, `${user}@laqta.app`, pass);
-      await setDoc(doc(db, "usernames", user), { uid: cred.user.uid });
-      await setDoc(doc(db, "users", cred.user.uid), profileData);
-    } catch (err) {
-      alert("خطأ في التسجيل: " + err.message);
-      btn.disabled = false;
-      btn.innerText = "إنشاء حساب جديد";
-    }
-  };
-
-  window.loginUser = async () => {
-    const user = document.getElementById("logUser").value.trim().toLowerCase();
-    const pass = document.getElementById("logPass").value;
-    const st = document.getElementById("logSt");
-    const btn = document.getElementById("logBtn");
-    if (!user || !pass) return;
-    btn.disabled = true; btn.innerText = "جاري الدخول..."; st.innerText = "";
-    try {
-      await signInWithEmailAndPassword(auth, `${user}@laqta.app`, pass);
-    } catch (e) {
-      st.innerText = "❌ اليوزر أو كلمة المرور غير صحيحة";
-      btn.disabled = false; btn.innerText = "دخول إلى لقطة";
-    }
-  };
-
-  window.logoutUser = () => signOut(auth);
-  onAuthStateChanged(auth, async (u) => {
-    if (u) {
-      const snap = await getDoc(doc(db, "users", u.uid));
-      if (snap.exists()) {
-        currentUser = { uid: u.uid, ...snap.data() };
-      } else {
-        const uname = u.email.split("@")[0];
-        const isF = uname === "al";
-        currentUser = { uid: u.uid, name: isF ? "AL • مؤسس لقطة" : uname, user: uname, bio: "", verified: isF, isFounder: isF, isPrivate: false, followersCount: isF ? 1000000 : 50, followingCount: 10, postsCount: 0 };
-      }
-      document.getElementById("authScreen").classList.remove("active");
-      document.getElementById("mainHeader").style.display = "flex";
-      document.getElementById("bottomNav").style.display = "flex";
-      switchTab("feedScreen", document.querySelector(".nav-btn"));
-      listenToPosts();
-    } else {
-      currentUser = null;
-      document.getElementById("mainHeader").style.display = "none";
-      document.getElementById("bottomNav").style.display = "none";
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById("authScreen").classList.add("active");
-    }
-  });
-
-  window.switchTab = (id, el) => {
-    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
-    if (el) { document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active")); el.classList.add("active"); }
-    if (id === "feedScreen") { renderStories(); renderPosts(); }
-    if (id === "notifScreen") renderNotifs();
-    if (id === "searchScreen") searchUsers("");
-    if (id === "reelsScreen") renderReels();
-    if (id === "profileScreen") renderProfile();
-    if (id === "chatScreen") { renderGroups(); renderRequests(); }
-  };
-
-  function renderStories() {
-    const bar = document.getElementById("storiesBar");
-    let html = `<div class="story" onclick="switchTab('createScreen')"><div class="ring add"><div class="avatar-in">➕</div></div><span style="font-size:11px;margin-top:4px;">قصتك</span></div>`;
-    sampleNames.slice(0, 8).forEach((n, i) => {
-      html += `<div class="story" onclick="alert('📸 قصة ${n}: لحظات رائعة على لقطة! ✨')"><div class="ring"><div class="avatar-in">${n[0]}</div></div><span style="font-size:11px;margin-top:4px;">${sampleHandles[i]}</span></div>`;
-    });
-    bar.innerHTML = html;
-  }
-
-  function listenToPosts() {
-    const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
-    onSnapshot(q, (snap) => {
-      allPosts = [];
-      snap.forEach(d => allPosts.push({ id: d.id, ...d.data() }));
-      renderPosts();
-      renderProfile();
-    });
-  }
-
-  function renderPosts() {
-    const box = document.getElementById("postsBox");
-    const defaultPosts = [
-      { id: "def1", author: "Laqta Official", user: "laqta", verified: true, isFounder: true, src: "", cap: "أهلاً بكم في منصة لقطة! أكثر من مليون مستخدم و 2000 ريلز ومساعد ذكاء اصطناعي بانتظاركم 💎🚀", likes: 14520, comments: [{ user: "sara", text: "أفخم تطبيق عربي 🔥👏" }, { user: "karim", text: "ميزة الكروبات والذكاء الاصطناعي خرافية!" }] },
-      { id: "def2", author: "سارة الأحمد", user: "sara", verified: true, src: "", cap: "صباح الخير من قلب دمشق الجميلة ☕🌸 شاركونا لقطاتكم اليوم!", likes: 3290, comments: [{ user: "noor", text: "يسعد صباحك يا جميلة ❤️" }] }
-    ];
-    const combined = [...allPosts, ...defaultPosts];
-
-    box.innerHTML = combined.map(p => `
-      <div class="post">
-        <div class="post-hdr">
-          <div style="display:flex; align-items:center; gap:9px;">
-            <div class="avatar-in" style="width:36px; height:36px; font-size:15px; border:1px solid var(--border);">${(p.author || 'ل')[0]}</div>
-            <div>
-              <div style="font-size:13px; font-weight:700;">${p.author} ${p.verified ? '<span class="verified">☑️</span>' : ''} ${p.isFounder ? '<span class="founder-tag">المؤسس</span>' : ''}</div>
-              <div style="font-size:11px; color:var(--sub);" dir="ltr">@${p.user}</div>
-            </div>
-          </div>
-          ${p.repostedBy ? `<span style="font-size:10px; color:var(--blue);">🔁 أعاد نشرها @${p.repostedBy}</span>` : ''}
-        </div>
-        ${p.src ? `<img src="${p.src}" class="post-media ${p.filter || ''}">` : `<div class="post-text-card">${p.cap}</div>`}
-        <div class="post-actions">
-          <div class="act-group">
-            <button class="act-btn" onclick="likePost('${p.id}')">❤️ <span>${formatNum(p.likes || 0)}</span></button>
-            <button class="act-btn" onclick="openComments('${p.id}')">💬 <span>${(p.comments || []).length}</span></button>
-            <button class="act-btn" onclick="repostItem('${p.id}')">🔁 <span>إعادة نشر</span></button>
-          </div>
-          <button class="act-btn" onclick="shareContent('${p.user}', '${(p.cap || '').replace(/'/g,'')}')">📤</button>
-        </div>
-        <div style="padding:4px 12px; font-size:13px;">
-          ${p.src ? `<strong>@${p.user}</strong> ${p.cap}` : ''}
-          ${(p.comments && p.comments.length) ? `<div style="color:var(--sub); font-size:12px; margin-top:6px; cursor:pointer;" onclick="openComments('${p.id}')">عرض جميع التعليقات (${p.comments.length})...</div>` : ''}
-        </div>
-      </div>`).join("");
-  }
-
-  window.likePost = async (id) => {
-    if (id.startsWith("def")) { alert("❤️ تم تسجيل إعجابك!"); return; }
-    await updateDoc(doc(db, "posts", id), { likes: increment(1) });
-  };
-
-  window.openComments = (id) => {
-    activeCommentPostId = id;
-    const p = allPosts.find(x => x.id === id) || { comments: [{ user: "sara", text: "منشور رائع جداً! 🔥" }, { user: "tariq", text: "بالتوفيق دائماً 👏" }] };
-    const list = document.getElementById("commentsList");
-    const comms = p.comments || [];
-    list.innerHTML = comms.length ? comms.map(c => `
-      <div style="display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
-        <div class="avatar-in" style="width:32px; height:32px; font-size:13px; flex-shrink:0;">${c.user[0].toUpperCase()}</div>
-        <div><strong style="font-size:12px; color:var(--blue);" dir="ltr">@${c.user}</strong><p style="margin-top:2px;">${c.text}</p></div>
-      </div>`).join("") : `<p style="text-align:center; color:var(--sub); padding:20px;">لا توجد تعليقات بعد، كن أول من يعلق!</p>`;
-    openSheet("commentsSheet");
-  };
-
-  window.submitComment = async () => {
-    const inp = document.getElementById("newCommentInp");
-    const text = inp.value.trim();
-    if (!text || !activeCommentPostId || !currentUser) return;
-    inp.value = "";
-    if (!activeCommentPostId.startsWith("def")) {
-      await updateDoc(doc(db, "posts", activeCommentPostId), { comments: arrayUnion({ user: currentUser.user, text }) });
-    }
-    document.getElementById("commentsList").innerHTML += `
-      <div style="display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
-        <div class="avatar-in" style="width:32px; height:32px; font-size:13px; flex-shrink:0;">${currentUser.user[0].toUpperCase()}</div>
-        <div><strong style="font-size:12px; color:var(--blue);" dir="ltr">@${currentUser.user}</strong><p style="margin-top:2px;">${text}</p></div>
-      </div>`;
-  };
-
-  window.repostItem = async (id) => {
-    if (!currentUser) return;
-    const orig = allPosts.find(x => x.id === id) || { author: "Laqta Official", user: "laqta", verified: true, cap: "منشور مميز من مجتمع لقطة 💎", src: "" };
-    await addDoc(collection(db, "posts"), {
-      author: orig.author, user: orig.user, verified: orig.verified || false, src: orig.src || "", cap: orig.cap,
-      repostedBy: currentUser.user, likes: 1, comments: [], createdAt: serverTimestamp()
-    });
-    alert("🔁 تمت إعادة النشر في صفحتك بنجاح!");
-  };
-
-  window.shareContent = (user, cap) => {
-    const shareText = `شاهد هذه اللقطة من @${user} على تطبيق لقطة (Laqta):\n"${cap}"\nhttps://github.io`;
-    if (navigator.share) navigator.share({ title: "لقطة | Laqta", text: shareText, url: "https://github.io" });
-    else { navigator.clipboard.writeText(shareText); alert("📋 تم نسخ رابط اللقطة للمشاركة!"); }
-  };
-
-  window.setCreateType = (t) => {
-    curMedia.type = t;
-    document.getElementById("typePostBtn").classList.toggle("active", t === "post");
-    document.getElementById("typeReelBtn").classList.toggle("active", t === "reel");
-  };
-
-  window.previewMedia = (inp) => {
-    const file = inp.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      curMedia.src = e.target.result;
-      const img = document.getElementById("prevImg");
-      img.src = curMedia.src; img.style.display = "block";
-      document.getElementById("imgFilters").style.display = "block";
-    };
-    reader.readAsDataURL(file);
-  };
-
-  window.setFilter = (f, el) => {
-    curMedia.filter = f;
-    document.getElementById("prevImg").className = f;
-    document.querySelectorAll(".f-chip").forEach(c => c.classList.remove("active"));
-    el.classList.add("active");
-  };
-
-  window.publish = async () => {
-    if (!currentUser) return;
-    const cap = document.getElementById("postCap").value.trim();
-    if (!cap && !curMedia.src) { alert("اكتب نصاً أو اختر صورة أولاً"); return; }
-
-    const btn = document.getElementById("pubBtn");
-    btn.disabled = true; btn.innerText = "جاري النشر...";
-
-    const isAutoBoost = (currentUser.postsCount || 0) < 5;
-    const autoComments = [
-      { user: "sara", text: "أهلاً بالمؤسس! منشور فخم جداً 🔥👏" },
-      { user: "karim", text: "تطبيق لقطة صار إدمان، استمر يا مبدع 🚀" },
-      { user: "noor", text: "إبداع وفخامة كالعادة 💎✨" },
-      { user: "tariq", text: "منور المنصة كلها يا كبير ❤️" }
-    ];
-
-    try {
-      await addDoc(collection(db, "posts"), {
-        author: currentUser.name, user: currentUser.user, verified: currentUser.verified || false, isFounder: currentUser.isFounder || false,
-        type: curMedia.type, src: curMedia.src || "", filter: curMedia.filter || "", cap: cap,
-        likes: isAutoBoost ? Math.floor(Math.random() * 4500) + 1200 : 1,
-        comments: isAutoBoost ? autoComments : [],
-        createdAt: serverTimestamp()
-      });
-      currentUser.postsCount = (currentUser.postsCount || 0) + 1;
-      await updateDoc(doc(db, "users", currentUser.uid), { postsCount: increment(1) });
-      document.getElementById("postCap").value = "";
-      document.getElementById("prevImg").style.display = "none";
-      document.getElementById("imgFilters").style.display = "none";
-      curMedia = { type: "post", src: "", filter: "" };
-      switchTab("feedScreen", document.querySelector(".nav-btn"));
-    } catch (e) { alert("خطأ أثناء النشر: " + e.message); }
-    btn.disabled = false; btn.innerText = "مشاركة الآن 🚀";
-  };
-
-  function renderReels() {
-    const box = document.getElementById("reelsBox");
-    let html = "";
-    for (let i = 0; i < virtualReelsCount; i++) {
-      const theme = reelThemes[i % reelThemes.length];
-      const uName = sampleNames[i % sampleNames.length];
-      const uHandle = sampleHandles[i % sampleHandles.length] + (i > 9 ? i : "");
-      const likes = formatNum(1200 + ((i * 739) % 85000));
-      html += `
-        <div class="reel-box" style="background:${theme.bg};">
-          <div class="reel-bg">${theme.icon}</div>
-          <div class="reel-side">
-            <div><button onclick="this.innerText='❤️'">🤍</button><span>${likes}</span></div>
-            <div><button onclick="openComments('def1')">💬</button><span>${14 + (i % 90)}</span></div>
-            <div><button onclick="repostItem('def1')">🔁</button><span>نشر</span></div>
-            <div><button onclick="shareContent('${uHandle}', '${theme.text}')">📤</button><span>مشاركة</span></div>
-          </div>
-          <div class="reel-info">
-            <div style="font-weight:700; font-size:14px; margin-bottom:6px;">${uName} <span class="verified">☑️</span> <span style="font-size:12px; color:#cbd5e1;" dir="ltr">@${uHandle}</span></div>
-            <div style="font-size:13px; line-height:1.5;">${theme.text}</div>
-          </div>
-        </div>`;
-    }
-    box.innerHTML = html;
-  }
-  window.loadMoreReels = () => { virtualReelsCount += 10; renderReels(); };
-
-  window.switchChatTab = (t) => {
-    document.getElementById("chatTabAi").classList.toggle("active", t === "ai");
-    document.getElementById("chatTabGroups").classList.toggle("active", t === "groups");
-    document.getElementById("chatTabReq").classList.toggle("active", t === "req");
-    document.getElementById("paneAi").style.display = t === "ai" ? "block" : "none";
-    document.getElementById("paneGroups").style.display = t === "groups" ? "block" : "none";
-    document.getElementById("paneReq").style.display = t === "req" ? "block" : "none";
-  };
-
-  window.askAi = () => {
-    const inp = document.getElementById("aiInp");
-    const q = inp.value.trim();
-    if (!q) return;
-    inp.value = "";
-    const box = document.getElementById("aiChatBox");
-    box.innerHTML += `<div class="msg-bubble msg-out">${q}</div>`;
-
-    let reply = "سؤال جميل! أنا هنا دائماً في لقطة لنسولف ونستمتع معاً 😄✨";
-    if (q.includes("نكتة") || q.includes("ضحكني")) reply = "مرة مبرمج فتح ثلاجة لقاها فاضية، عملها Refresh 😂❄️";
-    else if (q.includes("مرحبا") || q.includes("هلا") || q.includes("سلام")) reply = `يا هلا وغلا بـ @${currentUser?.user || 'صديقي'}! نورت لقطة اليوم 💎🚀`;
-    else if (q.includes("مين") || q.includes("مؤسس")) reply = "المؤسس الرسمي لمنصة لقطة هو @al صاحب الشارة الزرقاء والمليون متابع 👑✨";
-    else if (q.includes("نصيحة")) reply = "نصيحتي لك اليوم: انشر لقطاتك باستمرار وتفاعل في الكروبات لتكسب أصدقاء جدد 🌟";
-
-    setTimeout(() => {
-      box.innerHTML += `<div class="msg-bubble msg-in"><strong>Laqta AI 🤖:</strong> ${reply}</div>`;
-      box.scrollTop = box.scrollHeight;
-    }, 450);
-  };
-
-  function renderGroups() {
-    document.getElementById("groupsList").innerHTML = groupsData.map((g, idx) => `
-      <div class="menu-row" onclick="openGroup(${idx})">
-        <div><strong>${g.name}</strong><div style="font-size:11px; color:var(--sub);">${g.desc} • ${g.members}</div></div>
-        <span class="btn-sec">دخول 💬</span>
-      </div>
-    `).join("");
-  }
-
-  let currentGroupIdx = 0;
-  window.openGroup = (idx) => {
-    currentGroupIdx = idx;
-    const g = groupsData[idx];
-    document.getElementById("activeGroupBox").style.display = "block";
-    document.getElementById("activeGroupTitle").innerText = g.name;
-    document.getElementById("groupMsgs").innerHTML = g.msgs.map(m => `<div class="msg-bubble msg-in"><strong>@${m.sender}:</strong> ${m.text}</div>`).join("");
-  };
-
-  window.sendGroupMsg = () => {
-    const inp = document.getElementById("groupInp");
-    if (!inp.value.trim()) return;
-    groupsData[currentGroupIdx].msgs.push({ sender: currentUser.user, text: inp.value.trim() });
-    document.getElementById("groupMsgs").innerHTML += `<div class="msg-bubble msg-out">${inp.value.trim()}</div>`;
-    inp.value = "";
-  };
-
-  window.createGroup = () => {
-    const name = document.getElementById("newGroupName").value.trim();
-    const desc = document.getElementById("newGroupDesc").value.trim() || "كروب جديد في لقطة";
-    if (!name) return;
-    groupsData.unshift({ id: "g" + Date.now(), name, desc, members: "1 عضو (أنت)", msgs: [{ sender: currentUser.user, text: "أهلاً بالجميع في الكروب الجديد! 🎉" }] });
-    closeSheet("newGroupSheet");
-    switchTab("chatScreen");
-    switchChatTab("groups");
-  };
-
-  function renderRequests() {
-    document.getElementById("reqBadge").innerText = messageRequests.length;
-    document.getElementById("reqList").innerHTML = messageRequests.length ? messageRequests.map((r, i) => `
-      <div style="background:var(--card); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:10px;">
-        <div style="font-weight:700; font-size:13px;">${r.from} <span style="color:var(--sub); font-size:11px;" dir="ltr">@${r.user}</span></div>
-        <p style="font-size:13px; margin:8px 0; color:var(--text);">${r.text}</p>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-ig" style="padding:7px;" onclick="acceptReq(${i})">قبول المراسلة ✓</button>
-          <button class="btn-sec" style="padding:7px; color:var(--red);" onclick="deleteReq(${i})">حذف ✕</button>
-        </div>
-      </div>
-    `).join("") : `<p style="text-align:center; color:var(--sub); padding:20px;">لا توجد طلبات مراسلة معلقة حالياً 📭</p>`;
-  }
-
-  window.acceptReq = (i) => {
-    const r = messageRequests[i];
-    messageRequests.splice(i, 1);
-    renderRequests();
-    alert(`✅ تم قبول طلب ${r.from}! أصبحتم أصدقاء ويمكنكم الدردشة الآن.`);
-  };
-  window.deleteReq = (i) => { messageRequests.splice(i, 1); renderRequests(); };
-
-  window.searchUsers = (q) => {
-    const box = document.getElementById("searchResults");
-    const filtered = sampleNames.map((n, i) => ({ name: n, user: sampleHandles[i], followers: formatNum(15000 + i * 24000) }))
-      .filter(u => u.name.includes(q) || u.user.includes(q.toLowerCase()));
-    box.innerHTML = filtered.map(u => `
-      <div class="menu-row">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div class="avatar-in" style="width:40px; height:40px; font-size:16px;">${u.name[0]}</div>
-          <div><div style="font-weight:700; font-size:13px;">${u.name} <span class="verified">☑️</span></div><div style="font-size:11px; color:var(--sub);" dir="ltr">@${u.user} • ${u.followers} متابع</div></div>
-        </div>
-        <button class="btn-ig" style="width:auto; padding:6px 14px;" onclick="this.innerText='صديق ✓'; this.style.background='var(--input)';">متابعة</button>
-      </div>
-    `).join("");
-  };
-
-  function renderNotifs() {
-    document.getElementById("notifDot").style.display = "none";
-    document.getElementById("notifList").innerHTML = `
-      <div class="menu-row"><span><strong>👑 نظام لقطة:</strong> تم تفعيل امتيازات حسابك بنجاح!</span><span style="font-size:11px; color:var(--sub);">الآن</span></div>
-      <div class="menu-row"><span><strong>📩 طلب مراسلة:</strong> لديك ${messageRequests.length} طلبات مراسلة جديدة</span><span style="font-size:11px; color:var(--blue);" onclick="switchTab('chatScreen')">عرض</span></div>
-    `;
-  }
-
-  function renderProfile() {
-    if (!currentUser) return;
-    document.getElementById("topProfUser").innerText = currentUser.user;
-    document.getElementById("profName").innerText = currentUser.name;
-    document.getElementById("profBio").innerText = currentUser.bio;
-    document.getElementById("profVerBadge").style.display = currentUser.verified ? "inline" : "none";
-    document.getElementById("founderBadge").style.display = currentUser.isFounder ? "inline" : "none";
-    document.getElementById("privateLockIcon").style.display = currentUser.isPrivate ? "inline" : "none";
-    document.getElementById("accPrivacyLabel").innerText = currentUser.isPrivate ? "خاص 🔒" : "عام 🌍";
-    document.getElementById("stFollowers").innerText = formatNum(currentUser.followersCount || 0);
-    document.getElementById("stFollowing").innerText = formatNum(currentUser.followingCount || 0);
-
-    const myPosts = allPosts.filter(p => p.user === currentUser.user || p.repostedBy === currentUser.user);
-    document.getElementById("stPosts").innerText = myPosts.length;
-    document.getElementById("profGrid").innerHTML = myPosts.map(p => `
-      <div class="grid-item">${p.src ? `<img src="${p.src}">` : `<span>${p.cap.substring(0, 45)}...</span>`}</div>
-    `).join("");
-  }
-
-  window.togglePrivateAccount = async () => {
-    if (!currentUser) return;
-    currentUser.isPrivate = !currentUser.isPrivate;
-    await updateDoc(doc(db, "users", currentUser.uid), { isPrivate: currentUser.isPrivate });
-    renderProfile();
-    alert(currentUser.isPrivate ? "🔒 تم تحويل حسابك إلى حساب خاص" : "🌍 تم تحويل حسابك إلى حساب عام");
-  };
-
-  window.saveProfileEdit = async () => {
-    if (!currentUser) return;
-    const n = document.getElementById("edName").value.trim();
-    const b = document.getElementById("edBio").value.trim();
-    if (n) currentUser.name = n;
-    if (b) currentUser.bio = b;
-    await updateDoc(doc(db, "users", currentUser.uid), { name: currentUser.name, bio: currentUser.bio });
-    closeSheet("editSheet");
-    renderProfile();
-  };
-
-  window.openSheet = (id) => document.getElementById(id).classList.add("open");
-  window.closeSheet = (id) => document.getElementById(id).classList.remove("open");
-  window.toggleTheme = () => document.body.classList.toggle("light-mode");
-  window.toggleLang = () => { document.documentElement.dir = document.documentElement.dir === "rtl" ? "ltr" : "rtl"; };
+<div class="sheet" id="comS" onclick="if(event.target==this)cl('comS')"><div class="sbox"><h4 style="text-align:center;margin-bottom:10px">التعليقات 💬</h4><div id="cLst" style="max-height:45vh;overflow-y:auto"></div><div style="display:flex;gap:6px;margin-top:10px"><input id="cI" placeholder="أضف تعليقاً..." style="margin:0"><button class="btn" style="width:auto" onclick="addC()">نشر</button></div></div></div>
+<div class="sheet" id="grpS" onclick="if(event.target==this)cl('grpS')"><div class="sbox"><h4 style="margin-bottom:10px">إنشاء كروب 👥</h4><input id="ngN" placeholder="اسم الكروب"><button class="btn" style="margin-top:10px" onclick="mkG()">إنشاء</button></div></div>
+<div class="sheet" id="setS" onclick="if(event.target==this)cl('setS')"><div class="sbox"><h4 style="margin-bottom:10px">الإعدادات ⚙️</h4><div class="row" onclick="togPrv()"><span>نوع الحساب (خاص 🔒 / عام 🌍)</span><strong id="prvL" style="color:var(--blue)">عام 🌍</strong></div><div class="row" onclick="document.body.classList.toggle('light')"><span>الوضع الليلي / النهاري 🌓</span><span>تغيير</span></div><div class="row" onclick="out()" style="color:var(--red)"><span>تسجيل الخروج</span><span>🚪</span></div></div></div>
+  <script type="module">
+ const CDN = "https://www." + "gstatic" + ".com/firebasejs/10.12.2/";
+    
+    
+    
+const { initializeApp } = await import(CDN + "firebase-app.js");
+const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(CDN + "firebase-auth.js");
+const { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, onSnapshot, updateDoc, increment, arrayUnion, serverTimestamp } = await import(CDN + "firebase-firestore.js");
+const app = initializeApp({ apiKey: "AIzaSyBF4gJNOf_0dKc_hlywHbtYLD9ebvQA2wk", authDomain: "laqta-1e281." + "firebaseapp.com", projectId: "laqta-1e281" });
+    
+
+const auth=getAuth(app),db=getFirestore(app);
+let me=null,posts=[],cid=null,imgSrc="",ok=false,tm=null,gIdx=0;window.rCnt=10;
+const nms=["سارة","كريم","نور","طارق","ليان","عمر","ريم","زيد"],hds=["sara","karim","noor","tariq","layan","omar","reem","zaid"];
+const grps=[{n:"مجتمع لقطة الرسمي 💎",m:[{u:"sara",t:"أهلاً بالجميع في الكروب!"}]},{n:"عشاق التصوير 📸",m:[{u:"karim",t:"شاركونا أجمل لقطاتكم 🔥"}]}];
+const reqs=[{n:"ميار خالد",u:"mayar",t:"مرحباً! ممكن تقبل طلب المراسلة؟ 🌸"},{n:"زيد السالم",u:"zaid",t:"سلام عليكم، يسعدني نكون أصدقاء 👋"}];
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+'K':n;
+
+window.am=m=>{tR.classList.toggle('act',m=='r');tL.classList.toggle('act',m=='l');bR.style.display=m=='r'?'block':'none';bL.style.display=m=='l'?'block':'none'};
+rU.oninput=()=>{const v=rU.value.trim().toLowerCase().replace(/[^a-z0-9._]/g,'');rU.value=v;rCt.innerText=v.length+'/40';ok=false;rBtn.disabled=true;clearTimeout(tm);if(!v){rSt.innerText='اكتب اليوزر للتحقق...';return}rSt.innerText='جاري الفحص...';tm=setTimeout(async()=>{const s=await getDoc(doc(db,'usernames',v));if(s.exists()){rSt.innerText='❌ محجوز';rSt.style.color='var(--red)'}else{rSt.innerText=v=='al'?'👑 يوزر المؤسس متاح (توثيق + 1M متابع)':'✅ متاح للحجز';rSt.style.color=v=='al'?'#fbbf24':'var(--green)';ok=true;rBtn.disabled=false}},300)};
+
+window.reg=async()=>{if(!ok)return;const u=rU.value,p=rP.value||'123456',n=rN.value.trim(),b=rB.value.trim(),f=u=='al';if(p.length<6)return alert('كلمة المرور 6 أحرف+');rBtn.disabled=true;try{const c=await createUserWithEmailAndPassword(auth,u+'@laqta.app',p);await setDoc(doc(db,'usernames',u),{uid:c.user.uid});await setDoc(doc(db,'users',c.user.uid),{name:f&&!n?'AL • مؤسس لقطة':(n||'مستخدم'),user:u,bio:f&&!b?'المؤسس الرسمي لمنصة لقطة 💎':b,verified:f,isFounder:f,isPrivate:false,followers:f?1000000:120,following:15,pCnt:0})}catch(e){alert(e.message);rBtn.disabled=false}};
+window.log=async()=>{try{await signInWithEmailAndPassword(auth,lU.value.trim().toLowerCase()+'@laqta.app',lP.value)}catch(e){lSt.innerText='❌ خطأ في البيانات'}};
+window.out=()=>signOut(auth);
+
+onAuthStateChanged(auth,async u=>{if(u){const s=await getDoc(doc(db,'users',u.uid)),un=u.email.split('@')[0],f=un=='al';me=s.exists()?{uid:u.uid,...s.data()}:{uid:u.uid,name:f?'AL':un,user:un,bio:'',verified:f,isFounder:f,isPrivate:false,followers:f?1000000:50,following:10,pCnt:0};auth.classList.remove('act');hdr.style.display='flex';nav.style.display='flex';go('feed',document.querySelector('.nbtn'));onSnapshot(query(collection(db,'posts'),orderBy('ts','desc')),sn=>{posts=[];sn.forEach(d=>posts.push({id:d.id,...d.data()}));renP();renPr()})}else{me=null;hdr.style.display='none';nav.style.display='none';document.querySelectorAll('.scr').forEach(x=>x.classList.remove('act'));auth.classList.add('act')}});
+
+window.go=(id,el)=>{document.querySelectorAll('.scr').forEach(x=>x.classList.remove('act'));document.getElementById(id).classList.add('act');if(el){document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('act'));el.classList.add('act')}if(id=='feed'){stBar.innerHTML='<div style="text-align:center"><div class="ring" style="background:var(--border)"><div class="av">➕</div></div><span style="font-size:10px">قصتك</span></div>'+nms.map((n,i)=>'<div style="text-align:center"><div class="ring"><div class="av">'+n[0]+'</div></div><span style="font-size:10px">'+hds[i]+'</span></div>').join('');renP()}if(id=='search')srch('');if(id=='reels')renR();if(id=='prof')renPr();if(id=='chat'){renG();renRq()}};
+
+function renP(){const all=[...posts,{id:'d1',author:'Laqta Official',user:'laqta',verified:true,isFounder:true,cap:'أهلاً بكم في لقطة! +1,000,000 مستخدم و +2,000 ريلز ومساعد AI 💎🚀',likes:15400,comments:[{u:'sara',t:'أفخم تطبيق 🔥'}]}];pBox.innerHTML=all.map(p=>'<div class="post"><div style="padding:8px 12px;display:flex;justify-content:space-between"><div><strong>'+p.author+(p.verified?' ☑️':'')+(p.isFounder?' <span style="background:var(--blue);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px">المؤسس</span>':'')+'</strong> <span style="color:var(--sub);font-size:11px">@'+p.user+'</span></div>'+(p.rep?'<span style="font-size:10px;color:var(--blue)">🔁 @'+p.rep+'</span>':'')+'</div>'+(p.src?'<img src="'+p.src+'" class="p-img">':'<div class="p-txt">'+p.cap+'</div>')+'<div class="acts"><div style="display:flex;gap:14px"><button class="abtn" onclick="lk(\''+p.id+'\')">❤️ <span>'+fmt(p.likes||0)+'</span></button><button class="abtn" onclick="opC(\''+p.id+'\')">💬 <span>'+(p.comments||[]).length+'</span></button><button class="abtn" onclick="rp(\''+p.id+'\')">🔁</button></div><button class="abtn" onclick="sh(\''+p.user+'\')">📤</button></div></div>').join('')}
+
+window.lk=async id=>{if(id=='d1')return alert('❤️ تم الإعجاب!');await updateDoc(doc(db,'posts',id),{likes:increment(1)})};
+window.opC=id=>{cid=id;const p=posts.find(x=>x.id==id)||{comments:[{u:'sara',t:'منشور رائع 🔥'}]};cLst.innerHTML=(p.comments||[]).map(c=>'<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong>@'+c.u+':</strong> '+c.t+'</div>').join('');op('comS')};
+window.addC=async()=>{const t=cI.value.trim();if(!t||!cid)return;cI.value='';if(cid!='d1')await updateDoc(doc(db,'posts',cid),{comments:arrayUnion({u:me.user,t})});cLst.innerHTML+='<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong>@'+me.user+':</strong> '+t+'</div>'};
+window.rp=async id=>{const o=posts.find(x=>x.id==id)||{author:'Laqta',user:'laqta',verified:true,cap:'لقطة مميزة 💎'};await addDoc(collection(db,'posts'),{author:o.author,user:o.user,verified:!!o.verified,src:o.src||'',cap:o.cap,rep:me.user,likes:1,comments:[],ts:serverTimestamp()});alert('🔁 تمت إعادة النشر في صفحتك!')};
+window.sh=u=>{navigator.clipboard.writeText(location.href);alert('📋 تم نسخ الرابط!')};
+window.prev=i=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{imgSrc=e.target.result;pImg.src=imgSrc;pImg.style.display='block'};r.readAsDataURL(f)};
+window.pub=async()=>{const cap=pCap.value.trim();if(!cap&&!imgSrc)return alert('اكتب نصاً أو اختر صورة');pubB.disabled=true;const bst=(me.pCnt||0)<5;await addDoc(collection(db,'posts'),{author:me.name,user:me.user,verified:!!me.verified,isFounder:!!me.isFounder,src:imgSrc,cap,likes:bst?Math.floor(Math.random()*4000)+1200:1,comments:bst?[{u:'sara',t:'أهلاً بالمؤسس! فخامة 🔥👏'},{u:'karim',t:'استمر يا مبدع 🚀'},{u:'noor',t:'تطبيق أسطوري 💎'}]:[],ts:serverTimestamp()});me.pCnt=(me.pCnt||0)+1;await updateDoc(doc(db,'users',me.uid),{pCnt:increment(1)});pCap.value='';pImg.style.display='none';imgSrc='';pubB.disabled=false;go('feed',document.querySelector('.nbtn'))};
+
+window.renR=()=>{let h='';for(let i=0;i<rCnt;i++){const u=hds[i%8]+(i>7?i:'');h+='<div class="reel" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)"><div style="font-size:65px">🎬</div><div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="rp(\'d1\')">🔁</button><button onclick="sh(\''+u+'\')">📤</button></div><div class="r-inf"><strong>'+nms[i%8]+' ☑️ @'+u+'</strong><p style="font-size:13px;margin-top:4px">ريلز إبداعي على منصة لقطة ✨ #لقطة</p></div></div>'}rBox.innerHTML=h};
+
+window.ct=t=>{['Ai','Gr','Rq'].forEach(k=>{document.getElementById('c'+k).classList.toggle('act',t==k.toLowerCase());document.getElementById('p'+k).style.display=t==k.toLowerCase()?'block':'none'})};
+window.ask=()=>{const q=aiI.value.trim();if(!q)return;aiI.value='';aiB.innerHTML+='<div class="bub bout">'+q+'</div>';const r=q.includes('نكتة')?'مرة مبرمج فتح ثلاجة لقاها فاضية عملها Refresh 😂':q.includes('مؤسس')?'المؤسس الرسمي هو @al صاحب المليون متابع 👑':'يا هلا بك في لقطة! أنا هنا لنتونس ونسولف دائماً ✨';setTimeout(()=>{aiB.innerHTML+='<div class="bub bin"><strong>AI 🤖:</strong> '+r+'</div>';aiB.scrollTop=aiB.scrollHeight},350)};
+function renG(){gLst.innerHTML=grps.map((g,i)=>'<div class="row" onclick="gIdx='+i+';gBox.style.display=\'block\';gTit.innerText=\''+g.n+'\';gMsg.innerHTML=grps['+i+'].m.map(x=>\'<div class=\\\'bub bin\\\'><b>@\'+x.u+\':</b> \'+x.t+\'</div>\').join(\'\')"><strong>'+g.n+'</strong><span class="sec">دخول</span></div>').join('')}
+window.sGrp=()=>{if(!gI.value.trim())return;grps[gIdx].m.push({u:me.user,t:gI.value});gMsg.innerHTML+='<div class="bub bout">'+gI.value+'</div>';gI.value=''};
+window.mkG=()=>{if(!ngN.value.trim())return;grps.unshift({n:ngN.value,m:[{u:me.user,t:'أهلاً بالجميع في الكروب! 🎉'}]});cl('grpS');renG()};
+function renRq(){rqN.innerText=reqs.length;rqL.innerHTML=reqs.length?reqs.map((r,i)=>'<div style="background:var(--card);border:1px solid var(--border);padding:10px;border-radius:10px;margin-bottom:8px"><strong>'+r.n+' @'+r.u+'</strong><p style="font-size:12px;margin:6px 0">'+r.t+'</p><button class="btn" style="padding:6px" onclick="alert(\'✅ أصبحتم أصدقاء!\');reqs.splice('+i+',1);renRq()">قبول المراسلة ✓</button></div>').join(''):'<p style="text-align:center;color:var(--sub);padding:16px">لا توجد طلبات 📭</p>'}
+window.srch=q=>{sRes.innerHTML=nms.map((n,i)=>({n,u:hds[i]})).filter(x=>x.n.includes(q)||x.u.includes(q.toLowerCase())).map(x=>'<div class="row"><strong>'+x.n+' ☑️ @'+x.u+'</strong><button class="btn" style="width:auto;padding:5px 12px" onclick="this.innerText=\'صديق ✓\'">متابعة</button></div>').join('')};
+function renPr(){if(!me)return;pUsr.innerText=me.user;pNam.innerText=me.name;pBio.innerText=me.bio;pVer.style.display=me.verified?'inline':'none';pFnd.style.display=me.isFounder?'inline':'none';pLck.style.display=me.isPrivate?'inline':'none';prvL.innerText=me.isPrivate?'خاص 🔒':'عام 🌍';sF.innerText=fmt(me.followers||0);sG.innerText=fmt(me.following||0);const my=posts.filter(p=>p.user==me.user||p.rep==me.user);sP.innerText=my.length;pGrd.innerHTML=my.map(p=>'<div class="gitem">'+(p.src?'<img src="'+p.src+'">':p.cap.slice(0,35))+'</div>').join('')}
+window.togPrv=async()=>{me.isPrivate=!me.isPrivate;await updateDoc(doc(db,'users',me.uid),{isPrivate:me.isPrivate});renPr()};
+window.op=id=>document.getElementById(id).classList.add('open');
+window.cl=id=>document.getElementById(id).classList.remove('open');
 </script>
 </body>
 </html>
-  
-  
