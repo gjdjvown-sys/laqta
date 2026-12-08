@@ -948,7 +948,47 @@ window.LAQTA_EXTENSIONS.push(function(st) {
     origClose3();
   };
 });
-window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+window.LAQTA_EXTENSIONS.push(function() {
+  // 1. إنزال الشريط العلوي عن شريط بطارية الهاتف + إخفاؤه عند التمرير للأسفل
+  const topFixCss = document.createElement('style');
+  topFixCss.innerHTML = `
+    #hdr {
+      padding-top: 36px !important;
+      padding-bottom: 12px !important;
+      transition: transform 0.25s ease !important;
+    }
+    #hdr.hide-top {
+      transform: translateY(-100%) !important;
+    }
+  `;
+  document.head.appendChild(topFixCss);
+
+  // مراقبة التمرير لإخفاء الشريط العلوي عند النزول وإظهاره عند الصعود
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', function() {
+    const curY = window.scrollY;
+    if (curY > lastY && curY > 60) {
+      hdr.classList.add('hide-top');
+    } else {
+      hdr.classList.remove('hide-top');
+    }
+    lastY = curY;
+  });
+
+  // 2. استبدال أيقونة القلب وزر النشر بأيقونات خطية عصرية نظيفة (SVG)
+  const notifBtn = hdr.querySelector('button:first-child');
+  if (notifBtn) {
+    const dot = notifBtn.querySelector('#nDot');
+    notifBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+    if (dot) notifBtn.appendChild(dot);
+  }
+
+  const addBtn = hdr.querySelector('div button:first-child');
+  if (addBtn) {
+    addBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';
+  }
+});
+  window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
 </body>
