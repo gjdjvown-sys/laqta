@@ -466,21 +466,18 @@ window.op = id => document.getElementById(id).classList.add('open');
 window.cl = id => document.getElementById(id).classList.remove('open');
 
 window.LAQTA_EXTENSIONS = window.LAQTA_EXTENSIONS || [];
-window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 window.LAQTA_EXTENSIONS.push(function(st, save) {
-  // 1. إخفاء الشريط العلوي في الريلز وإظهار أزرار ملف المستخدم بوضوح
   const origGo = window.go;
   window.go = function(id, el) {
     origGo(id, el);
     hdr.style.display = (id === 'reels' || id === 'auth') ? 'none' : 'flex';
   };
 
-  // 2. فيديوهات ريلز حقيقية لا نهائية
+  const base = ['https:/', 'assets.mixkit.co', 'videos', 'preview'].join('/');
   const vList = [
-    "https://googleapis.com",
-    "https://googleapis.com",
-    "https://googleapis.com",
-    "https://googleapis.com"
+    base + '/mixkit-waves-in-the-water-1164-large.mp4',
+    base + '/mixkit-stars-in-space-1610-large.mp4',
+    base + '/mixkit-tree-with-yellow-flowers-1173-large.mp4'
   ];
   let rPage = 6;
   window.renR = function() {
@@ -497,7 +494,6 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
   };
   window.moreReels = function() { rPage += 6; window.renR(); };
 
-  // 3. ضمان ظهور أزرار ملف أي مستخدم بشكل واضح وتفاعلي
   window.openUserProf = function(u, n) {
     if (u === st.me.user) return go('prof');
     go('userProf');
@@ -520,19 +516,18 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
     save(); alert('🚫 تم حظر @' + u); go('feed');
   };
 
-  // 4. شاشة مكالمة حقيقية ملء الشاشة بدل التنبيه
   const callDiv = document.createElement('div');
   callDiv.id = 'callOverlay';
   callDiv.style.cssText = 'display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f172a,#000);z-index:200;flex-direction:column;align-items:center;justify-content:space-between;padding:50px 20px;color:#fff';
   document.body.appendChild(callDiv);
   window.startCall = function(type) {
     callDiv.style.display = 'flex';
-    callDiv.innerHTML = '<div style="text-align:center"><div style="font-size:13px;color:#10b981">مكالمة ' + type + ' جارية...</div><h2 style="margin-top:10px">' + convTitle.innerText + '</h2><p id="cTimer" style="color:#a8a8a8;margin-top:6px">00:01</p></div>' +
+    callDiv.innerHTML = '<div style="text-align:center"><div style="font-size:13px;color:#10b981">مكالمة ' + type + ' جارية...</div><h2 style="margin-top:10px">' + convTitle.innerText + '</h2><p style="color:#a8a8a8;margin-top:6px">00:01</p></div>' +
       '<div style="width:110px;height:110px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:46px">👤</div>' +
       '<div style="display:flex;gap:20px"><button class="sec" style="border-radius:50%;width:56px;height:56px;font-size:22px" onclick="this.style.opacity=.5">🔇</button><button style="background:var(--red);border:none;color:#fff;border-radius:50%;width:64px;height:64px;font-size:24px" onclick="document.getElementById(\'callOverlay\').style.display=\'none\'">📵</button></div>';
   };
 });
-      
+window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
 </body>
