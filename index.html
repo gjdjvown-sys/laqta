@@ -604,3 +604,39 @@ boot();
 </script>
 </body>
 </html>
+window.LAQTA_EXTENSIONS.push(function(st, save) {
+  const avColors = ['linear-gradient(45deg,#f09433,#bc1888)', 'linear-gradient(45deg,#0095f6,#00d2ff)', 'linear-gradient(45deg,#10b981,#059669)', 'linear-gradient(45deg,#8b5cf6,#ec4899)'];
+  const emojis = ['❤️','🙌','🔥','👏','😢','😍','😮','😂'];
+
+  window.opC = function(id) {
+    cid = id;
+    const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'إبداع حقيقي استمر 🔥👏', likes: 12 }, { u: 'karim', t: 'أفخم منصة عربية 💎', likes: 8 }] };
+    
+    let html = (p.comments || []).map((c, idx) => {
+      const bg = avColors[idx % avColors.length];
+      const pic = (c.u === st.me.user && st.me.pic) ? '<img src="' + st.me.pic + '">' : c.u[0].toUpperCase();
+      return '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0">' +
+        '<div style="display:flex;gap:10px;flex:1">' +
+        '<div class="av" style="width:36px;height:36px;font-size:14px;background:' + bg + ';color:#fff;border:none;flex-shrink:0">' + pic + '</div>' +
+        '<div style="flex:1">' +
+        '<div style="font-size:12px;display:flex;align-items:center;gap:4px"><strong>' + c.u + '</strong>' + VER_SVG + '<span style="color:var(--sub);font-size:11px">الآن</span></div>' +
+        '<div style="font-size:13.5px;margin-top:3px;line-height:1.4;color:var(--text)">' + c.t + '</div>' +
+        '<div style="display:flex;gap:14px;font-size:11px;color:var(--sub);margin-top:6px;font-weight:600">' +
+        '<span style="cursor:pointer" onclick="cI.value=\'@' + c.u + ' \';cI.focus()">رد</span>' +
+        '<span>عرض الترجمة</span></div></div></div>' +
+        '<div style="text-align:center;min-width:28px"><button style="background:none;border:none;font-size:14px;cursor:pointer;color:var(--sub)" onclick="this.innerText=this.innerText==\'♡\'?\'❤️\':\'♡\'">♡</button>' +
+        '<div style="font-size:10px;color:var(--sub)">' + (c.likes || 1) + '</div></div></div>';
+    }).join('');
+
+    cLst.innerHTML = html;
+    let bar = document.getElementById('igEmojiBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'igEmojiBar';
+      bar.style.cssText = 'display:flex;justify-content:space-between;padding:8px 4px;border-top:1px solid var(--border);margin-top:6px;font-size:20px';
+      bar.innerHTML = emojis.map(e => '<span style="cursor:pointer" onclick="cI.value+=\'' + e + '\';cI.focus()">' + e + '</span>').join('');
+      cLst.parentNode.insertBefore(bar, cLst.nextSibling);
+    }
+    op('comS');
+  };
+});
