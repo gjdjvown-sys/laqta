@@ -97,58 +97,132 @@ input,textarea{width:100%;background:var(--input);border:1px solid var(--border)
 <div class="sheet" id="comS" onclick="if(event.target==this)cl('comS')"><div class="sbox"><h4 style="text-align:center;margin-bottom:10px">التعليقات 💬</h4><div id="cLst" style="max-height:45vh;overflow-y:auto"></div><div style="display:flex;gap:6px;margin-top:10px"><input id="cI" placeholder="أضف تعليقاً..." style="margin:0"><button class="btn" style="width:auto" onclick="addC()">نشر</button></div></div></div>
 <div class="sheet" id="grpS" onclick="if(event.target==this)cl('grpS')"><div class="sbox"><h4 style="margin-bottom:10px">إنشاء كروب 👥</h4><input id="ngN" placeholder="اسم الكروب"><button class="btn" style="margin-top:10px" onclick="mkG()">إنشاء</button></div></div>
 <div class="sheet" id="setS" onclick="if(event.target==this)cl('setS')"><div class="sbox"><h4 style="margin-bottom:10px">الإعدادات ⚙️</h4><div class="row" onclick="togPrv()"><span>نوع الحساب (خاص 🔒 / عام 🌍)</span><strong id="prvL" style="color:var(--blue)">عام 🌍</strong></div><div class="row" onclick="document.body.classList.toggle('light')"><span>الوضع الليلي / النهاري 🌓</span><span>تغيير</span></div><div class="row" onclick="out()" style="color:var(--red)"><span>تسجيل الخروج</span><span>🚪</span></div></div></div>
-  <script type="module">
- const CDN = "https://www." + "gstatic" + ".com/firebasejs/10.12.2/";
-    
-    
-    
-const { initializeApp } = await import(CDN + "firebase-app.js");
-const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(CDN + "firebase-auth.js");
-const { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, onSnapshot, updateDoc, increment, arrayUnion, serverTimestamp } = await import(CDN + "firebase-firestore.js");
-const app = initializeApp({ apiKey: "AIzaSyBF4gJNOf_0dKc_hlywHbtYLD9ebvQA2wk", authDomain: "laqta-1e281." + "firebaseapp.com", projectId: "laqta-1e281" });
-    
+<script>
+const DB_KEY = "laqta_v2_data";
+let st = JSON.parse(localStorage.getItem(DB_KEY)) || {
+  me: null, users: [], posts: [],
+  grps: [
+    { n: "مجتمع لقطة الرسمي 💎", m: [{ u: "sara", t: "أهلاً بالجميع في كروب لقطة!" }] },
+    { n: "عشاق التصوير 📸", m: [{ u: "karim", t: "شاركونا أجمل لقطاتكم 🔥" }] }
+  ],
+  reqs: [
+    { n: "ميار خالد", u: "mayar", t: "مرحباً! ممكن تقبل طلب المراسلة؟ 🌸" },
+    { n: "زيد السالم", u: "zaid", t: "سلام عليكم، يسعدني نكون أصدقاء 👋" }
+  ]
+};
+const save = () => localStorage.setItem(DB_KEY, JSON.stringify(st));
+const nms = ["سارة","كريم","نور","طارق","ليان","عمر","ريم","زيد"];
+const hds = ["sara","karim","noor","tariq","layan","omar","reem","zaid"];
+let cid = null, imgSrc = "", ok = false, gIdx = 0; window.rCnt = 10;
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : n;
 
-const auth=getAuth(app),db=getFirestore(app);
-let me=null,posts=[],cid=null,imgSrc="",ok=false,tm=null,gIdx=0;window.rCnt=10;
-const nms=["سارة","كريم","نور","طارق","ليان","عمر","ريم","زيد"],hds=["sara","karim","noor","tariq","layan","omar","reem","zaid"];
-const grps=[{n:"مجتمع لقطة الرسمي 💎",m:[{u:"sara",t:"أهلاً بالجميع في الكروب!"}]},{n:"عشاق التصوير 📸",m:[{u:"karim",t:"شاركونا أجمل لقطاتكم 🔥"}]}];
-const reqs=[{n:"ميار خالد",u:"mayar",t:"مرحباً! ممكن تقبل طلب المراسلة؟ 🌸"},{n:"زيد السالم",u:"zaid",t:"سلام عليكم، يسعدني نكون أصدقاء 👋"}];
-const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+'K':n;
+window.am = m => {
+  tR.classList.toggle('act', m == 'r'); tL.classList.toggle('act', m == 'l');
+  bR.style.display = m == 'r' ? 'block' : 'none'; bL.style.display = m == 'l' ? 'block' : 'none';
+};
 
-window.am=m=>{tR.classList.toggle('act',m=='r');tL.classList.toggle('act',m=='l');bR.style.display=m=='r'?'block':'none';bL.style.display=m=='l'?'block':'none'};
-rU.oninput=()=>{const v=rU.value.trim().toLowerCase().replace(/[^a-z0-9._]/g,'');rU.value=v;rCt.innerText=v.length+'/40';ok=false;rBtn.disabled=true;clearTimeout(tm);if(!v){rSt.innerText='اكتب اليوزر للتحقق...';return}rSt.innerText='جاري الفحص...';tm=setTimeout(async()=>{const s=await getDoc(doc(db,'usernames',v));if(s.exists()){rSt.innerText='❌ محجوز';rSt.style.color='var(--red)'}else{rSt.innerText=v=='al'?'👑 يوزر المؤسس متاح (توثيق + 1M متابع)':'✅ متاح للحجز';rSt.style.color=v=='al'?'#fbbf24':'var(--green)';ok=true;rBtn.disabled=false}},300)};
+rU.oninput = () => {
+  const v = rU.value.trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
+  rU.value = v; rCt.innerText = v.length + '/40'; ok = false; rBtn.disabled = true;
+  if (!v) { rSt.innerText = 'اكتب اليوزر للتحقق...'; rSt.style.color = 'var(--sub)'; return; }
+  const taken = st.users.some(x => x.user === v) || hds.includes(v);
+  if (taken) { rSt.innerText = '❌ هذا اليوزر محجوز'; rSt.style.color = 'var(--red)'; }
+  else {
+    rSt.innerText = v === 'al' ? '👑 يوزر المؤسس متاح (توثيق + 1M متابع)' : '✅ متاح للحجز';
+    rSt.style.color = v === 'al' ? '#fbbf24' : 'var(--green)';
+    ok = true; rBtn.disabled = false;
+  }
+};
 
-window.reg=async()=>{if(!ok)return;const u=rU.value,p=rP.value||'123456',n=rN.value.trim(),b=rB.value.trim(),f=u=='al';if(p.length<6)return alert('كلمة المرور 6 أحرف+');rBtn.disabled=true;try{const c=await createUserWithEmailAndPassword(auth,u+'@laqta.app',p);await setDoc(doc(db,'usernames',u),{uid:c.user.uid});await setDoc(doc(db,'users',c.user.uid),{name:f&&!n?'AL • مؤسس لقطة':(n||'مستخدم'),user:u,bio:f&&!b?'المؤسس الرسمي لمنصة لقطة 💎':b,verified:f,isFounder:f,isPrivate:false,followers:f?1000000:120,following:15,pCnt:0})}catch(e){alert(e.message);rBtn.disabled=false}};
-window.log=async()=>{try{await signInWithEmailAndPassword(auth,lU.value.trim().toLowerCase()+'@laqta.app',lP.value)}catch(e){lSt.innerText='❌ خطأ في البيانات'}};
-window.out=()=>signOut(auth);
+window.reg = () => {
+  if (!ok) return;
+  const u = rU.value.trim().toLowerCase(), p = rP.value || '123456', n = rN.value.trim(), b = rB.value.trim(), f = (u === 'al');
+  if (p.length < 6) return alert('كلمة المرور 6 أحرف على الأقل');
+  const userObj = {
+    name: f && !n ? 'AL • مؤسس لقطة' : (n || 'مستخدم لقطة'), user: u, pass: p,
+    bio: f && !b ? 'المؤسس الرسمي لمنصة لقطة 💎🚀' : (b || 'أهلاً بكم في لقطة ✨'),
+    verified: f, isFounder: f, isPrivate: false, followers: f ? 1000000 : 120, following: 15, pCnt: 0
+  };
+  st.users.push(userObj); st.me = userObj; save(); boot();
+};
 
-onAuthStateChanged(auth,async u=>{if(u){const s=await getDoc(doc(db,'users',u.uid)),un=u.email.split('@')[0],f=un=='al';me=s.exists()?{uid:u.uid,...s.data()}:{uid:u.uid,name:f?'AL':un,user:un,bio:'',verified:f,isFounder:f,isPrivate:false,followers:f?1000000:50,following:10,pCnt:0};auth.classList.remove('act');hdr.style.display='flex';nav.style.display='flex';go('feed',document.querySelector('.nbtn'));onSnapshot(query(collection(db,'posts'),orderBy('ts','desc')),sn=>{posts=[];sn.forEach(d=>posts.push({id:d.id,...d.data()}));renP();renPr()})}else{me=null;hdr.style.display='none';nav.style.display='none';document.querySelectorAll('.scr').forEach(x=>x.classList.remove('act'));auth.classList.add('act')}});
+window.log = () => {
+  const found = st.users.find(x => x.user === lU.value.trim().toLowerCase() && x.pass === lP.value);
+  if (!found) { lSt.innerText = '❌ اليوزر أو كلمة المرور غير صحيحة'; return; }
+  st.me = found; save(); boot();
+};
 
-window.go=(id,el)=>{document.querySelectorAll('.scr').forEach(x=>x.classList.remove('act'));document.getElementById(id).classList.add('act');if(el){document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('act'));el.classList.add('act')}if(id=='feed'){stBar.innerHTML='<div style="text-align:center"><div class="ring" style="background:var(--border)"><div class="av">➕</div></div><span style="font-size:10px">قصتك</span></div>'+nms.map((n,i)=>'<div style="text-align:center"><div class="ring"><div class="av">'+n[0]+'</div></div><span style="font-size:10px">'+hds[i]+'</span></div>').join('');renP()}if(id=='search')srch('');if(id=='reels')renR();if(id=='prof')renPr();if(id=='chat'){renG();renRq()}};
+window.out = () => { st.me = null; save(); boot(); };
 
-function renP(){const all=[...posts,{id:'d1',author:'Laqta Official',user:'laqta',verified:true,isFounder:true,cap:'أهلاً بكم في لقطة! +1,000,000 مستخدم و +2,000 ريلز ومساعد AI 💎🚀',likes:15400,comments:[{u:'sara',t:'أفخم تطبيق 🔥'}]}];pBox.innerHTML=all.map(p=>'<div class="post"><div style="padding:8px 12px;display:flex;justify-content:space-between"><div><strong>'+p.author+(p.verified?' ☑️':'')+(p.isFounder?' <span style="background:var(--blue);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px">المؤسس</span>':'')+'</strong> <span style="color:var(--sub);font-size:11px">@'+p.user+'</span></div>'+(p.rep?'<span style="font-size:10px;color:var(--blue)">🔁 @'+p.rep+'</span>':'')+'</div>'+(p.src?'<img src="'+p.src+'" class="p-img">':'<div class="p-txt">'+p.cap+'</div>')+'<div class="acts"><div style="display:flex;gap:14px"><button class="abtn" onclick="lk(\''+p.id+'\')">❤️ <span>'+fmt(p.likes||0)+'</span></button><button class="abtn" onclick="opC(\''+p.id+'\')">💬 <span>'+(p.comments||[]).length+'</span></button><button class="abtn" onclick="rp(\''+p.id+'\')">🔁</button></div><button class="abtn" onclick="sh(\''+p.user+'\')">📤</button></div></div>').join('')}
+function boot() {
+  if (st.me) {
+    auth.classList.remove('act'); hdr.style.display = 'flex'; nav.style.display = 'flex';
+    go('feed', document.querySelector('.nbtn'));
+  } else {
+    hdr.style.display = 'none'; nav.style.display = 'none';
+    document.querySelectorAll('.scr').forEach(x => x.classList.remove('act')); auth.classList.add('act');
+  }
+}
+ window.go = (id, el) => {
+  document.querySelectorAll('.scr').forEach(x => x.classList.remove('act'));
+  document.getElementById(id).classList.add('act');
+  if (el) { document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('act')); el.classList.add('act'); }
+  if (id == 'feed') {
+    stBar.innerHTML = '<div style="text-align:center;min-width:60px" onclick="go(\'create\')"><div class="ring"><div class="av">➕</div></div><span style="font-size:11px">قصتك</span></div>' +
+      nms.map((n, i) => '<div style="text-align:center;min-width:60px"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
+    renP();
+  }
+  if (id == 'search') srch(''); if (id == 'reels') renR(); if (id == 'prof') renPr(); if (id == 'chat') { renG(); renRq(); }
+};
 
-window.lk=async id=>{if(id=='d1')return alert('❤️ تم الإعجاب!');await updateDoc(doc(db,'posts',id),{likes:increment(1)})};
-window.opC=id=>{cid=id;const p=posts.find(x=>x.id==id)||{comments:[{u:'sara',t:'منشور رائع 🔥'}]};cLst.innerHTML=(p.comments||[]).map(c=>'<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong>@'+c.u+':</strong> '+c.t+'</div>').join('');op('comS')};
-window.addC=async()=>{const t=cI.value.trim();if(!t||!cid)return;cI.value='';if(cid!='d1')await updateDoc(doc(db,'posts',cid),{comments:arrayUnion({u:me.user,t})});cLst.innerHTML+='<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong>@'+me.user+':</strong> '+t+'</div>'};
-window.rp=async id=>{const o=posts.find(x=>x.id==id)||{author:'Laqta',user:'laqta',verified:true,cap:'لقطة مميزة 💎'};await addDoc(collection(db,'posts'),{author:o.author,user:o.user,verified:!!o.verified,src:o.src||'',cap:o.cap,rep:me.user,likes:1,comments:[],ts:serverTimestamp()});alert('🔁 تمت إعادة النشر في صفحتك!')};
-window.sh=u=>{navigator.clipboard.writeText(location.href);alert('📋 تم نسخ الرابط!')};
-window.prev=i=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{imgSrc=e.target.result;pImg.src=imgSrc;pImg.style.display='block'};r.readAsDataURL(f)};
-window.pub=async()=>{const cap=pCap.value.trim();if(!cap&&!imgSrc)return alert('اكتب نصاً أو اختر صورة');pubB.disabled=true;const bst=(me.pCnt||0)<5;await addDoc(collection(db,'posts'),{author:me.name,user:me.user,verified:!!me.verified,isFounder:!!me.isFounder,src:imgSrc,cap,likes:bst?Math.floor(Math.random()*4000)+1200:1,comments:bst?[{u:'sara',t:'أهلاً بالمؤسس! فخامة 🔥👏'},{u:'karim',t:'استمر يا مبدع 🚀'},{u:'noor',t:'تطبيق أسطوري 💎'}]:[],ts:serverTimestamp()});me.pCnt=(me.pCnt||0)+1;await updateDoc(doc(db,'users',me.uid),{pCnt:increment(1)});pCap.value='';pImg.style.display='none';imgSrc='';pubB.disabled=false;go('feed',document.querySelector('.nbtn'))};
+function renP() {
+  const def = [{ id: 'd1', author: 'Laqta Official', user: 'laqta', verified: true, isFounder: true, cap: 'أهلاً بكم في لقطة! +1,000,000 مستخدم و +2,000 ريلز ومساعد AI 💎🚀', likes: 15400, comments: [{ u: 'sara', t: 'أفخم تطبيق 🔥' }] }];
+  const all = [...st.posts, ...def];
+  pBox.innerHTML = all.map(p => '<div class="post"><div style="padding:8px 12px;display:flex;justify-content:space-between"><strong>' + p.author + (p.verified ? ' ☑️' : '') + (p.isFounder ? ' <span style="background:var(--blue);color:#fff;font-size:10px;padding:1px 5px;border-radius:5px">المؤسس</span>' : '') + ' <span style="color:var(--sub);font-size:11px">@' + p.user + '</span></strong>' + (p.rep ? '<span style="font-size:10px;color:var(--blue)">🔁 @' + p.rep + '</span>' : '') + '</div>' + (p.src ? '<img src="' + p.src + '" class="p-img">' : '<div class="p-txt">' + p.cap + '</div>') + '<div class="acts"><div style="display:flex;gap:14px"><button class="abtn" onclick="lk(\'' + p.id + '\')">❤️ <span>' + fmt(p.likes || 0) + '</span></button><button class="abtn" onclick="opC(\'' + p.id + '\')">💬 <span>' + (p.comments || []).length + '</span></button><button class="abtn" onclick="rp(\'' + p.id + '\')">🔁</button></div><button class="abtn" onclick="sh(\'' + p.user + '\')">📤</button></div></div>').join('');
+}
 
-window.renR=()=>{let h='';for(let i=0;i<rCnt;i++){const u=hds[i%8]+(i>7?i:'');h+='<div class="reel" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)"><div style="font-size:65px">🎬</div><div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="rp(\'d1\')">🔁</button><button onclick="sh(\''+u+'\')">📤</button></div><div class="r-inf"><strong>'+nms[i%8]+' ☑️ @'+u+'</strong><p style="font-size:13px;margin-top:4px">ريلز إبداعي على منصة لقطة ✨ #لقطة</p></div></div>'}rBox.innerHTML=h};
+window.lk = id => { const p = st.posts.find(x => x.id == id); if (p) { p.likes++; save(); renP(); } else alert('❤️ تم الإعجاب!'); };
+window.opC = id => { cid = id; const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'منشور رائع 🔥' }] }; cLst.innerHTML = (p.comments || []).map(c => '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + c.u + ':</strong> ' + c.t + '</div>').join(''); op('comS'); };
+window.addC = () => { const t = cI.value.trim(); if (!t || !cid) return; cI.value = ''; const p = st.posts.find(x => x.id == cid); if (p) { p.comments.push({ u: st.me.user, t }); save(); renP(); } cLst.innerHTML += '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + st.me.user + ':</strong> ' + t + '</div>'; };
+window.rp = id => { const o = st.posts.find(x => x.id == id) || { author: 'Laqta Official', user: 'laqta', verified: true, cap: 'لقطة مميزة من المجتمع 💎', src: '' }; st.posts.unshift({ id: 'p' + Date.now(), author: o.author, user: o.user, verified: !!o.verified, src: o.src || '', cap: o.cap, rep: st.me.user, likes: 1, comments: [] }); save(); renP(); alert('🔁 تمت إعادة النشر في صفحتك!'); };
+window.sh = u => { navigator.clipboard.writeText(location.href); alert('📋 تم نسخ الرابط!'); };
+window.prev = i => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { imgSrc = e.target.result; pImg.src = imgSrc; pImg.style.display = 'block'; }; r.readAsDataURL(f); };
 
-window.ct=t=>{['Ai','Gr','Rq'].forEach(k=>{document.getElementById('c'+k).classList.toggle('act',t==k.toLowerCase());document.getElementById('p'+k).style.display=t==k.toLowerCase()?'block':'none'})};
-window.ask=()=>{const q=aiI.value.trim();if(!q)return;aiI.value='';aiB.innerHTML+='<div class="bub bout">'+q+'</div>';const r=q.includes('نكتة')?'مرة مبرمج فتح ثلاجة لقاها فاضية عملها Refresh 😂':q.includes('مؤسس')?'المؤسس الرسمي هو @al صاحب المليون متابع 👑':'يا هلا بك في لقطة! أنا هنا لنتونس ونسولف دائماً ✨';setTimeout(()=>{aiB.innerHTML+='<div class="bub bin"><strong>AI 🤖:</strong> '+r+'</div>';aiB.scrollTop=aiB.scrollHeight},350)};
-function renG(){gLst.innerHTML=grps.map((g,i)=>'<div class="row" onclick="gIdx='+i+';gBox.style.display=\'block\';gTit.innerText=\''+g.n+'\';gMsg.innerHTML=grps['+i+'].m.map(x=>\'<div class=\\\'bub bin\\\'><b>@\'+x.u+\':</b> \'+x.t+\'</div>\').join(\'\')"><strong>'+g.n+'</strong><span class="sec">دخول</span></div>').join('')}
-window.sGrp=()=>{if(!gI.value.trim())return;grps[gIdx].m.push({u:me.user,t:gI.value});gMsg.innerHTML+='<div class="bub bout">'+gI.value+'</div>';gI.value=''};
-window.mkG=()=>{if(!ngN.value.trim())return;grps.unshift({n:ngN.value,m:[{u:me.user,t:'أهلاً بالجميع في الكروب! 🎉'}]});cl('grpS');renG()};
-function renRq(){rqN.innerText=reqs.length;rqL.innerHTML=reqs.length?reqs.map((r,i)=>'<div style="background:var(--card);border:1px solid var(--border);padding:10px;border-radius:10px;margin-bottom:8px"><strong>'+r.n+' @'+r.u+'</strong><p style="font-size:12px;margin:6px 0">'+r.t+'</p><button class="btn" style="padding:6px" onclick="alert(\'✅ أصبحتم أصدقاء!\');reqs.splice('+i+',1);renRq()">قبول المراسلة ✓</button></div>').join(''):'<p style="text-align:center;color:var(--sub);padding:16px">لا توجد طلبات 📭</p>'}
-window.srch=q=>{sRes.innerHTML=nms.map((n,i)=>({n,u:hds[i]})).filter(x=>x.n.includes(q)||x.u.includes(q.toLowerCase())).map(x=>'<div class="row"><strong>'+x.n+' ☑️ @'+x.u+'</strong><button class="btn" style="width:auto;padding:5px 12px" onclick="this.innerText=\'صديق ✓\'">متابعة</button></div>').join('')};
-function renPr(){if(!me)return;pUsr.innerText=me.user;pNam.innerText=me.name;pBio.innerText=me.bio;pVer.style.display=me.verified?'inline':'none';pFnd.style.display=me.isFounder?'inline':'none';pLck.style.display=me.isPrivate?'inline':'none';prvL.innerText=me.isPrivate?'خاص 🔒':'عام 🌍';sF.innerText=fmt(me.followers||0);sG.innerText=fmt(me.following||0);const my=posts.filter(p=>p.user==me.user||p.rep==me.user);sP.innerText=my.length;pGrd.innerHTML=my.map(p=>'<div class="gitem">'+(p.src?'<img src="'+p.src+'">':p.cap.slice(0,35))+'</div>').join('')}
-window.togPrv=async()=>{me.isPrivate=!me.isPrivate;await updateDoc(doc(db,'users',me.uid),{isPrivate:me.isPrivate});renPr()};
-window.op=id=>document.getElementById(id).classList.add('open');
-window.cl=id=>document.getElementById(id).classList.remove('open');
+window.pub = () => {
+  const cap = pCap.value.trim(); if (!cap && !imgSrc) return alert('اكتب نصاً أو اختر صورة');
+  const bst = (st.me.pCnt || 0) < 5;
+  st.posts.unshift({ id: 'p' + Date.now(), author: st.me.name, user: st.me.user, verified: !!st.me.verified, isFounder: !!st.me.isFounder, src: imgSrc, cap, likes: bst ? Math.floor(Math.random() * 4000) + 1200 : 1, comments: bst ? [{ u: 'sara', t: 'أهلاً بالمؤسس! فخامة 🔥👏' }, { u: 'karim', t: 'استمر يا مبدع 🚀' }, { u: 'noor', t: 'تطبيق أسطوري 💎' }] : [] });
+  st.me.pCnt = (st.me.pCnt || 0) + 1; save(); pCap.value = ''; pImg.style.display = 'none'; imgSrc = ''; go('feed', document.querySelector('.nbtn'));
+};
+
+window.renR = () => {
+  let h = '';
+  for (let i = 0; i < rCnt; i++) { const u = hds[i % 8] + (i > 7 ? i : ''); h += '<div class="reel" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)"><div style="font-size:65px">🎬</div><div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="rp(\'d1\')">🔁</button><button onclick="sh(\'' + u + '\')">📤</button></div><div class="r-inf"><strong>' + nms[i % 8] + ' ☑️ @' + u + '</strong><p style="font-size:12px;margin-top:4px">ريلز إبداعي على منصة لقطة ✨ #لقطة</p></div></div>'; }
+  rBox.innerHTML = h;
+};
+
+window.ct = t => { ['Ai', 'Gr', 'Rq'].forEach(k => { document.getElementById('c' + k).classList.toggle('act', t == k.toLowerCase()); document.getElementById('p' + k).style.display = t == k.toLowerCase() ? 'block' : 'none'; }); };
+window.ask = () => { const q = aiI.value.trim(); if (!q) return; aiI.value = ''; aiB.innerHTML += '<div class="bub bout">' + q + '</div>'; const r = q.includes('نكتة') ? 'مرة مبرمج فتح ثلاجة لقاها فاضية عملها Refresh 😂' : q.includes('مؤسس') ? 'المؤسس الرسمي هو @al صاحب المليون متابع 👑' : 'يا هلا بك في لقطة! أنا هنا لنتونس ونسولف دائماً ✨'; setTimeout(() => { aiB.innerHTML += '<div class="bub bin"><strong>AI 🤖:</strong> ' + r + '</div>'; aiB.scrollTop = aiB.scrollHeight; }, 350); };
+function renG() { gLst.innerHTML = st.grps.map((g, i) => '<div class="row" onclick="gIdx=' + i + ';gBox.style.display=\'block\';gTit.innerText=\'' + g.n + '\';gMsg.innerHTML=st.grps[' + i + '].m.map(x=>\'<div class=\\\'bub bin\\\'><b>@\'+x.u+\':</b> \'+x.t+\'</div>\').join(\'\')"><strong>' + g.n + '</strong><span class="sec">دخول</span></div>').join(''); }
+window.sGrp = () => { if (!gI.value.trim()) return; st.grps[gIdx].m.push({ u: st.me.user, t: gI.value }); save(); gMsg.innerHTML += '<div class="bub bout">' + gI.value + '</div>'; gI.value = ''; };
+window.mkG = () => { if (!ngN.value.trim()) return; st.grps.unshift({ n: ngN.value, m: [{ u: st.me.user, t: 'أهلاً بالجميع في الكروب! 🎉' }] }); save(); cl('grpS'); renG(); };
+function renRq() { rqN.innerText = st.reqs.length; rqL.innerHTML = st.reqs.length ? st.reqs.map((r, i) => '<div style="background:var(--card);border:1px solid var(--border);padding:10px;border-radius:10px;margin-bottom:8px"><strong>' + r.n + ' @' + r.u + '</strong><p style="font-size:12px;margin:6px 0">' + r.t + '</p><button class="btn" style="padding:6px" onclick="alert(\'✅ أصبحتم أصدقاء!\');st.reqs.splice(' + i + ',1);save();renRq()">قبول المراسلة ✓</button></div>').join('') : '<p style="text-align:center;color:var(--sub);padding:16px">لا توجد طلبات 📭</p>'; }
+window.srch = q => { sRes.innerHTML = nms.map((n, i) => ({ n, u: hds[i] })).filter(x => x.n.includes(q) || x.u.includes(q.toLowerCase())).map(x => '<div class="row"><strong>' + x.n + ' ☑️ @' + x.u + '</strong><button class="btn" style="width:auto;padding:5px 12px" onclick="this.innerText=\'صديق ✓\'">متابعة</button></div>').join(''); };
+
+function renPr() {
+  if (!st.me) return; pUsr.innerText = st.me.user; pNam.innerText = st.me.name; pBio.innerText = st.me.bio;
+  pVer.style.display = st.me.verified ? 'inline' : 'none'; pFnd.style.display = st.me.isFounder ? 'inline' : 'none';
+  pLck.style.display = st.me.isPrivate ? 'inline' : 'none'; prvL.innerText = st.me.isPrivate ? 'خاص 🔒' : 'عام 🌍';
+  sF.innerText = fmt(st.me.followers || 0); sG.innerText = fmt(st.me.following || 0);
+  const my = st.posts.filter(p => p.user == st.me.user || p.rep == st.me.user); sP.innerText = my.length;
+  pGrd.innerHTML = my.map(p => '<div class="gitem">' + (p.src ? '<img src="' + p.src + '">' : p.cap.slice(0, 35)) + '</div>').join('');
+}
+
+window.togPrv = () => { st.me.isPrivate = !st.me.isPrivate; save(); renPr(); };
+window.op = id => document.getElementById(id).classList.add('open');
+window.cl = id => document.getElementById(id).classList.remove('open');
+boot();
 </script>
 </body>
 </html>
+
