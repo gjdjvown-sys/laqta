@@ -471,34 +471,156 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
   window.go = function(id, el) {
     origGo(id, el);
     hdr.style.display = (id === 'reels' || id === 'auth') ? 'none' : 'flex';
+    if (id === 'search') window.srch('');
   };
 
-  const base = ['https:/', 'assets.mixkit.co', 'videos', 'preview'].join('/');
+  window.srch = function(q) {
+    const query = (q || '').trim().toLowerCase();
+    const list = nms.map((n, i) => ({ n: n, u: hds[i] })).filter(x => x.n.includes(query) || x.u.includes(query));
+    sRes.innerHTML = list.length ? list.map(x => '<div class="row" onclick="openUserProf(\'' + x.u + '\',\'' + x.n + '\')"><span><strong>' + x.n + VER_SVG + '</strong> <span style="color:var(--sub)">@' + x.u + '</span></span><span style="color:var(--blue);font-weight:700">عرض الملف ‹</span></div>').join('') : '<p style="text-align:center;color:var(--sub);padding:20px">لا توجد نتائج مطابقة</p>';
+  };
+
+  window.lk = function(id) {
+    const p = st.posts.find(x => x.id == id);
+    if (!p) return;
+    p.liked = !p.liked;
+    p.likes = (p.likes || 0) + (p.liked ? 1 : -1);
+    save(); renP();
+  };
+
+  window.opC = function(id) {
+    cid = id;
+    const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'إبداع حقيقي استمر 🔥👏' }, { u: 'karim', t: 'أفخم منصة عربية 💎' }] };
+    cLst.innerHTML = (p.comments || []).map(c =>
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)">' +
+      '<div style="display:flex;gap:10px"><div class="av" style="width:34px;height:34px;font-size:13px">' + c.u[0].toUpperCase() + '</div>' +
+      '<div><div style="font-size:12px"><strong>@' + c.u + '</strong>' + VER_SVG + ' <span style="color:var(--sub);font-size:10px">الآن</span></div>' +
+      '<div style="font-size:13px;margin-top:3px">' + c.t + '</div>' +
+      '<div style="font-size:11px;color:var(--sub);margin-top:4px;cursor:pointer" onclick="cI.value=\'@' + c.u + ' \';cI.focus()">رد</div></div></div>' +
+      '<button style="background:none;border:none;font-size:14px;cursor:pointer" onclick="this.innerText=this.innerText==\'🤍\'?\'❤️\':\'🤍\'">🤍</button></div>'
+    ).join('');
+    op('comS');
+  };
+  window.addC = function() {
+    const t = cI.value.trim(); if (!t || !cid) return; cI.value = '';
+    const p = st.posts.find(x => x.id == cid);
+    if (p) { p.comments.push({ u: st.me.user, t: t }); save(); renP(); }
+    window.opC(cid);
+  };
+
+  window.sendConv = function() {
+    const q = msgInp.value.trim(); if (!q) return; msgInp.value = '';
+    const c = st.chats.find(x => x.id === curChatId);
+    c.msgs.push({ from: 'out', t: q });
+    msgArea.innerHTML += '<div class="bub bout">' + q + '</div>';
+    msgArea.scrollTop = msgArea.scrollHeight;
+    if (c.isAi) {
+      const typId = 'typ_' + Date.now();
+      msgArea.innerHTML += '<div id="' + typId + '" class="bub bin" style="color:var(--sub);font-style:italic">Laqta AI يكتب الآن... ✍️</div>';
+      msgArea.scrollTop = msgArea.scrollHeight;
+      setTimeout(function() {
+        const el = document.getElementById(typId); if (el) el.remove();
+        let ans = "فكرة ممتازة! من خلال منصة لقطة نقدر نطور أي ميزة ببالك خطوة بخطوة. خبرني أكثر عن رأيك؟ 💡✨";
+        if (q.includes("كيفك") || q.includes("هلا") || q.includes("مرحبا")) ans = "أهلاً وسهلاً فيك يا غالي! منور لقطة، كيف أقدر أساعدك اليوم؟ 🌹🚀";
+        else if (q.includes("تطبيق") || q.includes("لقطة")) ans = "تطبيق لقطة مصمم ليكون أسرع وأجمل منصة تواصل عربية تجمع بين الصور، الريلز، والذكاء الاصطناعي في مكان واحد 💎";
+        else if (q.includes("برمجة") || q.includes("كود")) ans = "البرمجة هي فن تحويل الأفكار إلى واقع ملموس، وأنت الآن تبني تطبيقك الخاص بكل احترافية 👨‍💻🔥";
+        else if (q.includes("نكتة") || q.includes("اضحك")) ans = "واحد سأل الذكاء الاصطناعي: ليش ما تنام؟ قاله: أخاف يطفي السيرفر وأنا بحلم 😂⚡";
+        c.msgs.push({ from: 'in', t: ans }); save();
+        msgArea.innerHTML += '<div class="bub bin">' + ans + '</div>';
+        msgArea.scrollTop = msgArea.scrollHeight;
+      }, 700);
+    }
+    save();
+  };
+    // 5. شاشة عرض ومحرر الستوري الحقيقية مثل إنستغرام (بدون alert)
+  const stView = document.createElement('div');
+  stView.id = 'storyViewer';
+  stView.style.cssText = 'display:none;position:fixed;inset:0;background:#000;z-index:250;flex-direction:column;justify-content:space-between;padding:16px';
+  document.body.appendChild(stView);
+
+  window.viewRealStory = function(u, n, imgUrl, txtOverlay) {
+    stView.style.display = 'flex';
+    stView.innerHTML = '<div><div style="height:3px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden;margin-bottom:12px"><div style="width:100%;height:100%;background:#fff"></div></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><strong>' + n + VER_SVG + ' <span style="font-size:11px;color:#ccc">@' + u + '</span></strong><button onclick="document.getElementById(\'storyViewer\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button></div></div>' +
+      '<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:12px 0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#311042)">' +
+      (imgUrl ? '<img src="' + imgUrl + '" style="width:100%;height:100%;object-fit:cover">' : '<div style="font-size:65px">✨</div>') +
+      (txtOverlay ? '<div style="position:absolute;background:rgba(0,0,0,.65);color:#fff;padding:10px 18px;border-radius:12px;font-size:18px;font-weight:700;text-align:center;max-width:85%">' + txtOverlay + '</div>' : '') + '</div>' +
+      '<div style="display:flex;gap:8px"><input id="stReplyInp" placeholder="إرسال رسالة رد على القصة..." style="margin:0;border-radius:22px"><button class="btn" style="width:auto;border-radius:22px" onclick="document.getElementById(\'storyViewer\').style.display=\'none\'">إرسال ✈️</button></div>';
+  };
+
+  let tempStoryImg = '';
+  window.uploadStory = function(inp) {
+    const f = inp.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = function(e) {
+      tempStoryImg = e.target.result;
+      cl('storyS');
+      stView.style.display = 'flex';
+      stView.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><button onclick="document.getElementById(\'storyViewer\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button><button class="sec" onclick="window.toggleStoryTxt()">Aa إضافة نص</button></div>' +
+        '<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:12px 0;border-radius:16px;overflow:hidden"><img src="' + tempStoryImg + '" style="width:100%;height:100%;object-fit:cover">' +
+        '<input id="stTxtBox" placeholder="اكتب نصاً على الصورة..." style="display:none;position:absolute;width:85%;background:rgba(0,0,0,.7);border:none;color:#fff;font-size:18px;font-weight:700;text-align:center;border-radius:12px;padding:12px"></div>' +
+        '<button class="btn" onclick="window.publishRealStory()">نشر في قصتك الآن ➔</button>';
+    };
+    r.readAsDataURL(f);
+  };
+  window.toggleStoryTxt = function() {
+    const box = document.getElementById('stTxtBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    if (box.style.display === 'block') box.focus();
+  };
+  window.publishRealStory = function() {
+    const txt = (document.getElementById('stTxtBox') || {}).value || '';
+    st.stories = st.stories.filter(x => x.user !== st.me.user);
+    st.stories.unshift({ user: st.me.user, src: tempStoryImg, txt: txt });
+    save();
+    document.getElementById('storyViewer').style.display = 'none';
+    renStories();
+  };
+
+  window.renStories = function() {
+    const mySt = st.stories.find(s => s.user === st.me.user);
+    let h = '<div style="text-align:center;min-width:66px"><div class="ring ' + (mySt ? '' : 'no-st') + '" onclick="' + (mySt ? "window.viewRealStory('" + st.me.user + "','" + st.me.name + "','" + mySt.src + "','" + (mySt.txt||'') + "')" : "op('storyS')") + '"><div class="av">' + (mySt ? '<img src="' + mySt.src + '">' : (st.me.pic ? '<img src="' + st.me.pic + '">' : '👤')) + '</div><div class="plus-b" onclick="event.stopPropagation();op(\'storyS\')">+</div></div><span style="font-size:11px">قصتك</span></div>';
+    h += nms.filter((_, i) => !st.blocked.includes(hds[i])).map((n, i) => '<div style="text-align:center;min-width:66px" onclick="window.viewRealStory(\'' + hds[i] + '\',\'' + n + '\',\'\',\'لحظات جميلة مع ' + n + ' ✨\')"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
+    stBar.innerHTML = h;
+  };
+
+  // 6. فيديوهات ريلز حقيقية شغالة بصوت + لانهائية + رفع من الاستوديو
+  const gBase = ['https:/', 'https://googleapis.com', 'gtv-videos-bucket', 'sample'].join('/');
   const vList = [
-    base + '/mixkit-waves-in-the-water-1164-large.mp4',
-    base + '/mixkit-stars-in-space-1610-large.mp4',
-    base + '/mixkit-tree-with-yellow-flowers-1173-large.mp4'
+    gBase + '/ForBiggerBlazes.mp4',
+    gBase + '/ForBiggerEscapes.mp4',
+    gBase + '/ForBiggerFun.mp4',
+    gBase + '/ForBiggerJoy.mp4'
   ];
+  st.userReels = st.userReels || [];
   let rPage = 6;
+  window.uploadRealReel = function(inp) {
+    const f = inp.files[0]; if (!f) return;
+    st.userReels.unshift({ url: URL.createObjectURL(f), user: st.me.user, name: st.me.name, ver: st.me.verified, cap: "فيديو ريل حصري من " + st.me.name + " 🎬🔥" });
+    window.renR();
+  };
   window.renR = function() {
-    let html = "";
+    let html = '<label style="position:fixed;top:14px;left:14px;z-index:80;background:rgba(0,149,246,.92);color:#fff;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer">+ نشر فيديو ريل 🎬<input type="file" accept="video/*" style="display:none" onchange="window.uploadRealReel(this)"></label>';
+    st.userReels.forEach(ur => {
+      html += '<div class="reel" style="height:92vh;background:#000"><video src="' + ur.url + '" autoplay loop playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video><div class="r-inf"><strong>' + ur.name + (ur.ver ? VER_SVG : '') + ' @' + ur.user + '</strong><p style="font-size:12px;margin-top:4px">' + ur.cap + '</p></div></div>';
+    });
     for (let i = 0; i < rPage; i++) {
       const idx = i % 6, vUrl = vList[i % vList.length];
-      html += '<div class="reel" style="height:92vh;background:#000">' +
-        '<video src="' + vUrl + '" autoplay loop muted playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>' +
+      html += '<div class="reel" style="height:92vh;background:#000"><video src="' + vUrl + '" autoplay loop playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>' +
         '<div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="openRepost(\'d1\')">🔁</button><button onclick="openShare(\'ريل مميز على لقطة 🎬\')">📤</button></div>' +
-        '<div class="r-inf"><strong onclick="openUserProf(\'' + hds[idx] + '\',\'' + nms[idx] + '\')" style="cursor:pointer">' + nms[idx] + VER_SVG + ' @' + hds[idx] + '</strong><p style="font-size:12px;margin-top:4px">اضغط على الفيديو للصوت 🔊 • اسحب للمزيد #لقطة #ريلز</p></div></div>';
+        '<div class="r-inf"><strong onclick="openUserProf(\'' + hds[idx] + '\',\'' + nms[idx] + '\')" style="cursor:pointer">' + nms[idx] + VER_SVG + ' @' + hds[idx] + '</strong><p style="font-size:12px;margin-top:4px">اضغط على الفيديو لكتم/تشغيل الصوت 🔊 #لقطة #ريلز</p></div></div>';
     }
-    html += '<button class="btn" style="border-radius:0;padding:16px" onclick="window.moreReels()">🎬 تحميل المزيد من الريلز (لانهائي)</button>';
+    html += '<button class="btn" style="border-radius:0;padding:18px" onclick="window.moreReels()">🎬 تحميل المزيد من الريلز (لانهائي)</button>';
     rBox.innerHTML = html;
   };
   window.moreReels = function() { rPage += 6; window.renR(); };
 
+  // 7. أزرار ملف المستخدم وشاشة المكالمات
   window.openUserProf = function(u, n) {
     if (u === st.me.user) return go('prof');
     go('userProf');
     userProf.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><strong>@' + u + '</strong><button class="sec" onclick="go(\'feed\')">رجوع ➔</button></div>' +
-      '<div style="display:flex;align-items:center;gap:16px"><div class="ring" onclick="alert(\'📸 جاري عرض قصة ' + n + ' الآن ✨\')"><div class="av" style="font-size:26px">' + n[0] + '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:16px"><div class="ring" onclick="window.viewRealStory(\'' + u + '\',\'' + n + '\',\'\',\'قصة ' + n + ' ✨\')"><div class="av" style="font-size:26px">' + n[0] + '</div></div>' +
       '<div style="flex:1;display:flex;justify-content:space-around;text-align:center"><div><strong>42</strong><div style="font-size:11px;color:var(--sub)">منشورات</div></div><div><strong>15.4K</strong><div style="font-size:11px;color:var(--sub)">متابِعون</div></div><div><strong>310</strong><div style="font-size:11px;color:var(--sub)">يتابع</div></div></div></div>' +
       '<div style="margin-top:10px"><strong>' + n + VER_SVG + '</strong><p style="font-size:12px;color:var(--sub);margin-top:4px">مبدع محتوى على لقطة 💎 (اضغط على الصورة لمشاهدة الستوري)</p></div>' +
       '<div style="display:flex;gap:8px;margin-top:16px">' +
@@ -506,15 +628,8 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
       '<button class="sec" style="flex:1;background:var(--input);color:#fff" onclick="msgUserNow(\'' + u + '\',\'' + n + '\')">مراسلة ✈️</button>' +
       '<button class="sec" style="color:var(--red)" onclick="blkUserNow(\'' + u + '\')">حظر 🚫</button></div>';
   };
-  window.msgUserNow = function(u, n) {
-    let c = st.chats.find(x => x.id === 'u_' + u);
-    if (!c) { c = { id: 'u_' + u, name: n + ' (@' + u + ')', sub: 'نشط الآن', msgs: [] }; st.chats.push(c); save(); }
-    go('chat'); openConv('u_' + u);
-  };
-  window.blkUserNow = function(u) {
-    if (!st.blocked.includes(u)) st.blocked.push(u);
-    save(); alert('🚫 تم حظر @' + u); go('feed');
-  };
+  window.msgUserNow = function(u, n) { let c = st.chats.find(x => x.id === 'u_' + u); if (!c) { c = { id: 'u_' + u, name: n + ' (@' + u + ')', sub: 'نشط الآن', msgs: [] }; st.chats.push(c); save(); } go('chat'); openConv('u_' + u); };
+  window.blkUserNow = function(u) { if (!st.blocked.includes(u)) st.blocked.push(u); save(); go('feed'); };
 
   const callDiv = document.createElement('div');
   callDiv.id = 'callOverlay';
@@ -523,12 +638,4 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
   window.startCall = function(type) {
     callDiv.style.display = 'flex';
     callDiv.innerHTML = '<div style="text-align:center"><div style="font-size:13px;color:#10b981">مكالمة ' + type + ' جارية...</div><h2 style="margin-top:10px">' + convTitle.innerText + '</h2><p style="color:#a8a8a8;margin-top:6px">00:01</p></div>' +
-      '<div style="width:110px;height:110px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:46px">👤</div>' +
-      '<div style="display:flex;gap:20px"><button class="sec" style="border-radius:50%;width:56px;height:56px;font-size:22px" onclick="this.style.opacity=.5">🔇</button><button style="background:var(--red);border:none;color:#fff;border-radius:50%;width:64px;height:64px;font-size:24px" onclick="document.getElementById(\'callOverlay\').style.display=\'none\'">📵</button></div>';
-  };
-});
-window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
-boot();
-</script>
-</body>
-</html>
+  
