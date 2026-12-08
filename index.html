@@ -599,11 +599,7 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
       '<div style="display:flex;gap:20px"><button class="sec" style="border-radius:50%;width:56px;height:56px;font-size:22px" onclick="this.style.opacity=.5">🔇</button><button style="background:var(--red);border:none;color:#fff;border-radius:50%;width:64px;height:64px;font-size:24px" onclick="document.getElementById(\'callOverlay\').style.display=\'none\'">📵</button></div>';
   };
 });
-window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
-boot();
-</script>
-</body>
-</html>
+
 window.LAQTA_EXTENSIONS.push(function(st, save) {
   const avColors = ['linear-gradient(45deg,#f09433,#bc1888)', 'linear-gradient(45deg,#0095f6,#00d2ff)', 'linear-gradient(45deg,#10b981,#059669)', 'linear-gradient(45deg,#8b5cf6,#ec4899)'];
   const emojis = ['❤️','🙌','🔥','👏','😢','😍','😮','😂'];
@@ -785,4 +781,9 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
   };
   window.moreReels = function() { rPage += 6; window.renR(); };
 });
-      
+ window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+boot();
+</script>
+</body>
+</html>
+
