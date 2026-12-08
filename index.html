@@ -781,9 +781,72 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
   };
   window.moreReels = function() { rPage += 6; window.renR(); };
 });
- window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+ 
+window.LAQTA_EXTENSIONS.push(function(st, save) {
+  // 1. تمرير الريلز المغناطيسي فيديو بفيديو مثل تيك توك وإنستغرام (Scroll Snap)
+  const snapCss = document.createElement('style');
+  snapCss.innerHTML = `
+    #reels { height: 100vh !important; overflow-y: scroll !important; scroll-snap-type: y mandatory !important; scroll-behavior: smooth; }
+    #reels .reel { height: 100vh !important; scroll-snap-align: start !important; scroll-snap-stop: always !important; border-bottom: none !important; }
+    #reels::-webkit-scrollbar { display: none; }
+  `;
+  document.head.appendChild(snapCss);
+
+  // 2. تحديث شريط الكتابة في الشات (إخفاء زر الإرسال وإظهاره عند الكتابة فقط + أيقونات عصرية)
+  const inpBar = msgInp.parentElement;
+  inpBar.style.cssText = 'display:flex;gap:8px;align-items:center;background:var(--input);padding:7px 12px;border-radius:26px;border:1px solid var(--border)';
+  
+  const sendBtn = inpBar.querySelector('button:last-child');
+  const voiceBtn = inpBar.querySelector('button:not(:last-child)');
+  const mediaLabels = inpBar.querySelectorAll('label');
+
+  if (mediaLabels[0]) { mediaLabels[0].firstChild.textContent = ''; mediaLabels[0].insertAdjacentHTML('afterbegin', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'); }
+  if (mediaLabels[1]) { mediaLabels[1].firstChild.textContent = ''; mediaLabels[1].insertAdjacentHTML('afterbegin', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>'); }
+  if (voiceBtn) voiceBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>';
+
+  sendBtn.style.display = 'none';
+  sendBtn.style.padding = '7px 16px';
+  sendBtn.style.borderRadius = '20px';
+
+  function updateInputBar() {
+    const hasText = msgInp.value.trim().length > 0;
+    sendBtn.style.display = hasText ? 'inline-block' : 'none';
+    if (voiceBtn) voiceBtn.style.display = hasText ? 'none' : 'inline-flex';
+    mediaLabels.forEach(l => l.style.display = hasText ? 'none' : 'inline-flex');
+  }
+  msgInp.addEventListener('input', updateInputBar);
+  const origSendConv = window.sendConv;
+  window.sendConv = function() { origSendConv(); updateInputBar(); };
+
+  // 3. إضافة ميزة "سمات الدردشة" (Chat Themes) في أعلى المحادثة
+  const themes = [
+    { name: '🌑 داكن كلاسيكي', bg: 'transparent' },
+    { name: '🌌 ليلة النجوم', bg: 'linear-gradient(180deg, #1e1b4b 0%, #090d16 100%)' },
+    { name: '🌊 أزرق المحيط', bg: 'linear-gradient(180deg, #0c4a6e 0%, #082f49 100%)' },
+    { name: '🌅 وردي الغروب', bg: 'linear-gradient(180deg, #701a75 0%, #1e1b4b 100%)' },
+    { name: '🌲 زمردي هادئ', bg: 'linear-gradient(180deg, #064e3b 0%, #022c22 100%)' }
+  ];
+  let curThemeIdx = 0;
+
+  const topActions = convBox.querySelector('div > div:last-child');
+  if (topActions) {
+    const themeBtn = document.createElement('button');
+    themeBtn.className = 'abtn';
+    themeBtn.title = 'تغيير سمة الدردشة';
+    themeBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>';
+    themeBtn.onclick = function() {
+      curThemeIdx = (curThemeIdx + 1) % themes.length;
+      msgArea.style.background = themes[curThemeIdx].bg;
+      msgArea.style.borderRadius = '14px';
+      msgArea.style.padding = '12px';
+      msgArea.innerHTML += '<div style="text-align:center;font-size:11px;color:var(--sub);margin:8px 0">🎨 تم تغيير سمة الدردشة إلى: ' + themes[curThemeIdx].name + '</div>';
+      msgArea.scrollTop = msgArea.scrollHeight;
+    };
+    topActions.prepend(themeBtn);
+  }
+});
+window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
 </body>
 </html>
-
