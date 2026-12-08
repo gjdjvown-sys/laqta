@@ -845,7 +845,33 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
     topActions.prepend(themeBtn);
   }
 });
-window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+window.LAQTA_EXTENSIONS.push(function() {
+  // 1. رفع الشريط السفلي العائم قليلاً للأعلى + تنسيق شريط الشات العلوي
+  const layoutCss = document.createElement('style');
+  layoutCss.innerHTML = `
+    .float-nav { bottom: 26px !important; }
+    #convBox > div:first-child { padding-top: 18px !important; padding-bottom: 12px !important; align-items: center !important; }
+    #convBox > div:first-child > div:last-child { display: flex !important; align-items: center !important; gap: 14px !important; padding-top: 4px !important; }
+    #msgArea { height: calc(100vh - 155px) !important; }
+  `;
+  document.head.appendChild(layoutCss);
+
+  // 2. جعل المحادثة تأخذ كامل الشاشة (إخفاء الشريط العلوي والسفلي داخل المحادثة وإعادتهما عند الخروج)
+  const origOpenConv2 = window.openConv;
+  window.openConv = function(id) {
+    origOpenConv2(id);
+    hdr.style.display = 'none';
+    nav.style.display = 'none';
+  };
+
+  const origCloseConv = window.closeConv;
+  window.closeConv = function() {
+    origCloseConv();
+    hdr.style.display = 'flex';
+    nav.style.display = 'flex';
+  };
+});
+  window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
 </body>
