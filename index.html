@@ -871,7 +871,84 @@ window.LAQTA_EXTENSIONS.push(function() {
     nav.style.display = 'flex';
   };
 });
-  window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+  
+window.LAQTA_EXTENSIONS.push(function(st) {
+  // 1. شريط تنقل سفلي كامل العرض ملتصق بحافة الشاشة تماماً مثل الصورة
+  const fixNavAndChatCss = document.createElement('style');
+  fixNavAndChatCss.innerHTML = `
+    .float-nav {
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      max-width: 100% !important;
+      border-radius: 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      background: var(--bg) !important;
+      padding: 10px 0 12px !important;
+      box-shadow: none !important;
+    }
+    body { padding-bottom: 58px !important; }
+
+    /* تثبيت شريط الاسم والمكالمات في أعلى الشات وشريط الكتابة في الأسفل */
+    #chat { padding: 0 !important; }
+    #chatHome { padding: 12px !important; }
+    #convBox {
+      display: flex;
+      flex-direction: column;
+      height: 100vh !important;
+      overflow: hidden !important;
+      background: var(--bg);
+    }
+    #convBox > div:first-child {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 30 !important;
+      background: var(--bg) !important;
+      padding: 14px 12px 10px !important;
+      border-bottom: 1px solid var(--border) !important;
+      flex-shrink: 0 !important;
+    }
+    #msgArea {
+      flex: 1 !important;
+      height: auto !important;
+      overflow-y: auto !important;
+      padding: 12px !important;
+    }
+    #convBox > div:last-child {
+      flex-shrink: 0 !important;
+      margin: 8px 10px 14px !important;
+    }
+  `;
+  document.head.appendChild(fixNavAndChatCss);
+
+  // 2. وضع صورة البروفايل الدائرية المصغرة مكان أيقونة الملف الشخصي على اليسار
+  const origBoot = window.boot;
+  window.boot = function() {
+    origBoot();
+    const profBtn = document.querySelectorAll('#nav .nbtn')[4];
+    if (profBtn && st.me) {
+      profBtn.innerHTML = st.me.pic
+        ? '<img src="' + st.me.pic + '" style="width:25px;height:25px;border-radius:50%;object-fit:cover;border:1.5px solid var(--text);vertical-align:middle">'
+        : '<div style="width:25px;height:25px;border-radius:50%;background:var(--sub);color:var(--bg);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle">' + st.me.user[0].toUpperCase() + '</div>';
+    }
+  };
+  if (st.me) window.boot();
+
+  // ضمان عمل display:flex عند فتح المحادثة وإخفائها عند الإغلاق
+  const origOpen3 = window.openConv;
+  window.openConv = function(id) {
+    origOpen3(id);
+    convBox.style.display = 'flex';
+  };
+  const origClose3 = window.closeConv;
+  window.closeConv = function() {
+    convBox.style.display = 'none';
+    origClose3();
+  };
+});
+window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
 </body>
