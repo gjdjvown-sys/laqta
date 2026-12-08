@@ -640,3 +640,149 @@ window.LAQTA_EXTENSIONS.push(function(st, save) {
     op('comS');
   };
 });
+window.LAQTA_EXTENSIONS.push(function(st, save) {
+  // 1. منع تحديث الصفحة عند السحب للأسفل + خط عربي حديث وأيقونات SVG عصرية
+  const fLink = document.createElement('link');
+  fLink.rel = 'stylesheet';
+  fLink.href = 'https://googleapis.com';
+  document.head.appendChild(fLink);
+
+  const css = document.createElement('style');
+  css.innerHTML = 'html, body { overscroll-behavior-y: contain !important; } * { font-family: "Cairo", sans-serif !important; } .nbtn svg, .abtn svg { vertical-align: middle; }';
+  document.head.appendChild(css);
+
+  const svgIcons = {
+    home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+    reels: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
+    chat: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+    search: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    prof: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+  };
+  const nBtns = document.querySelectorAll('#nav .nbtn');
+  if (nBtns.length >= 5) {
+    nBtns[0].innerHTML = svgIcons.home; nBtns[1].innerHTML = svgIcons.reels;
+    nBtns[2].innerHTML = svgIcons.chat; nBtns[3].innerHTML = svgIcons.search; nBtns[4].innerHTML = svgIcons.prof;
+  }
+
+  // 2. ظهور صورة البروفايل بجانب الاسم في الشات
+  const origOpenConv = window.openConv;
+  window.openConv = function(id) {
+    origOpenConv(id);
+    const c = st.chats.find(x => x.id === id);
+    if (!c) return;
+    const ch = c.name[0].toUpperCase();
+    convTitle.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:32px;height:32px;font-size:13px;background:var(--blue);color:#fff;border:none">' + ch + '</div><span>' + c.name + '</span></div>';
+  };
+
+  // 3. نظام الستوري المتكامل (تقليب يمين/يسار + سحب للأسفل للإغلاق بدون تحديث + قلب + مشاركة + حذف + مشاهدين)
+  const sv = document.getElementById('storyViewer') || document.createElement('div');
+  sv.id = 'storyViewer';
+  sv.style.cssText = 'display:none;position:fixed;inset:0;background:#000;z-index:250;flex-direction:column;justify-content:space-between;padding:16px;touch-action:none';
+  if (!sv.parentNode) document.body.appendChild(sv);
+
+  let stTouchY = 0;
+  sv.ontouchstart = function(e) { stTouchY = e.touches[0].clientY; };
+  sv.ontouchmove = function(e) { e.preventDefault(); };
+  sv.ontouchend = function(e) {
+    if (e.changedTouches[0].clientY - stTouchY > 75) sv.style.display = 'none';
+  };
+
+  let allStoriesList = [];
+  function buildStoriesList() {
+    allStoriesList = [];
+    const mySt = st.stories.find(s => s.user === st.me.user);
+    if (mySt) allStoriesList.push({ u: st.me.user, n: st.me.name, src: mySt.src, txt: mySt.txt || '', isMe: true, viewers: ['سارة الأحمد (@sara)', 'كريم الشامي (@karim)', 'نور الهدى (@noor)'] });
+    nms.forEach((n, i) => {
+      if (!st.blocked.includes(hds[i])) allStoriesList.push({ u: hds[i], n: n, src: '', txt: 'لحظات جميلة مع ' + n + ' ✨', isMe: false });
+    });
+  }
+
+  window.openStoryAt = function(idx) {
+    buildStoriesList();
+    if (idx < 0 || idx >= allStoriesList.length) { sv.style.display = 'none'; return; }
+    const item = allStoriesList[idx];
+    sv.style.display = 'flex';
+    sv.innerHTML =
+      '<div><div style="display:flex;gap:4px;margin-bottom:10px">' + allStoriesList.map((_, i) => '<div style="flex:1;height:3px;border-radius:3px;background:' + (i <= idx ? '#fff' : 'rgba(255,255,255,.3)') + '"></div>').join('') + '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:32px;height:32px;font-size:13px">' + item.n[0] + '</div><strong>' + item.n + VER_SVG + '</strong></div>' +
+      '<div style="display:flex;gap:10px;align-items:center">' + (item.isMe ? '<button class="sec" style="color:var(--red);padding:4px 8px" onclick="window.delMyStory()">حذف 🗑️</button>' : '') +
+      '<button onclick="document.getElementById(\'storyViewer\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button></div></div></div>' +
+      '<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:10px 0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#311042)">' +
+      '<div onclick="window.openStoryAt(' + (idx + 1) + ')" style="position:absolute;left:0;top:0;bottom:0;width:45%;z-index:10"></div>' +
+      '<div onclick="window.openStoryAt(' + (idx - 1) + ')" style="position:absolute;right:0;top:0;bottom:0;width:45%;z-index:10"></div>' +
+      (item.src ? '<img src="' + item.src + '" style="width:100%;height:100%;object-fit:cover">' : '<div style="font-size:65px">✨</div>') +
+      (item.txt ? '<div style="position:absolute;background:rgba(0,0,0,.65);color:#fff;padding:10px 18px;border-radius:12px;font-size:17px;font-weight:700;text-align:center;max-width:85%">' + item.txt + '</div>' : '') + '</div>' +
+      (item.isMe ? '<div class="row" style="border:none;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px" onclick="window.showStoryViewers()"><span>👁️ المشاهدات (' + item.viewers.length + ')</span><span>عرض القائمة ‹</span></div>' :
+      '<div style="display:flex;gap:8px;align-items:center"><input placeholder="رد على القصة..." style="margin:0;border-radius:22px"><button class="abtn" onclick="this.innerText=this.innerText==\'🤍\'?\'❤️\':\'🤍\'">🤍</button><button class="abtn" onclick="document.getElementById(\'storyViewer\').style.display=\'none\';openShare(\'قصة ' + item.n + '\')">📤</button></div>');
+  };
+
+  window.showStoryViewers = function() {
+    postViewBody.innerHTML = '<h4 style="margin-bottom:10px">👁️ الأشخاص الذين شاهدوا قصتك (3)</h4>' +
+      '<div class="row"><span><strong>سارة الأحمد</strong>' + VER_SVG + ' @sara</span><span style="color:var(--sub);font-size:11px">منذ 2د</span></div>' +
+      '<div class="row"><span><strong>كريم الشامي</strong>' + VER_SVG + ' @karim</span><span style="color:var(--sub);font-size:11px">منذ 5د</span></div>' +
+      '<div class="row"><span><strong>نور الهدى</strong>' + VER_SVG + ' @noor</span><span style="color:var(--sub);font-size:11px">منذ 9د</span></div>';
+    op('postViewS');
+  };
+
+  window.delMyStory = function() {
+    st.stories = st.stories.filter(x => x.user !== st.me.user);
+    save(); sv.style.display = 'none'; renStories();
+  };
+
+  window.renStories = function() {
+    const mySt = st.stories.find(s => s.user === st.me.user);
+    let h = '<div style="text-align:center;min-width:66px"><div class="ring ' + (mySt ? '' : 'no-st') + '" onclick="' + (mySt ? 'window.openStoryAt(0)' : "op('storyS')") + '"><div class="av">' + (mySt ? '<img src="' + mySt.src + '">' : (st.me.pic ? '<img src="' + st.me.pic + '">' : '👤')) + '</div><div class="plus-b" onclick="event.stopPropagation();op(\'storyS\')">+</div></div><span style="font-size:11px">قصتك</span></div>';
+    let offset = mySt ? 1 : 0;
+    h += nms.filter((_, i) => !st.blocked.includes(hds[i])).map((n, i) => '<div style="text-align:center;min-width:66px" onclick="window.openStoryAt(' + (i + offset) + ')"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
+    stBar.innerHTML = h;
+  };
+                                                                                // 4. فيديوهات ريلز حقيقية شغالة بصوت + معاينة الفيديو قبل النشر مثل إنستغرام
+  const wBase = ['https:/', 'media.w3.org', '2010', '05'].join('/');
+  const vList = [
+    wBase + '/sintel/trailer_hd.mp4',
+    wBase + '/bunny/trailer.mp4',
+    wBase + '/video/movie_300.mp4'
+  ];
+  st.userReels = st.userReels || [];
+  let rPage = 6, tempReelUrl = '';
+
+  const rPrevDiv = document.createElement('div');
+  rPrevDiv.id = 'reelPreviewModal';
+  rPrevDiv.style.cssText = 'display:none;position:fixed;inset:0;background:#000;z-index:260;flex-direction:column;justify-content:space-between;padding:16px';
+  document.body.appendChild(rPrevDiv);
+
+  window.previewReelBeforePost = function(inp) {
+    const f = inp.files[0]; if (!f) return;
+    tempReelUrl = URL.createObjectURL(f);
+    rPrevDiv.style.display = 'flex';
+    rPrevDiv.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center"><strong>معاينة الريل قبل النشر 🎬</strong><button onclick="document.getElementById(\'reelPreviewModal\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button></div>' +
+      '<div style="flex:1;margin:12px 0;border-radius:16px;overflow:hidden;background:#111"><video src="' + tempReelUrl + '" autoplay loop controls playsinline style="width:100%;height:100%;object-fit:cover"></video></div>' +
+      '<div><input id="reelCapInp" placeholder="اكتب وصفاً أو هاشتاغ للريل..." style="margin-bottom:10px">' +
+      '<button class="btn" onclick="window.confirmPublishReel()">نشر الريل الآن 🚀</button></div>';
+  };
+
+  window.confirmPublishReel = function() {
+    const cap = (document.getElementById('reelCapInp') || {}).value || 'فيديو ريل جديد على لقطة 🎬✨';
+    st.userReels.unshift({ url: tempReelUrl, user: st.me.user, name: st.me.name, ver: st.me.verified, cap: cap });
+    rPrevDiv.style.display = 'none';
+    window.renR();
+  };
+
+  window.renR = function() {
+    let html = '<label style="position:fixed;top:14px;left:14px;z-index:80;background:rgba(0,149,246,.92);color:#fff;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer">+ نشر فيديو ريل 🎬<input type="file" accept="video/*" style="display:none" onchange="window.previewReelBeforePost(this)"></label>';
+    st.userReels.forEach(ur => {
+      html += '<div class="reel" style="height:92vh;background:#000"><video src="' + ur.url + '" autoplay loop playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video><div class="r-inf"><strong>' + ur.name + (ur.ver ? VER_SVG : '') + ' @' + ur.user + '</strong><p style="font-size:12px;margin-top:4px">' + ur.cap + '</p></div></div>';
+    });
+    for (let i = 0; i < rPage; i++) {
+      const idx = i % 6, vUrl = vList[i % vList.length];
+      html += '<div class="reel" style="height:92vh;background:#000"><video src="' + vUrl + '" autoplay loop playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>' +
+        '<div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="openRepost(\'d1\')">🔁</button><button onclick="openShare(\'ريل مميز على لقطة 🎬\')">📤</button></div>' +
+        '<div class="r-inf"><strong onclick="openUserProf(\'' + hds[idx] + '\',\'' + nms[idx] + '\')" style="cursor:pointer">' + nms[idx] + VER_SVG + ' @' + hds[idx] + '</strong><p style="font-size:12px;margin-top:4px">اضغط على الفيديو لكتم/تشغيل الصوت 🔊 #لقطة #ريلز</p></div></div>';
+    }
+    html += '<button class="btn" style="border-radius:0;padding:18px" onclick="window.moreReels()">🎬 تحميل المزيد من الريلز (لانهائي)</button>';
+    rBox.innerHTML = html;
+  };
+  window.moreReels = function() { rPage += 6; window.renR(); };
+});
+      
