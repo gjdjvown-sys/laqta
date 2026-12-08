@@ -467,7 +467,72 @@ window.cl = id => document.getElementById(id).classList.remove('open');
 
 window.LAQTA_EXTENSIONS = window.LAQTA_EXTENSIONS || [];
 window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+window.LAQTA_EXTENSIONS.push(function(st, save) {
+  // 1. إخفاء الشريط العلوي في الريلز وإظهار أزرار ملف المستخدم بوضوح
+  const origGo = window.go;
+  window.go = function(id, el) {
+    origGo(id, el);
+    hdr.style.display = (id === 'reels' || id === 'auth') ? 'none' : 'flex';
+  };
 
+  // 2. فيديوهات ريلز حقيقية لا نهائية
+  const vList = [
+    "https://googleapis.com",
+    "https://googleapis.com",
+    "https://googleapis.com",
+    "https://googleapis.com"
+  ];
+  let rPage = 6;
+  window.renR = function() {
+    let html = "";
+    for (let i = 0; i < rPage; i++) {
+      const idx = i % 6, vUrl = vList[i % vList.length];
+      html += '<div class="reel" style="height:92vh;background:#000">' +
+        '<video src="' + vUrl + '" autoplay loop muted playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>' +
+        '<div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="openRepost(\'d1\')">🔁</button><button onclick="openShare(\'ريل مميز على لقطة 🎬\')">📤</button></div>' +
+        '<div class="r-inf"><strong onclick="openUserProf(\'' + hds[idx] + '\',\'' + nms[idx] + '\')" style="cursor:pointer">' + nms[idx] + VER_SVG + ' @' + hds[idx] + '</strong><p style="font-size:12px;margin-top:4px">اضغط على الفيديو للصوت 🔊 • اسحب للمزيد #لقطة #ريلز</p></div></div>';
+    }
+    html += '<button class="btn" style="border-radius:0;padding:16px" onclick="window.moreReels()">🎬 تحميل المزيد من الريلز (لانهائي)</button>';
+    rBox.innerHTML = html;
+  };
+  window.moreReels = function() { rPage += 6; window.renR(); };
+
+  // 3. ضمان ظهور أزرار ملف أي مستخدم بشكل واضح وتفاعلي
+  window.openUserProf = function(u, n) {
+    if (u === st.me.user) return go('prof');
+    go('userProf');
+    userProf.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><strong>@' + u + '</strong><button class="sec" onclick="go(\'feed\')">رجوع ➔</button></div>' +
+      '<div style="display:flex;align-items:center;gap:16px"><div class="ring" onclick="alert(\'📸 جاري عرض قصة ' + n + ' الآن ✨\')"><div class="av" style="font-size:26px">' + n[0] + '</div></div>' +
+      '<div style="flex:1;display:flex;justify-content:space-around;text-align:center"><div><strong>42</strong><div style="font-size:11px;color:var(--sub)">منشورات</div></div><div><strong>15.4K</strong><div style="font-size:11px;color:var(--sub)">متابِعون</div></div><div><strong>310</strong><div style="font-size:11px;color:var(--sub)">يتابع</div></div></div></div>' +
+      '<div style="margin-top:10px"><strong>' + n + VER_SVG + '</strong><p style="font-size:12px;color:var(--sub);margin-top:4px">مبدع محتوى على لقطة 💎 (اضغط على الصورة لمشاهدة الستوري)</p></div>' +
+      '<div style="display:flex;gap:8px;margin-top:16px">' +
+      '<button class="btn" style="flex:1" onclick="this.innerText=this.innerText==\'متابعة\'?\'تتابعه ✓\':\'متابعة\'">متابعة</button>' +
+      '<button class="sec" style="flex:1;background:var(--input);color:#fff" onclick="msgUserNow(\'' + u + '\',\'' + n + '\')">مراسلة ✈️</button>' +
+      '<button class="sec" style="color:var(--red)" onclick="blkUserNow(\'' + u + '\')">حظر 🚫</button></div>';
+  };
+  window.msgUserNow = function(u, n) {
+    let c = st.chats.find(x => x.id === 'u_' + u);
+    if (!c) { c = { id: 'u_' + u, name: n + ' (@' + u + ')', sub: 'نشط الآن', msgs: [] }; st.chats.push(c); save(); }
+    go('chat'); openConv('u_' + u);
+  };
+  window.blkUserNow = function(u) {
+    if (!st.blocked.includes(u)) st.blocked.push(u);
+    save(); alert('🚫 تم حظر @' + u); go('feed');
+  };
+
+  // 4. شاشة مكالمة حقيقية ملء الشاشة بدل التنبيه
+  const callDiv = document.createElement('div');
+  callDiv.id = 'callOverlay';
+  callDiv.style.cssText = 'display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0f172a,#000);z-index:200;flex-direction:column;align-items:center;justify-content:space-between;padding:50px 20px;color:#fff';
+  document.body.appendChild(callDiv);
+  window.startCall = function(type) {
+    callDiv.style.display = 'flex';
+    callDiv.innerHTML = '<div style="text-align:center"><div style="font-size:13px;color:#10b981">مكالمة ' + type + ' جارية...</div><h2 style="margin-top:10px">' + convTitle.innerText + '</h2><p id="cTimer" style="color:#a8a8a8;margin-top:6px">00:01</p></div>' +
+      '<div style="width:110px;height:110px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:46px">👤</div>' +
+      '<div style="display:flex;gap:20px"><button class="sec" style="border-radius:50%;width:56px;height:56px;font-size:22px" onclick="this.style.opacity=.5">🔇</button><button style="background:var(--red);border:none;color:#fff;border-radius:50%;width:64px;height:64px;font-size:24px" onclick="document.getElementById(\'callOverlay\').style.display=\'none\'">📵</button></div>';
+  };
+});
+      
 boot();
 </script>
 </body>
