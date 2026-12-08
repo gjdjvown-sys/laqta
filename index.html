@@ -53,8 +53,7 @@ input,textarea{width:100%;background:var(--input);border:1px solid var(--border)
 </style>
 </head>
 <body>
-
-  <!-- الشريط العلوي مطابق للصورة 1: + على اليسار، Laqta في المنتصف، ❤️ على اليمين -->
+<!-- الشريط العلوي: ❤️ على اليسار، Laqta في المنتصف، + للنشر على اليمين -->
 <div class="top" id="hdr" style="display:none">
   <button class="abtn" onclick="go('notif')" style="position:relative">❤️<span id="nDot" style="position:absolute;top:0;right:0;width:8px;height:8px;background:var(--red);border-radius:50%"></span></button>
   <div class="brand">Laqta</div>
@@ -167,8 +166,8 @@ input,textarea{width:100%;background:var(--input);border:1px solid var(--border)
   </div>
   <p style="font-size:11px;color:var(--sub);margin:8px 0">رسائل من أشخاص لست صديقاً معهم (لا تتابعهم):</p>
   <div id="rqL"></div>
-</div>
-<!-- البروفايل -->
+        </div>
+ <!-- البروفايل -->
 <div class="scr" id="prof" style="padding:14px 0">
   <div style="padding:0 14px">
     <div style="font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:4px">
@@ -219,7 +218,7 @@ input,textarea{width:100%;background:var(--input);border:1px solid var(--border)
   </div>
 </div>
 
-<!-- الشريط السفلي العائم مطابق للصورة 1 -->
+<!-- الشريط السفلي العائم -->
 <div class="float-nav" id="nav" style="display:none">
   <button class="nbtn act" onclick="go('feed',this)">🏠</button>
   <button class="nbtn" onclick="go('reels',this)">🎬</button>
@@ -228,7 +227,7 @@ input,textarea{width:100%;background:var(--input);border:1px solid var(--border)
   <button class="nbtn" onclick="go('prof',this)">👤</button>
 </div>
 
-<!-- شاشة الإعدادات والنشاط الكاملة مطابقة للصور 2-6 -->
+<!-- شاشة الإعدادات والنشاط الكاملة -->
 <div class="sheet" id="setS" onclick="if(event.target==this)cl('setS')">
   <div class="sbox"><div class="handle"></div>
     <h3 style="text-align:center;margin-bottom:8px">الإعدادات والنشاط</h3>
@@ -258,7 +257,7 @@ input,textarea{width:100%;background:var(--input);border:1px solid var(--border)
 
     <div class="set-sec">مزيد من المعلومات والدعم</div>
     <div class="row" onclick="alert('🛡️ مركز الأمان والمساعدة: فريق لقطة متاح على مدار الساعة')"><span>🛟 مساعدة ومركز الخصوصية</span><span>‹</span></div>
-    <div class="row" onclick="alert('ℹ️ Laqta v3.0 • منصة التواصل العربية الحديثة')"><span>ℹ️ حول التطبيق</span><span>‹</span></div>
+    <div class="row" onclick="alert('ℹ️ Laqta v4.0 • منصة التواصل العربية الحديثة')"><span>ℹ️ حول التطبيق</span><span>‹</span></div>
 
     <div class="set-sec">تسجيل الدخول</div>
     <div class="row" onclick="out()" style="color:var(--blue)"><span>➕ إضافة ملف شخصي</span><span></span></div>
@@ -306,7 +305,6 @@ input,textarea{width:100%;background:var(--input);border:1px solid var(--border)
 
 <div class="sheet" id="postViewS" onclick="if(event.target==this)cl('postViewS')"><div class="sbox"><div class="handle"></div><div id="postViewBody"></div></div></div>
 <div class="sheet" id="grpS" onclick="if(event.target==this)cl('grpS')"><div class="sbox"><div class="handle"></div><h4>إنشاء كروب جديد 👥</h4><input id="ngN" placeholder="اسم الكروب"><button class="btn" style="margin-top:10px" onclick="mkG()">إنشاء</button></div></div>
-
 <script>
 const VER_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#0095f6" style="vertical-align:middle;margin:0 3px"><path d="M12 2L14.8 4.2L18.4 3.8L19.6 7.2L22.6 9.2L21.6 12.6L22.6 16L19.6 18L18.4 21.4L14.8 21L12 23.2L9.2 21L5.6 21.4L4.4 18L1.4 16L2.4 12.6L1.4 9.2L4.4 7.2L5.6 3.8L9.2 4.2L12 2ZM10.4 16.2L17.2 9.4L15.8 8L10.4 13.4L8.2 11.2L6.8 12.6L10.4 16.2Z"/></svg>';
 const DB_KEY = "laqta_v4_final";
@@ -376,7 +374,8 @@ window.delRepost = id => { st.posts = st.posts.filter(x => x.id !== id); save();
 
 window.lk = id => { const p = st.posts.find(x => x.id == id); if (p) { p.likes++; save(); renP(); } else alert('❤️'); };
 window.opC = id => { cid = id; const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'منشور رائع 🔥' }] }; cLst.innerHTML = (p.comments || []).map(c => '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + c.u + ':</strong> ' + c.t + '</div>').join(''); op('comS'); };
-window.addC = () => { const t = cI.value.trim(); if (!t || !cid) return; cI.value = ''; const p = st.posts.find(x => x.id == cid); if (p) { p.comments.push({ u: st.me.user, t }); save(); renP(); } cLst.innerHTML += '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + st.me.user + ':</strong> ' + t + '</div>'; };
+
+ window.addC = () => { const t = cI.value.trim(); if (!t || !cid) return; cI.value = ''; const p = st.posts.find(x => x.id == cid); if (p) { p.comments.push({ u: st.me.user, t }); save(); renP(); } cLst.innerHTML += '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + st.me.user + ':</strong> ' + t + '</div>'; };
 
 window.openShare = title => {
   shareTitle = title;
@@ -467,7 +466,8 @@ window.op = id => document.getElementById(id).classList.add('open');
 window.cl = id => document.getElementById(id).classList.remove('open');
 
 window.LAQTA_EXTENSIONS = window.LAQTA_EXTENSIONS || [];
-  window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+
 boot();
 </script>
 </body>
