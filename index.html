@@ -7,237 +7,68 @@
 <style>
 :root{--bg:#000;--card:#121212;--text:#f5f5f5;--sub:#a8a8a8;--blue:#0095f6;--border:#262626;--input:#262626;--red:#ff3040;--green:#10b981}
 .light{--bg:#fff;--card:#fafafa;--text:#000;--sub:#737373;--border:#dbdbdb;--input:#efefef}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-body{background:var(--bg);color:var(--text);padding-bottom:65px;overflow-x:hidden}
-.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:24px;font-weight:800;font-style:italic}
-.btn{background:var(--blue);color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;width:100%}
+body{background:var(--bg);color:var(--text);padding-bottom:74px;overflow-x:hidden}
+.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:26px;font-weight:800;font-style:italic;letter-spacing:-0.5px}
+.btn{background:var(--blue);color:#fff;border:none;padding:11px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;width:100%}
 .btn:disabled{opacity:.35;cursor:not-allowed}
-.sec{background:var(--input);color:var(--text);border:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer}
-input,textarea{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:11px;border-radius:10px;font-size:13px;outline:none;margin-top:8px}
+.sec{background:var(--input);color:var(--text);border:none;padding:8px 12px;border-radius:10px;font-weight:600;font-size:12px;cursor:pointer}
+input,textarea{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:10px;font-size:13px;outline:none;margin-top:8px}
 .scr{display:none;max-width:480px;margin:auto}.scr.act{display:block}
-.stories{display:flex;gap:12px;overflow-x:auto;padding:10px 12px;border-bottom:1px solid var(--border)}
-.ring{width:60px;height:60px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center}
-.av{width:54px;height:54px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700}
-.post{border-bottom:1px solid var(--border);padding-bottom:10px}
-.p-txt{padding:24px 16px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-size:15px;font-weight:600;text-align:center;line-height:1.6}
-.p-img{width:100%;max-height:400px;object-fit:cover;display:block}
-.acts{display:flex;justify-content:space-between;padding:8px 12px;font-size:20px}
-.abtn{background:none;border:none;color:var(--text);font-size:19px;cursor:pointer}
-.abtn span{font-size:12px;color:var(--sub)}
-.reel{position:relative;height:75vh;border-bottom:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.r-side{position:absolute;left:12px;bottom:85px;display:flex;flex-direction:column;gap:14px;align-items:center}
-.r-side button{background:rgba(0,0,0,.5);border:none;color:#fff;width:42px;height:42px;border-radius:50%;font-size:19px}
-.r-inf{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.9));padding:15px;color:#fff}
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0;z-index:50}
-.nbtn{background:none;border:none;color:var(--sub);font-size:22px;cursor:pointer}.nbtn.act{color:var(--text);transform:scale(1.1)}
-.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;align-items:flex-end;justify-content:center}.sheet.open{display:flex}
-.sbox{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px;max-height:85vh;overflow-y:auto}
-.row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
-.tabs{display:flex;gap:6px;margin-bottom:10px;background:var(--input);padding:4px;border-radius:10px}
-.tabs button{flex:1;border:none;background:none;color:var(--sub);padding:7px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer}
-.tabs button.act{background:var(--blue);color:#fff}
-.bub{padding:9px 13px;border-radius:14px;margin-bottom:8px;max-width:82%;font-size:13px}
-.bin{background:var(--input);align-self:flex-start}.bout{background:var(--blue);color:#fff;margin-right:auto}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:8px}
-.gitem{aspect-ratio:1/1;background:var(--card);display:flex;align-items:center;justify-content:center;padding:5px;font-size:11px;text-align:center;overflow:hidden}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:12px;border-bottom:1px solid var(--border);scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.ring{width:66px;height:66px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;position:relative}
+.ring.no-st{background:var(--border)}
+.av{width:59px;height:59px;border-radius:50%;background:var(--bg);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.plus-b{position:absolute;bottom:0;right:0;width:21px;height:21px;background:var(--blue);color:#fff;border-radius:50%;border:2px solid var(--bg);font-size:15px;display:flex;align-items:center;justify-content:center;font-weight:900}
+.post{border-bottom:1px solid var(--border);padding-bottom:12px}
+.p-txt{padding:28px 18px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-size:15px;font-weight:600;text-align:center;line-height:1.6}
+.p-img{width:100%;max-height:430px;object-fit:cover;display:block}
+.acts{display:flex;justify-content:space-between;padding:10px 14px 4px;font-size:21px}
+.abtn{background:none;border:none;color:var(--text);font-size:21px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.abtn span{font-size:12px;color:var(--sub);font-weight:600}
+.reel{position:relative;height:78vh;border-bottom:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.r-side{position:absolute;left:12px;bottom:85px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:10}
+.r-side button{background:rgba(0,0,0,.45);border:none;color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;backdrop-filter:blur(4px)}
+.r-inf{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.92));padding:16px;color:#fff;z-index:5}
+.float-nav{position:fixed;bottom:10px;left:12px;right:12px;max-width:456px;margin:auto;background:var(--card);border:1px solid var(--border);border-radius:28px;display:flex;justify-content:space-around;padding:10px 6px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.nbtn{background:none;border:none;color:var(--sub);font-size:21px;cursor:pointer;padding:2px 8px}.nbtn.act{color:var(--text);transform:scale(1.12)}
+.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;align-items:flex-end;justify-content:center}.sheet.open{display:flex}
+.sbox{background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:16px;max-height:88vh;overflow-y:auto;border-top:1px solid var(--border)}
+.handle{width:38px;height:4px;background:var(--sub);border-radius:4px;margin:0 auto 12px;opacity:.5}
+.set-sec{font-size:11px;color:var(--sub);font-weight:700;padding:14px 4px 6px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
+.bub{padding:10px 14px;border-radius:18px;margin-bottom:8px;max-width:80%;font-size:13px;line-height:1.5}
+.bin{background:var(--input);align-self:flex-start;border-bottom-right-radius:4px}
+.bout{background:var(--blue);color:#fff;margin-right:auto;border-bottom-left-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4px}
+.gitem{aspect-ratio:1/1;background:var(--card);display:flex;align-items:center;justify-content:center;padding:6px;font-size:11px;text-align:center;overflow:hidden;cursor:pointer}
 .gitem img{width:100%;height:100%;object-fit:cover}
+.ptabs{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:12px}
+.ptab{flex:1;text-align:center;padding:10px;font-size:13px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+.ptab.act{color:var(--text);border-bottom-color:var(--text);font-weight:700}
 </style>
 </head>
 <body>
-<div class="top" id="hdr" style="display:none"><div class="brand">Laqta</div><div style="display:flex;gap:10px"><button class="abtn" onclick="go('notif')">❤️</button><button class="abtn" onclick="go('chat')">✈️</button><button class="abtn" onclick="op('setS')">☰</button></div></div>
 
-<div class="scr act" id="auth" style="padding:20px">
-<div style="text-align:center;margin:20px 0"><div class="brand" style="font-size:38px">Laqta</div><p style="color:var(--sub);font-size:12px;margin-top:5px">احجز يوزرك النادر الآن 💎</p></div>
-<div class="tabs"><button id="tR" class="act" onclick="am('r')">حساب جديد</button><button id="tL" onclick="am('l')">تسجيل الدخول</button></div>
-<div id="bR">
-<input id="rN" placeholder="الاسم الكامل">
-<input id="rU" placeholder="اليوزر (مثال: al)" maxlength="40" dir="ltr" autocomplete="off">
-<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:5px"><span id="rSt" style="color:var(--sub)">اكتب اليوزر للتحقق...</span><span id="rCt" style="color:var(--sub)">0/40</span></div>
-<input id="rP" type="password" placeholder="كلمة المرور (6+ أحرف)">
-<textarea id="rB" rows="2" placeholder="السيرة الذاتية..."></textarea>
-<button class="btn" id="rBtn" onclick="reg()" style="margin-top:12px" disabled>إنشاء حساب جديد</button>
-</div>
-<div id="bL" style="display:none">
-<input id="lU" placeholder="اليوزر" dir="ltr"><input id="lP" type="password" placeholder="كلمة المرور">
-<div id="lSt" style="color:var(--red);font-size:12px;margin-top:5px"></div>
-<button class="btn" onclick="log()" style="margin-top:12px">دخول</button>
-</div></div>
-
-<div class="scr" id="feed"><div class="stories" id="stBar"></div><div style="padding:7px;text-align:center;font-size:11px;color:var(--sub);border-bottom:1px solid var(--border)">🔥 +1,000,000 مستخدم • +2,000 ريلز • Laqta AI 🤖</div><div id="pBox"></div></div>
-<div class="scr" id="search" style="padding:12px"><input placeholder="بحث عن مستخدمين..." oninput="srch(this.value)"><div id="sRes"></div></div>
-<div class="scr" id="create" style="padding:14px"><h3>نشر لقطة ✨</h3><input type="file" accept="image/*" onchange="prev(this)"><img id="pImg" style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px"><textarea id="pCap" rows="3" placeholder="اكتب شيئاً..."></textarea><button class="btn" id="pubB" onclick="pub()" style="margin-top:10px">مشاركة الآن 🚀</button></div>
-<div class="scr" id="reels"><div id="rBox"></div><button class="sec" onclick="rCnt+=8;renR()" style="width:100%;padding:12px">🎬 تحميل المزيد من الريلز (2,000+)</button></div>
-<div class="scr" id="notif" style="padding:14px"><h3>الإشعارات ❤️</h3><div class="row"><span>👑 تم تفعيل امتيازات حسابك بنجاح!</span><span>الآن</span></div><div class="row" onclick="go('chat')"><span>📩 لديك طلبات مراسلة جديدة</span><span style="color:var(--blue)">عرض</span></div></div>
-
-<div class="scr" id="chat" style="padding:12px">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>الرسائل والمجتمع</strong><button class="sec" onclick="op('grpS')">+ كروب 👥</button></div>
-<div class="tabs"><button id="cAi" class="act" onclick="ct('ai')">مساعد AI 🤖</button><button id="cGr" onclick="ct('gr')">الكروبات 👥</button><button id="cRq" onclick="ct('rq')">الطلبات (<span id="rqN">2</span>)</button></div>
-<div id="pAi"><div id="aiB" style="height:48vh;overflow-y:auto;display:flex;flex-direction:column"><div class="bub bin"><strong>Laqta AI 🤖:</strong> أهلاً بك! اسألني أي شيء أو اطلب نكتة لنتونس ✨</div></div><div style="display:flex;gap:6px"><input id="aiI" placeholder="اكتب للذكاء الاصطناعي..." style="margin:0"><button class="btn" style="width:auto" onclick="ask()">إرسال</button></div></div>
-<div id="pGr" style="display:none"><div id="gLst"></div><div id="gBox" style="display:none;margin-top:8px"><strong id="gTit" style="color:var(--blue);font-size:13px"></strong><div id="gMsg" style="height:35vh;overflow-y:auto;display:flex;flex-direction:column;margin:6px 0"></div><div style="display:flex;gap:6px"><input id="gI" placeholder="رسالة للكروب..." style="margin:0"><button class="btn" style="width:auto" onclick="sGrp()">إرسال</button></div></div></div>
-<div id="pRq" style="display:none"><div id="rqL"></div></div>
-</div>
-
-<div class="scr" id="prof" style="padding:14px">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:18px;font-weight:700"><span id="pLck" style="display:none">🔒</span> <span id="pUsr"></span> <span id="pVer" style="display:none;color:var(--blue)">☑️</span> <span id="pFnd" style="display:none;background:var(--blue);color:#fff;font-size:10px;padding:2px 6px;border-radius:6px">المؤسس</span></div><button class="abtn" onclick="op('setS')">☰</button></div>
-<div style="display:flex;align-items:center;gap:16px"><div style="width:74px;height:74px;border-radius:50%;background:linear-gradient(45deg,#0095f6,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:32px">👤</div><div style="flex:1;display:flex;justify-content:space-around;text-align:center"><div><strong id="sP">0</strong><div style="font-size:11px;color:var(--sub)">منشورات</div></div><div><strong id="sF">0</strong><div style="font-size:11px;color:var(--sub)">متابِعون</div></div><div><strong id="sG">0</strong><div style="font-size:11px;color:var(--sub)">أتابعهم</div></div></div></div>
-                                                                               <div style="margin-top:10px"><strong id="pNam" style="font-size:14px"></strong><p id="pBio" style="font-size:12px;color:var(--sub);margin-top:4px"></p></div>
-<div class="grid" id="pGrd"></div>
-</div>
-
-<div class="nav" id="nav" style="display:none">
-<button class="nbtn act" onclick="go('feed',this)">🏠</button>
-<button class="nbtn" onclick="go('search',this)">🔍</button>
-<button class="nbtn" onclick="go('create',this)">➕</button>
-<button class="nbtn" onclick="go('reels',this)">🎬</button>
-<button class="nbtn" onclick="go('prof',this)">👤</button>
-</div>
-
-<div class="sheet" id="comS" onclick="if(event.target==this)cl('comS')"><div class="sbox"><h4 style="text-align:center;margin-bottom:10px">التعليقات 💬</h4><div id="cLst" style="max-height:45vh;overflow-y:auto"></div><div style="display:flex;gap:6px;margin-top:10px"><input id="cI" placeholder="أضف تعليقاً..." style="margin:0"><button class="btn" style="width:auto" onclick="addC()">نشر</button></div></div></div>
-<div class="sheet" id="grpS" onclick="if(event.target==this)cl('grpS')"><div class="sbox"><h4 style="margin-bottom:10px">إنشاء كروب 👥</h4><input id="ngN" placeholder="اسم الكروب"><button class="btn" style="margin-top:10px" onclick="mkG()">إنشاء</button></div></div>
-<div class="sheet" id="setS" onclick="if(event.target==this)cl('setS')"><div class="sbox"><h4 style="margin-bottom:10px">الإعدادات ⚙️</h4><div class="row" onclick="togPrv()"><span>نوع الحساب (خاص 🔒 / عام 🌍)</span><strong id="prvL" style="color:var(--blue)">عام 🌍</strong></div><div class="row" onclick="document.body.classList.toggle('light')"><span>الوضع الليلي / النهاري 🌓</span><span>تغيير</span></div><div class="row" onclick="out()" style="color:var(--red)"><span>تسجيل الخروج</span><span>🚪</span></div></div></div>
-<script>
-const DB_KEY = "laqta_v2_data";
-let st = JSON.parse(localStorage.getItem(DB_KEY)) || {
-  me: null, users: [], posts: [],
-  grps: [
-    { n: "مجتمع لقطة الرسمي 💎", m: [{ u: "sara", t: "أهلاً بالجميع في كروب لقطة!" }] },
-    { n: "عشاق التصوير 📸", m: [{ u: "karim", t: "شاركونا أجمل لقطاتكم 🔥" }] }
-  ],
-  reqs: [
-    { n: "ميار خالد", u: "mayar", t: "مرحباً! ممكن تقبل طلب المراسلة؟ 🌸" },
-    { n: "زيد السالم", u: "zaid", t: "سلام عليكم، يسعدني نكون أصدقاء 👋" }
-  ]
-};
-const save = () => localStorage.setItem(DB_KEY, JSON.stringify(st));
-const nms = ["سارة","كريم","نور","طارق","ليان","عمر","ريم","زيد"];
-const hds = ["sara","karim","noor","tariq","layan","omar","reem","zaid"];
-let cid = null, imgSrc = "", ok = false, gIdx = 0; window.rCnt = 10;
-const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : n;
-
-window.am = m => {
-  tR.classList.toggle('act', m == 'r'); tL.classList.toggle('act', m == 'l');
-  bR.style.display = m == 'r' ? 'block' : 'none'; bL.style.display = m == 'l' ? 'block' : 'none';
-};
-
-rU.oninput = () => {
-  const v = rU.value.trim().toLowerCase().replace(/[^a-z0-9._]/g, '');
-  rU.value = v; rCt.innerText = v.length + '/40'; ok = false; rBtn.disabled = true;
-  if (!v) { rSt.innerText = 'اكتب اليوزر للتحقق...'; rSt.style.color = 'var(--sub)'; return; }
-  const taken = st.users.some(x => x.user === v) || hds.includes(v);
-  if (taken) { rSt.innerText = '❌ هذا اليوزر محجوز'; rSt.style.color = 'var(--red)'; }
-  else {
-    rSt.innerText = v === 'al' ? '👑 يوزر المؤسس متاح (توثيق + 1M متابع)' : '✅ متاح للحجز';
-    rSt.style.color = v === 'al' ? '#fbbf24' : 'var(--green)';
-    ok = true; rBtn.disabled = false;
-  }
-};
-
-window.reg = () => {
-  if (!ok) return;
-  const u = rU.value.trim().toLowerCase(), p = rP.value || '123456', n = rN.value.trim(), b = rB.value.trim(), f = (u === 'al');
-  if (p.length < 6) return alert('كلمة المرور 6 أحرف على الأقل');
-  const userObj = {
-    name: f && !n ? 'AL • مؤسس لقطة' : (n || 'مستخدم لقطة'), user: u, pass: p,
-    bio: f && !b ? 'المؤسس الرسمي لمنصة لقطة 💎🚀' : (b || 'أهلاً بكم في لقطة ✨'),
-    verified: f, isFounder: f, isPrivate: false, followers: f ? 1000000 : 120, following: 15, pCnt: 0
-  };
-  st.users.push(userObj); st.me = userObj; save(); boot();
-};
-
-window.log = () => {
-  const found = st.users.find(x => x.user === lU.value.trim().toLowerCase() && x.pass === lP.value);
-  if (!found) { lSt.innerText = '❌ اليوزر أو كلمة المرور غير صحيحة'; return; }
-  st.me = found; save(); boot();
-};
-
-window.out = () => { st.me = null; save(); boot(); };
-
-function boot() {
-  if (st.me) {
-    auth.classList.remove('act'); hdr.style.display = 'flex'; nav.style.display = 'flex';
-    go('feed', document.querySelector('.nbtn'));
-  } else {
-    hdr.style.display = 'none'; nav.style.display = 'none';
-    document.querySelectorAll('.scr').forEach(x => x.classList.remove('act')); auth.classList.add('act');
-  }
-}
- window.go = (id, el) => {
-  document.querySelectorAll('.scr').forEach(x => x.classList.remove('act'));
-  document.getElementById(id).classList.add('act');
-  if (el) { document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('act')); el.classList.add('act'); }
-  if (id == 'feed') {
-    stBar.innerHTML = '<div style="text-align:center;min-width:60px" onclick="go(\'create\')"><div class="ring"><div class="av">➕</div></div><span style="font-size:11px">قصتك</span></div>' +
-      nms.map((n, i) => '<div style="text-align:center;min-width:60px"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
-    renP();
-  }
-  if (id == 'search') srch(''); if (id == 'reels') renR(); if (id == 'prof') renPr(); if (id == 'chat') { renG(); renRq(); }
-};
-
-function renP() {
-  const def = [{ id: 'd1', author: 'Laqta Official', user: 'laqta', verified: true, isFounder: true, cap: 'أهلاً بكم في لقطة! +1,000,000 مستخدم و +2,000 ريلز ومساعد AI 💎🚀', likes: 15400, comments: [{ u: 'sara', t: 'أفخم تطبيق 🔥' }] }];
-  const all = [...st.posts, ...def];
-  pBox.innerHTML = all.map(p => '<div class="post"><div style="padding:8px 12px;display:flex;justify-content:space-between"><strong>' + p.author + (p.verified ? ' ☑️' : '') + (p.isFounder ? ' <span style="background:var(--blue);color:#fff;font-size:10px;padding:1px 5px;border-radius:5px">المؤسس</span>' : '') + ' <span style="color:var(--sub);font-size:11px">@' + p.user + '</span></strong>' + (p.rep ? '<span style="font-size:10px;color:var(--blue)">🔁 @' + p.rep + '</span>' : '') + '</div>' + (p.src ? '<img src="' + p.src + '" class="p-img">' : '<div class="p-txt">' + p.cap + '</div>') + '<div class="acts"><div style="display:flex;gap:14px"><button class="abtn" onclick="lk(\'' + p.id + '\')">❤️ <span>' + fmt(p.likes || 0) + '</span></button><button class="abtn" onclick="opC(\'' + p.id + '\')">💬 <span>' + (p.comments || []).length + '</span></button><button class="abtn" onclick="rp(\'' + p.id + '\')">🔁</button></div><button class="abtn" onclick="sh(\'' + p.user + '\')">📤</button></div></div>').join('');
-}
-
-window.lk = id => { const p = st.posts.find(x => x.id == id); if (p) { p.likes++; save(); renP(); } else alert('❤️ تم الإعجاب!'); };
-window.opC = id => { cid = id; const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'منشور رائع 🔥' }] }; cLst.innerHTML = (p.comments || []).map(c => '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + c.u + ':</strong> ' + c.t + '</div>').join(''); op('comS'); };
-window.addC = () => { const t = cI.value.trim(); if (!t || !cid) return; cI.value = ''; const p = st.posts.find(x => x.id == cid); if (p) { p.comments.push({ u: st.me.user, t }); save(); renP(); } cLst.innerHTML += '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + st.me.user + ':</strong> ' + t + '</div>'; };
-window.rp = id => { const o = st.posts.find(x => x.id == id) || { author: 'Laqta Official', user: 'laqta', verified: true, cap: 'لقطة مميزة من المجتمع 💎', src: '' }; st.posts.unshift({ id: 'p' + Date.now(), author: o.author, user: o.user, verified: !!o.verified, src: o.src || '', cap: o.cap, rep: st.me.user, likes: 1, comments: [] }); save(); renP(); alert('🔁 تمت إعادة النشر في صفحتك!'); };
-window.sh = u => { navigator.clipboard.writeText(location.href); alert('📋 تم نسخ الرابط!'); };
-window.prev = i => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { imgSrc = e.target.result; pImg.src = imgSrc; pImg.style.display = 'block'; }; r.readAsDataURL(f); };
-
-window.pub = () => {
-  const cap = pCap.value.trim(); if (!cap && !imgSrc) return alert('اكتب نصاً أو اختر صورة');
-  const bst = (st.me.pCnt || 0) < 5;
-  st.posts.unshift({ id: 'p' + Date.now(), author: st.me.name, user: st.me.user, verified: !!st.me.verified, isFounder: !!st.me.isFounder, src: imgSrc, cap, likes: bst ? Math.floor(Math.random() * 4000) + 1200 : 1, comments: bst ? [{ u: 'sara', t: 'أهلاً بالمؤسس! فخامة 🔥👏' }, { u: 'karim', t: 'استمر يا مبدع 🚀' }, { u: 'noor', t: 'تطبيق أسطوري 💎' }] : [] });
-  st.me.pCnt = (st.me.pCnt || 0) + 1; save(); pCap.value = ''; pImg.style.display = 'none'; imgSrc = ''; go('feed', document.querySelector('.nbtn'));
-};
-
-window.renR = () => {
-  let h = '';
-  for (let i = 0; i < rCnt; i++) { const u = hds[i % 8] + (i > 7 ? i : ''); h += '<div class="reel" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)"><div style="font-size:65px">🎬</div><div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="rp(\'d1\')">🔁</button><button onclick="sh(\'' + u + '\')">📤</button></div><div class="r-inf"><strong>' + nms[i % 8] + ' ☑️ @' + u + '</strong><p style="font-size:12px;margin-top:4px">ريلز إبداعي على منصة لقطة ✨ #لقطة</p></div></div>'; }
-  rBox.innerHTML = h;
-};
-
-window.ct = t => { ['Ai', 'Gr', 'Rq'].forEach(k => { document.getElementById('c' + k).classList.toggle('act', t == k.toLowerCase()); document.getElementById('p' + k).style.display = t == k.toLowerCase() ? 'block' : 'none'; }); };
-window.ask = () => { const q = aiI.value.trim(); if (!q) return; aiI.value = ''; aiB.innerHTML += '<div class="bub bout">' + q + '</div>'; const r = q.includes('نكتة') ? 'مرة مبرمج فتح ثلاجة لقاها فاضية عملها Refresh 😂' : q.includes('مؤسس') ? 'المؤسس الرسمي هو @al صاحب المليون متابع 👑' : 'يا هلا بك في لقطة! أنا هنا لنتونس ونسولف دائماً ✨'; setTimeout(() => { aiB.innerHTML += '<div class="bub bin"><strong>AI 🤖:</strong> ' + r + '</div>'; aiB.scrollTop = aiB.scrollHeight; }, 350); };
-function renG() { gLst.innerHTML = st.grps.map((g, i) => '<div class="row" onclick="gIdx=' + i + ';gBox.style.display=\'block\';gTit.innerText=\'' + g.n + '\';gMsg.innerHTML=st.grps[' + i + '].m.map(x=>\'<div class=\\\'bub bin\\\'><b>@\'+x.u+\':</b> \'+x.t+\'</div>\').join(\'\')"><strong>' + g.n + '</strong><span class="sec">دخول</span></div>').join(''); }
-window.sGrp = () => { if (!gI.value.trim()) return; st.grps[gIdx].m.push({ u: st.me.user, t: gI.value }); save(); gMsg.innerHTML += '<div class="bub bout">' + gI.value + '</div>'; gI.value = ''; };
-window.mkG = () => { if (!ngN.value.trim()) return; st.grps.unshift({ n: ngN.value, m: [{ u: st.me.user, t: 'أهلاً بالجميع في الكروب! 🎉' }] }); save(); cl('grpS'); renG(); };
-function renRq() { rqN.innerText = st.reqs.length; rqL.innerHTML = st.reqs.length ? st.reqs.map((r, i) => '<div style="background:var(--card);border:1px solid var(--border);padding:10px;border-radius:10px;margin-bottom:8px"><strong>' + r.n + ' @' + r.u + '</strong><p style="font-size:12px;margin:6px 0">' + r.t + '</p><button class="btn" style="padding:6px" onclick="alert(\'✅ أصبحتم أصدقاء!\');st.reqs.splice(' + i + ',1);save();renRq()">قبول المراسلة ✓</button></div>').join('') : '<p style="text-align:center;color:var(--sub);padding:16px">لا توجد طلبات 📭</p>'; }
-window.srch = q => { sRes.innerHTML = nms.map((n, i) => ({ n, u: hds[i] })).filter(x => x.n.includes(q) || x.u.includes(q.toLowerCase())).map(x => '<div class="row"><strong>' + x.n + ' ☑️ @' + x.u + '</strong><button class="btn" style="width:auto;padding:5px 12px" onclick="this.innerText=\'صديق ✓\'">متابعة</button></div>').join(''); };
-
-function renPr() {
-  if (!st.me) return; pUsr.innerText = st.me.user; pNam.innerText = st.me.name; pBio.innerText = st.me.bio;
-  pVer.style.display = st.me.verified ? 'inline' : 'none'; pFnd.style.display = st.me.isFounder ? 'inline' : 'none';
-  pLck.style.display = st.me.isPrivate ? 'inline' : 'none'; prvL.innerText = st.me.isPrivate ? 'خاص 🔒' : 'عام 🌍';
-  sF.innerText = fmt(st.me.followers || 0); sG.innerText = fmt(st.me.following || 0);
-  const my = st.posts.filter(p => p.user == st.me.user || p.rep == st.me.user); sP.innerText = my.length;
-  pGrd.innerHTML = my.map(p => '<div class="gitem">' + (p.src ? '<img src="' + p.src + '">' : p.cap.slice(0, 35)) + '</div>').join('');
-}
-
-window.togPrv = () => { st.me.isPrivate = !st.me.isPrivate; save(); renPr(); };
-window.op = id => document.getElementById(id).classList.add('open');
-window.cl = id => document.getElementById(id).classList.remove('open');
-boot();
-</script>
-</body>
-</html>
+  <!-- الشريط العلوي مطابق للصورة 1: + على اليسار، Laqta في المنتصف، ❤️ على اليمين -->
 <div class="top" id="hdr" style="display:none">
+  <button class="abtn" onclick="go('notif')" style="position:relative">❤️<span id="nDot" style="position:absolute;top:0;right:0;width:8px;height:8px;background:var(--red);border-radius:50%"></span></button>
   <div class="brand">Laqta</div>
-  <div style="display:flex;gap:12px;align-items:center">
-    <button class="abtn" onclick="go('notif')">❤️<span id="nDot" style="width:7px;height:7px;background:var(--red);border-radius:50%;display:inline-block"></span></button>
-    <button class="abtn" onclick="go('chat')">✈️</button>
-    <button class="abtn" id="profMenuBtn" style="display:none" onclick="op('setS')">☰</button>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="abtn" onclick="go('create')" style="font-size:24px;font-weight:400">+</button>
+    <button class="abtn" id="profMenuBtn" style="display:none" onclick="openSettings()">☰</button>
   </div>
 </div>
 
+<!-- شاشة التسجيل والدخول -->
 <div class="scr act" id="auth" style="padding:20px">
-  <div style="text-align:center;margin:22px 0">
-    <div class="brand" style="font-size:38px">Laqta</div>
-    <p style="color:var(--sub);font-size:12px;margin-top:5px">احجز يوزرك النادر الآن 💎</p>
+  <div style="text-align:center;margin:24px 0">
+    <div class="brand" style="font-size:40px">Laqta</div>
+    <p style="color:var(--sub);font-size:12px;margin-top:6px">احجز يوزرك النادر الآن 💎</p>
   </div>
   <div style="display:flex;gap:6px;margin-bottom:12px;background:var(--input);padding:4px;border-radius:10px">
     <button id="tR" class="btn" style="padding:7px" onclick="am('r')">حساب جديد</button>
@@ -262,64 +93,82 @@ boot();
   </div>
 </div>
 
+<!-- الرئيسية -->
 <div class="scr" id="feed">
   <div class="stories" id="stBar"></div>
   <div id="pBox"></div>
 </div>
 
+<!-- البحث -->
 <div class="scr" id="search" style="padding:12px">
   <input placeholder="بحث عن مستخدمين..." oninput="srch(this.value)">
   <div id="sRes"></div>
 </div>
 
+<!-- النشر -->
 <div class="scr" id="create" style="padding:14px">
-  <h3>نشر لقطة جديدة ✨</h3>
+  <h3 style="margin-bottom:10px">نشر لقطة جديدة ✨</h3>
   <input type="file" accept="image/*" onchange="prev(this)">
   <img id="pImg" style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px">
   <textarea id="pCap" rows="3" placeholder="اكتب شيئاً..."></textarea>
   <button class="btn" onclick="pub()" style="margin-top:10px">مشاركة الآن 🚀</button>
 </div>
 
+<!-- الريلز -->
 <div class="scr" id="reels">
   <div id="rBox"></div>
 </div>
 
+<!-- مركز التفاعل والإشعارات -->
 <div class="scr" id="notif" style="padding:14px">
   <h3 style="margin-bottom:10px">مركز التفاعل والإشعارات ❤️</h3>
   <div id="notifList"></div>
 </div>
 
+<!-- الرسائل المباشرة الحديثة + المكالمات + الوسائط + الطلبات -->
 <div class="scr" id="chat" style="padding:12px">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border)">
-    <strong>الرسائل المباشرة</strong>
-    <div style="display:flex;gap:8px">
-      <button class="sec" onclick="op('grpS')">+ كروب</button>
-      <button style="background:none;border:none;color:var(--blue);font-weight:700;font-size:13px;cursor:pointer" onclick="openReqScreen()">الطلبات (<span id="rqN">2</span>)</button>
+  <div id="chatHome">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border)">
+      <strong style="font-size:16px">الرسائل</strong>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="sec" onclick="op('grpS')">+ كروب</button>
+        <button style="background:none;border:none;color:var(--blue);font-weight:700;font-size:13px;cursor:pointer" onclick="openReqScreen()">الطلبات (<span id="rqN">2</span>)</button>
+      </div>
     </div>
+    <div id="chatList"></div>
   </div>
-  <div id="chatList"></div>
   <div id="convBox" style="display:none">
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
-      <strong id="convTitle" style="font-size:14px"></strong>
-      <button class="sec" onclick="closeConv()">رجوع ➔</button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="abtn" onclick="closeConv()">➔</button>
+        <div><strong id="convTitle" style="font-size:14px"></strong><div id="convSub" style="font-size:10px;color:var(--green)">متصل الآن</div></div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="abtn" onclick="startCall('صوتية 📞')">📞</button>
+        <button class="abtn" onclick="startCall('فيديو 📹')">📹</button>
+      </div>
     </div>
-    <div id="msgArea" style="height:52vh;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column"></div>
-    <div style="display:flex;gap:6px">
-      <input id="msgInp" placeholder="رسالة..." style="margin:0">
-      <button class="btn" style="width:auto" onclick="sendConv()">إرسال</button>
+    <div id="msgArea" style="height:54vh;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column"></div>
+    <div style="display:flex;gap:6px;align-items:center;background:var(--input);padding:6px 10px;border-radius:24px">
+      <label class="abtn" style="font-size:18px;cursor:pointer">🖼️<input type="file" accept="image/*" style="display:none" onchange="sendChatMedia(this,'صورة')"></label>
+      <label class="abtn" style="font-size:18px;cursor:pointer">🎬<input type="file" accept="video/*" style="display:none" onchange="sendChatMedia(this,'فيديو')"></label>
+      <input id="msgInp" placeholder="رسالة..." style="margin:0;border:none;background:none;padding:6px">
+      <button class="abtn" style="font-size:18px" onclick="sendVoice()">🎤</button>
+      <button style="background:var(--blue);color:#fff;border:none;padding:6px 12px;border-radius:16px;font-weight:700;font-size:12px;cursor:pointer" onclick="sendConv()">إرسال</button>
     </div>
   </div>
 </div>
 
+<!-- شاشة طلبات المراسلة المستقلة -->
 <div class="scr" id="reqScreen" style="padding:12px">
   <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border)">
     <strong>طلبات المراسلة 📩</strong>
-    <button class="sec" onclick="go('chat')">رجوع للرسائل ➔</button>
+    <button class="sec" onclick="go('chat')">رجوع ➔</button>
   </div>
-  <p style="font-size:11px;color:var(--sub);margin:8px 0">هذه الرسائل من أشخاص لست صديقاً معهم (لا تتابعهم):</p>
+  <p style="font-size:11px;color:var(--sub);margin:8px 0">رسائل من أشخاص لست صديقاً معهم (لا تتابعهم):</p>
   <div id="rqL"></div>
 </div>
-
+<!-- البروفايل -->
 <div class="scr" id="prof" style="padding:14px 0">
   <div style="padding:0 14px">
     <div style="font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:4px">
@@ -338,7 +187,7 @@ boot();
     <div style="margin-top:10px"><strong id="pNam" style="font-size:14px"></strong><p id="pBio" style="font-size:12px;color:var(--sub);margin-top:3px"></p></div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="sec" style="flex:1" onclick="openEdit()">تعديل الملف الشخصي</button>
-      <button class="sec" style="flex:1" onclick="op('setS')">الإعدادات ⚙️</button>
+      <button class="sec" style="flex:1" onclick="openSettings()">الإعدادات والنشاط ⚙️</button>
     </div>
   </div>
   <div class="ptabs">
@@ -348,13 +197,76 @@ boot();
   <div class="grid" id="pGrd"></div>
 </div>
 
-<div class="nav" id="nav" style="display:none">
+<!-- شاشة زيارة ملف أي مستخدم آخر (مشاهدة الستوري، متابعة، مراسلة، حظر) -->
+<div class="scr" id="userProf" style="padding:14px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <strong id="upTitle" style="font-size:16px"></strong>
+    <button class="sec" onclick="go('feed')">رجوع ➔</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:16px">
+    <div class="ring" onclick="alert('📸 جاري عرض قصة هذا المستخدم الآن ✨')"><div class="av" id="upAv" style="font-size:26px"></div></div>
+    <div style="flex:1;display:flex;justify-content:space-around;text-align:center">
+      <div><strong>42</strong><div style="font-size:11px;color:var(--sub)">منشورات</div></div>
+      <div><strong id="upFol">15.4K</strong><div style="font-size:11px;color:var(--sub)">متابِعون</div></div>
+      <div><strong>310</strong><div style="font-size:11px;color:var(--sub)">يتابع</div></div>
+    </div>
+  </div>
+  <div style="margin-top:10px"><strong id="upName"></strong><p style="font-size:12px;color:var(--sub);margin-top:3px">مبدع محتوى على منصة لقطة 💎 (اضغط على الصورة الدائرية لمشاهدة الستوري)</p></div>
+  <div style="display:flex;gap:8px;margin-top:14px">
+    <button class="btn" id="upFolBtn" style="flex:1" onclick="this.innerText=this.innerText=='متابعة'?'تتابعه ✓':'متابعة'">متابعة</button>
+    <button class="sec" style="flex:1" id="upMsgBtn">مراسلة ✈️</button>
+    <button class="sec" style="color:var(--red)" id="upBlkBtn">حظر 🚫</button>
+  </div>
+</div>
+
+<!-- الشريط السفلي العائم مطابق للصورة 1 -->
+<div class="float-nav" id="nav" style="display:none">
   <button class="nbtn act" onclick="go('feed',this)">🏠</button>
-  <button class="nbtn" onclick="go('search',this)">🔍</button>
-  <button class="nbtn" onclick="go('create',this)">➕</button>
   <button class="nbtn" onclick="go('reels',this)">🎬</button>
+  <button class="nbtn" onclick="go('chat',this)">✈️</button>
+  <button class="nbtn" onclick="go('search',this)">🔍</button>
   <button class="nbtn" onclick="go('prof',this)">👤</button>
 </div>
+
+<!-- شاشة الإعدادات والنشاط الكاملة مطابقة للصور 2-6 -->
+<div class="sheet" id="setS" onclick="if(event.target==this)cl('setS')">
+  <div class="sbox"><div class="handle"></div>
+    <h3 style="text-align:center;margin-bottom:8px">الإعدادات والنشاط</h3>
+    <div class="set-sec">الطريقة التي تستخدم بها Laqta</div>
+    <div class="row" onclick="alert('🔖 العناصر المحفوظة: 0 عناصر')"><span>🔖 العناصر المحفوظة</span><span>‹</span></div>
+    <div class="row" onclick="alert('🕒 الأرشيف: جميع قصصك ومنشوراتك المؤرشفة')"><span>🕒 الأرشيف</span><span>‹</span></div>
+    <div class="row" onclick="cl('setS');go('notif')"><span>📈 نشاطاتك والتفاعلات</span><span>‹</span></div>
+    <div class="row" onclick="cl('setS');go('notif')"><span>🔔 الإشعارات</span><span>‹</span></div>
+    <div class="row" onclick="alert('⏱️ إدارة الوقت: قضيت 18 دقيقة اليوم على لقطة')"><span>⏱️ إدارة الوقت</span><span>‹</span></div>
+
+    <div class="set-sec">الاشتراكات</div>
+    <div class="row" onclick="alert('☑️ Laqta Verified: شارة التوثيق الزرقاء مفعلة لحسابك')"><span>☑️ Laqta Verified</span><span id="verStatus" style="color:var(--blue)">مفعل ‹</span></div>
+
+    <div class="set-sec">من يمكنه رؤية المحتوى الخاص بك</div>
+    <div class="row" onclick="togPrv()"><span>🔒 خصوصية الملف الشخصي</span><strong id="prvL" style="color:var(--blue)">عام ‹</strong></div>
+    <div class="row" onclick="alert('⭐ الأصدقاء المقربون: 0 أشخاص')"><span>⭐ الأصدقاء المقربون</span><span>0 ‹</span></div>
+    <div class="row" onclick="showBlocked()"><span>🚫 الحسابات المحظورة</span><span id="blkCnt">0 ‹</span></div>
+
+    <div class="set-sec">كيفية تفاعل الآخرين معك</div>
+    <div class="row" onclick="cl('setS');go('chat')"><span>💬 الرسائل والردود على القصص</span><span>‹</span></div>
+    <div class="row" onclick="alert('🔁 المشاركة وإعادة الاستخدام: مسموح للجميع')"><span>🔁 المشاركة وإعادة الاستخدام</span><span>‹</span></div>
+    <div class="row" onclick="alert('Aa الكلمات المخفية: فلتر التعليقات المسيئة مفعل تلقائياً')"><span>Aa الكلمات المخفية</span><span>‹</span></div>
+
+    <div class="set-sec">التطبيق والوسائط الخاصة بك</div>
+    <div class="row" onclick="document.body.classList.toggle('light')"><span>🌓 المظهر (ليلي / نهاري)</span><span>تبديل ‹</span></div>
+    <div class="row" onclick="document.documentElement.dir=document.documentElement.dir=='rtl'?'ltr':'rtl'"><span>🌐 اللغة والترجمات (عربي / EN)</span><span>تبديل ‹</span></div>
+
+    <div class="set-sec">مزيد من المعلومات والدعم</div>
+    <div class="row" onclick="alert('🛡️ مركز الأمان والمساعدة: فريق لقطة متاح على مدار الساعة')"><span>🛟 مساعدة ومركز الخصوصية</span><span>‹</span></div>
+    <div class="row" onclick="alert('ℹ️ Laqta v3.0 • منصة التواصل العربية الحديثة')"><span>ℹ️ حول التطبيق</span><span>‹</span></div>
+
+    <div class="set-sec">تسجيل الدخول</div>
+    <div class="row" onclick="out()" style="color:var(--blue)"><span>➕ إضافة ملف شخصي</span><span></span></div>
+    <div class="row" onclick="out()" style="color:var(--red);font-weight:700"><span>🚪 تسجيل الخروج</span><span></span></div>
+  </div>
+</div>
+
+<!-- بقية النوافذ المنبثقة -->
 <div class="sheet" id="comS" onclick="if(event.target==this)cl('comS')">
   <div class="sbox"><div class="handle"></div><h4 style="text-align:center;margin-bottom:10px">التعليقات 💬</h4>
     <div id="cLst" style="max-height:45vh;overflow-y:auto"></div>
@@ -364,8 +276,14 @@ boot();
 
 <div class="sheet" id="repostS" onclick="if(event.target==this)cl('repostS')">
   <div class="sbox"><div class="handle"></div><h4 style="margin-bottom:8px">إعادة النشر 🔁</h4>
-    <textarea id="repQuote" rows="2" placeholder="أضف تعليقك أو رأيك حول المنشور (اختياري)..."></textarea>
+    <textarea id="repQuote" rows="2" placeholder="أضف تعليقك أو رأيك (اختياري)..."></textarea>
     <button class="btn" style="margin-top:10px" onclick="confirmRepost()">نشر في ملفي الشخصي 🔁</button>
+  </div>
+</div>
+
+<div class="sheet" id="shareS" onclick="if(event.target==this)cl('shareS')">
+  <div class="sbox"><div class="handle"></div><h4 style="text-align:center;margin-bottom:10px">مشاركة مع الأصدقاء على لقطة 📤</h4>
+    <div id="shareFriends"></div>
   </div>
 </div>
 
@@ -375,43 +293,25 @@ boot();
       <label class="btn" style="flex:1;text-align:center;background:#10b981;cursor:pointer">📷 الكاميرا الفورية<input type="file" accept="image/*" capture="environment" style="display:none" onchange="uploadStory(this)"></label>
       <label class="btn" style="flex:1;text-align:center;cursor:pointer">🖼️ استوديو الجوال<input type="file" accept="image/*" style="display:none" onchange="uploadStory(this)"></label>
     </div>
-    <p style="font-size:11px;color:var(--sub);text-align:center">اختر الكاميرا للتصوير السريع أو اسحب من الاستوديو</p>
   </div>
 </div>
 
 <div class="sheet" id="editS" onclick="if(event.target==this)cl('editS')">
   <div class="sbox"><div class="handle"></div><h4 style="margin-bottom:10px">تعديل معلومات الحساب ✏️</h4>
     <label class="sec" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">📸 تغيير الصورة الشخصية من الاستوديو<input type="file" accept="image/*" style="display:none" onchange="changeAvatar(this)"></label>
-    <input id="edName" placeholder="الاسم الكامل">
-    <input id="edUser" placeholder="اليوزر" dir="ltr">
-    <textarea id="edBio" rows="2" placeholder="السيرة الذاتية..."></textarea>
+    <input id="edName" placeholder="الاسم الكامل"><input id="edUser" placeholder="اليوزر" dir="ltr"><textarea id="edBio" rows="2" placeholder="السيرة الذاتية..."></textarea>
     <button class="btn" style="margin-top:10px" onclick="saveEdit()">حفظ التعديلات ✓</button>
   </div>
 </div>
 
-<div class="sheet" id="postViewS" onclick="if(event.target==this)cl('postViewS')">
-  <div class="sbox"><div class="handle"></div><div id="postViewBody"></div></div>
-</div>
-
-<div class="sheet" id="grpS" onclick="if(event.target==this)cl('grpS')">
-  <div class="sbox"><div class="handle"></div><h4>إنشاء كروب جديد 👥</h4>
-    <input id="ngN" placeholder="اسم الكروب"><button class="btn" style="margin-top:10px" onclick="mkG()">إنشاء</button>
-  </div>
-</div>
-
-<div class="sheet" id="setS" onclick="if(event.target==this)cl('setS')">
-  <div class="sbox"><div class="handle"></div><h4 style="margin-bottom:10px">الإعدادات ⚙️</h4>
-    <div class="row" onclick="togPrv()"><span>خصوصية الحساب (خاص 🔒 / عام 🌍)</span><strong id="prvL" style="color:var(--blue)">عام 🌍</strong></div>
-    <div class="row" onclick="document.body.classList.toggle('light')"><span>المظهر (ليلي / نهاري) 🌓</span><span>تبديل</span></div>
-    <div class="row" onclick="out()" style="color:var(--red)"><span>تسجيل الخروج</span><span>🚪</span></div>
-  </div>
-</div>
+<div class="sheet" id="postViewS" onclick="if(event.target==this)cl('postViewS')"><div class="sbox"><div class="handle"></div><div id="postViewBody"></div></div></div>
+<div class="sheet" id="grpS" onclick="if(event.target==this)cl('grpS')"><div class="sbox"><div class="handle"></div><h4>إنشاء كروب جديد 👥</h4><input id="ngN" placeholder="اسم الكروب"><button class="btn" style="margin-top:10px" onclick="mkG()">إنشاء</button></div></div>
 
 <script>
 const VER_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#0095f6" style="vertical-align:middle;margin:0 3px"><path d="M12 2L14.8 4.2L18.4 3.8L19.6 7.2L22.6 9.2L21.6 12.6L22.6 16L19.6 18L18.4 21.4L14.8 21L12 23.2L9.2 21L5.6 21.4L4.4 18L1.4 16L2.4 12.6L1.4 9.2L4.4 7.2L5.6 3.8L9.2 4.2L12 2ZM10.4 16.2L17.2 9.4L15.8 8L10.4 13.4L8.2 11.2L6.8 12.6L10.4 16.2Z"/></svg>';
-const DB_KEY = "laqta_v3_pro";
+const DB_KEY = "laqta_v4_final";
 let st = JSON.parse(localStorage.getItem(DB_KEY)) || {
-  me: null, users: [], posts: [], stories: [],
+  me: null, users: [], posts: [], stories: [], blocked: [],
   notifs: [
     { txt: "🎉 مرحباً بك في لقطة! تم تفعيل حسابك بنجاح.", time: "الآن" },
     { txt: "❤️ سارة (@sara) وكريم أعجبوا بمنشورك", time: "منذ 3د" },
@@ -419,7 +319,8 @@ let st = JSON.parse(localStorage.getItem(DB_KEY)) || {
   ],
   chats: [
     { id: "ai", name: "Laqta AI 🤖", sub: "مساعدك الذكي • متصل الآن", isAi: true, msgs: [{ from: "in", t: "أهلاً بك في لقطة! أنا مساعدك الذكي، اسألني أي شيء لنتونس معاً ✨" }] },
-    { id: "g1", name: "مجتمع لقطة الرسمي 👥", sub: "12,400 عضو", msgs: [{ from: "in", t: "@sara: أهلاً بالجميع في الكروب!" }] }
+    { id: "u_sara", name: "سارة الأحمد (@sara)", sub: "نشط الآن", msgs: [{ from: "in", t: "أهلاً! منور تطبيق لقطة 🌸" }] },
+    { id: "g1", name: "مجتمع لقطة الرسمي 👥", sub: "12,400 عضو", msgs: [{ from: "in", t: "@karim: أهلاً بالجميع في الكروب!" }] }
   ],
   reqs: [
     { n: "ميار خالد", u: "mayar", t: "مرحباً! ممكن تقبل طلب المراسلة حابة أستفسر عن التوثيق؟ 🌸" },
@@ -427,51 +328,116 @@ let st = JSON.parse(localStorage.getItem(DB_KEY)) || {
   ]
 };
 const save = () => localStorage.setItem(DB_KEY, JSON.stringify(st));
-const nms = ["سارة","كريم","نور","طارق","ليان","عمر"], hds = ["sara","karim","noor","tariq","layan","omar"];
-const vids = [
-  "https://mixkit.co",
-  "https://mixkit.co",
-  "https://mixkit.co"
+const nms = ["سارة الأحمد","كريم الشامي","نور الهدى","طارق العلي","ليان الحسن","عمر الفاروق"], hds = ["sara","karim","noor","tariq","layan","omar"];
+const reelsData = [
+  { bg: "linear-gradient(135deg,#0f2027,#203a43,#2c5364)", emoji: "🌊", title: "هدوء البحر وأمواج الغروب الساحرة ✨ #لقطة #ريلز" },
+  { bg: "linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)", emoji: "🌌", title: "تأمل النجوم والمجرة في سماء صافية 🚀 #فضاء" },
+  { bg: "linear-gradient(135deg,#134e5e,#71b280)", emoji: "🏔️", title: "إطلالة صباحية من قمم الجبال الخضراء 🌲☕ #طبيعة" },
+  { bg: "linear-gradient(135deg,#42275a,#734b6d)", emoji: "🎨", title: "لمسات إبداعية في التصميم والفن الرقمي 💡🔥" }
 ];
-let cid = null, repTarget = null, imgSrc = "", ok = false, curChatId = "ai", profTab = "posts";
+let cid = null, repTarget = null, shareTitle = "", imgSrc = "", ok = false, curChatId = "ai", profTab = "posts";
 const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : n;
-  window.sendConv = () => {
+
+window.am = m => { tR.className = m=='r'?'btn':'sec'; tL.className = m=='l'?'btn':'sec'; bR.style.display = m=='r'?'block':'none'; bL.style.display = m=='l'?'block':'none'; };
+rU.oninput = () => { const v = rU.value.trim().toLowerCase().replace(/[^a-z0-9._]/g, ''); rU.value = v; rCt.innerText = v.length + '/40'; ok = false; rBtn.disabled = true; if (!v) { rSt.innerText = 'اكتب اليوزر للتحقق...'; return; } if (st.users.some(x => x.user === v) || hds.includes(v)) { rSt.innerText = '❌ محجوز'; rSt.style.color = 'var(--red)'; } else { rSt.innerText = v === 'al' ? '👑 يوزر المؤسس متاح (توثيق + 1M متابع)' : '✅ متاح للحجز'; rSt.style.color = v === 'al' ? '#fbbf24' : 'var(--green)'; ok = true; rBtn.disabled = false; } };
+window.reg = () => { if (!ok) return; const u = rU.value, p = rP.value || '123456', n = rN.value.trim(), b = rB.value.trim(), f = (u === 'al'); if (p.length < 6) return alert('كلمة المرور 6 أحرف+'); const uObj = { name: f && !n ? 'AL • مؤسس لقطة' : (n || 'مستخدم لقطة'), user: u, pass: p, bio: f && !b ? 'المؤسس الرسمي لمنصة لقطة 💎🚀' : (b || 'أهلاً بكم في لقطة ✨'), pic: '', verified: f, isPrivate: false, followers: f ? 1000000 : 120, following: 15, pCnt: 0 }; st.users.push(uObj); st.me = uObj; save(); boot(); };
+window.log = () => { const f = st.users.find(x => x.user === lU.value.trim().toLowerCase() && x.pass === lP.value); if (!f) { lSt.innerText = '❌ خطأ في البيانات'; return; } st.me = f; save(); boot(); };
+window.out = () => { st.me = null; cl('setS'); save(); boot(); };
+
+function boot() { if (st.me) { auth.classList.remove('act'); hdr.style.display = 'flex'; nav.style.display = 'flex'; go('feed', document.querySelector('.nbtn')); } else { hdr.style.display = 'none'; nav.style.display = 'none'; document.querySelectorAll('.scr').forEach(x => x.classList.remove('act')); auth.classList.add('act'); } }
+window.go = (id, el) => { document.querySelectorAll('.scr').forEach(x => x.classList.remove('act')); document.getElementById(id).classList.add('act'); profMenuBtn.style.display = (id === 'prof') ? 'inline-flex' : 'none'; if (el) { document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('act')); el.classList.add('act'); } if (id === 'feed') { renStories(); renP(); } if (id === 'search') srch(''); if (id === 'reels') renR(); if (id === 'notif') renNotif(); if (id === 'chat') renChatList(); if (id === 'prof') renPr(); };
+
+function renStories() {
+  const mySt = st.stories.find(s => s.user === st.me.user);
+  let h = '<div style="text-align:center;min-width:66px" onclick="' + (mySt ? "alert('📸 قصتك منشورة الآن ✨')" : "op('storyS')") + '"><div class="ring ' + (mySt ? '' : 'no-st') + '"><div class="av">' + (mySt ? '<img src="' + mySt.src + '">' : (st.me.pic ? '<img src="' + st.me.pic + '">' : '👤')) + '</div><div class="plus-b" onclick="event.stopPropagation();op(\'storyS\')">+</div></div><span style="font-size:11px">قصتك</span></div>';
+  h += nms.filter((_, i) => !st.blocked.includes(hds[i])).map((n, i) => '<div style="text-align:center;min-width:66px" onclick="openUserProf(\'' + hds[i] + '\',\'' + n + '\')"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
+  stBar.innerHTML = h;
+}
+window.uploadStory = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { st.stories = st.stories.filter(x => x.user !== st.me.user); st.stories.unshift({ user: st.me.user, src: e.target.result }); save(); cl('storyS'); renStories(); alert("✅ تم نشر قصتك (Story) بنجاح!"); }; r.readAsDataURL(f); };
+
+function renP() {
+  const def = [{ id: 'd1', author: 'Laqta Official', user: 'laqta', verified: true, cap: 'أهلاً بكم في لقطة! جرب الريلز والستوري ومساعد الذكاء الاصطناعي 💎🚀', likes: 15400, comments: [{ u: 'sara', t: 'أفخم تطبيق 🔥' }] }];
+  const all = [...st.posts, ...def].filter(p => !st.blocked.includes(p.user));
+  pBox.innerHTML = all.map(p => '<div class="post"><div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><div onclick="openUserProf(\'' + p.user + '\',\'' + p.author + '\')" style="cursor:pointer"><strong>' + p.author + (p.verified ? VER_SVG : '') + '</strong> <span style="color:var(--sub);font-size:11px">@' + p.user + '</span></div><div style="display:flex;gap:8px;align-items:center">' + (p.repBy === st.me.user ? '<button class="sec" style="color:var(--red);padding:3px 7px;font-size:10px" onclick="delRepost(\'' + p.id + '\')">حذف 🗑️</button>' : '') + '<button class="abtn" style="font-size:14px;color:var(--sub)" onclick="reportPost(\'' + p.user + '\')">⚠️</button></div></div>' + (p.repBy ? '<div style="padding:0 12px 6px;font-size:12px;color:var(--blue)">🔁 أعاد نشرها @' + p.repBy + (p.repNote ? ': "' + p.repNote + '"' : '') + '</div>' : '') + (p.src ? '<img src="' + p.src + '" class="p-img">' : '<div class="p-txt">' + p.cap + '</div>') + '<div class="acts"><div style="display:flex;gap:14px"><button class="abtn" onclick="lk(\'' + p.id + '\')">❤️ <span>' + fmt(p.likes||0) + '</span></button><button class="abtn" onclick="opC(\'' + p.id + '\')">💬 <span>' + (p.comments||[]).length + '</span></button><button class="abtn" onclick="openRepost(\'' + p.id + '\')">🔁</button></div><button class="abtn" onclick="openShare(\'' + p.cap.slice(0,30) + '\')">📤</button></div></div>').join('');
+}
+
+window.openUserProf = (u, n) => {
+  if (u === st.me.user) return go('prof');
+  go('userProf'); upTitle.innerText = '@' + u; upName.innerHTML = n + VER_SVG; upAv.innerText = n[0];
+  upMsgBtn.onclick = () => { let c = st.chats.find(x => x.id === 'u_' + u); if (!c) { c = { id: 'u_' + u, name: n + ' (@' + u + ')', sub: 'نشط الآن', msgs: [] }; st.chats.push(c); save(); } go('chat'); openConv('u_' + u); };
+  upBlkBtn.onclick = () => { if (!st.blocked.includes(u)) st.blocked.push(u); save(); alert('🚫 تم حظر @' + u); go('feed'); };
+};
+window.showBlocked = () => { alert(st.blocked.length ? '🚫 الحسابات المحظورة:\n' + st.blocked.join('\n') : 'لا توجد حسابات محظورة حالياً'); };
+
+window.reportPost = u => { st.notifs.unshift({ txt: '🛡️ <b>رد شركة لقطة:</b> تم استلام بلاغك ضد @' + u + ' ومراجعته من فريق الأمان، شكراً لحرصك.', time: 'الآن' }); save(); nDot.style.display = 'inline-block'; alert('✅ تم إرسال البلاغ! وصلك رد رسمي من شركة لقطة في مركز التفاعل ❤️'); };
+window.openRepost = id => { repTarget = id; repQuote.value = ''; op('repostS'); };
+window.confirmRepost = () => { const o = st.posts.find(x => x.id == repTarget) || { author: 'Laqta Official', user: 'laqta', verified: true, cap: 'لقطة مميزة من المجتمع 💎', src: '' }; st.posts.unshift({ id: 'p' + Date.now(), author: o.author, user: o.user, verified: !!o.verified, src: o.src || '', cap: o.cap, repBy: st.me.user, repNote: repQuote.value.trim(), likes: 1, comments: [] }); save(); cl('repostS'); renP(); renPr(); alert('🔁 تمت إعادة النشر وإضافتها لمركز إعادات النشر!'); };
+window.delRepost = id => { st.posts = st.posts.filter(x => x.id !== id); save(); renP(); renPr(); };
+
+window.lk = id => { const p = st.posts.find(x => x.id == id); if (p) { p.likes++; save(); renP(); } else alert('❤️'); };
+window.opC = id => { cid = id; const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'منشور رائع 🔥' }] }; cLst.innerHTML = (p.comments || []).map(c => '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + c.u + ':</strong> ' + c.t + '</div>').join(''); op('comS'); };
+window.addC = () => { const t = cI.value.trim(); if (!t || !cid) return; cI.value = ''; const p = st.posts.find(x => x.id == cid); if (p) { p.comments.push({ u: st.me.user, t }); save(); renP(); } cLst.innerHTML += '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + st.me.user + ':</strong> ' + t + '</div>'; };
+
+window.openShare = title => {
+  shareTitle = title;
+  shareFriends.innerHTML = nms.map((n, i) => '<div class="row" onclick="sendShareTo(\'' + hds[i] + '\',\'' + n + '\')"><span><strong>' + n + VER_SVG + '</strong> @' + hds[i] + '</span><span style="color:var(--blue)">إرسال ✈️</span></div>').join('');
+  op('shareS');
+};
+window.sendShareTo = (u, n) => {
+  let c = st.chats.find(x => x.id === 'u_' + u);
+  if (!c) { c = { id: 'u_' + u, name: n + ' (@' + u + ')', sub: 'نشط الآن', msgs: [] }; st.chats.push(c); }
+  c.msgs.push({ from: 'out', t: '🎬 شارك معك لقطة/ريل: "' + shareTitle + '"' });
+  save(); cl('shareS'); alert('✅ تم الإرسال إلى ' + n + ' في المحادثة!');
+};
+
+window.prev = i => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { imgSrc = e.target.result; pImg.src = imgSrc; pImg.style.display = 'block'; }; r.readAsDataURL(f); };
+window.pub = () => { const cap = pCap.value.trim(); if (!cap && !imgSrc) return alert('اكتب نصاً أو اختر صورة'); const bst = (st.me.pCnt || 0) < 5; st.posts.unshift({ id: 'p' + Date.now(), author: st.me.name, user: st.me.user, verified: !!st.me.verified, src: imgSrc, cap, likes: bst ? Math.floor(Math.random()*4000)+1200 : 1, comments: bst ? [{ u: 'sara', t: 'أهلاً بالمؤسس! فخامة 🔥👏' }, { u: 'karim', t: 'استمر يا مبدع 🚀' }] : [] }); st.me.pCnt = (st.me.pCnt || 0) + 1; save(); pCap.value = ''; pImg.style.display = 'none'; imgSrc = ''; go('feed', document.querySelector('.nbtn')); };
+
+function renR() {
+  rBox.innerHTML = reelsData.map((v, i) => '<div class="reel" style="background:' + v.bg + '"><div style="font-size:90px">' + v.emoji + '</div><div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="openRepost(\'d1\')">🔁</button><button onclick="openShare(\'' + v.title + '\')">📤</button></div><div class="r-inf"><strong>' + nms[i] + VER_SVG + ' @' + hds[i] + '</strong><p style="font-size:13px;margin-top:5px">' + v.title + '</p></div></div>').join('');
+}
+function renNotif() { nDot.style.display = 'none'; notifList.innerHTML = st.notifs.map(n => '<div class="row"><span>' + n.txt + '</span><span style="font-size:11px;color:var(--sub)">' + n.time + '</span></div>').join(''); }
+
+function renChatList() { rqN.innerText = st.reqs.length; chatHome.style.display = 'block'; convBox.style.display = 'none'; chatList.innerHTML = st.chats.map(c => '<div class="row" onclick="openConv(\'' + c.id + '\')"><div><strong>' + c.name + '</strong><div style="font-size:11px;color:var(--sub)">' + c.sub + '</div></div><span style="color:var(--blue)">فتح ➔</span></div>').join(''); }
+window.openConv = id => { curChatId = id; const c = st.chats.find(x => x.id === id); chatHome.style.display = 'none'; convBox.style.display = 'block'; convTitle.innerText = c.name; msgArea.innerHTML = c.msgs.map(m => '<div class="bub ' + (m.from==='out'?'bout':'bin') + '">' + m.t + '</div>').join(''); };
+window.closeConv = () => renChatList();
+window.startCall = type => alert('📲 جاري بدء مكالمة ' + type + ' مع ' + convTitle.innerText + '...');
+window.sendVoice = () => { const c = st.chats.find(x => x.id === curChatId); const msg = '🎤 رسالة صوتية (0:07) ▶️ ılıllııılı'; c.msgs.push({ from: 'out', t: msg }); save(); msgArea.innerHTML += '<div class="bub bout">' + msg + '</div>'; };
+window.sendChatMedia = (inp, type) => {
+  const f = inp.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = e => {
+    const c = st.chats.find(x => x.id === curChatId);
+    const html = type === 'صورة' ? '<img src="' + e.target.result + '" style="max-width:180px;border-radius:10px">' : '🎬 فيديو مرفق: ' + f.name;
+    c.msgs.push({ from: 'out', t: html }); save(); msgArea.innerHTML += '<div class="bub bout">' + html + '</div>';
+  };
+  r.readAsDataURL(f);
+};
+window.sendConv = () => {
   const q = msgInp.value.trim(); if (!q) return; msgInp.value = '';
   const c = st.chats.find(x => x.id === curChatId);
-  c.msgs.push({ from: 'out', t: q });
-  msgArea.innerHTML += '<div class="bub bout">' + q + '</div>';
+  c.msgs.push({ from: 'out', t: q }); msgArea.innerHTML += '<div class="bub bout">' + q + '</div>';
   if (c.isAi) {
     let ans = "سؤال جميل! أنا هنا دائماً في لقطة لنتونس وندردش 😄✨";
     if (q.includes("معنى") || q.includes("لقطة")) ans = "لقطة تعني اللحظة المميزة التي تستحق أن تُوثّق وتُشارك مع العالم 📸💎";
     else if (q.includes("كيفك") || q.includes("اخبارك")) ans = "أنا بأفضل حال بوجودك يا بطل! كيف يومك في لقطة؟ 🚀";
-    else if (q.includes("نكتة")) ans = "مرة مبرمج فتح ثلاجة لقاها فاضية عملها Refresh 😂❄️";
+    else if (q.includes("نكتة")) ans = "مرة مبرمج فتح الثلاجة لقاها فاضية عملها Refresh 😂❄️";
     else if (q.includes("مؤسس")) ans = "المؤسس الرسمي لمنصة لقطة هو @al صاحب الشارة الزرقاء والمليون متابع 👑";
     setTimeout(() => { c.msgs.push({ from: 'in', t: ans }); save(); msgArea.innerHTML += '<div class="bub bin">' + ans + '</div>'; msgArea.scrollTop = msgArea.scrollHeight; }, 400);
   }
   save();
 };
 
-window.openReqScreen = () => {
-  go('reqScreen');
-  rqL.innerHTML = st.reqs.length ? st.reqs.map((r, i) => '<div style="background:var(--card);border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:10px"><strong>' + r.n + ' @' + r.u + '</strong><p style="font-size:13px;margin:8px 0">' + r.t + '</p><div style="display:flex;gap:8px"><button class="btn" style="padding:7px" onclick="accReq(' + i + ')">قبول المراسلة ✓</button><button class="sec" style="color:var(--red)" onclick="st.reqs.splice(' + i + ',1);save();openReqScreen()">حذف</button></div></div>').join('') : '<p style="text-align:center;color:var(--sub);padding:20px">لا توجد طلبات معلقة 📭</p>';
-};
-
-window.accReq = i => {
-  const r = st.reqs[i];
-  st.chats.push({ id: 'u_' + r.u, name: r.n + ' (@' + r.u + ')', sub: 'صديق جديد', msgs: [{ from: 'in', t: r.t }] });
-  st.reqs.splice(i, 1); save(); go('chat'); openConv('u_' + r.u);
-};
-
+window.openReqScreen = () => { go('reqScreen'); rqL.innerHTML = st.reqs.length ? st.reqs.map((r, i) => '<div style="background:var(--card);border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:10px"><strong>' + r.n + ' @' + r.u + '</strong><p style="font-size:13px;margin:8px 0">' + r.t + '</p><div style="display:flex;gap:8px"><button class="btn" style="padding:7px" onclick="accReq(' + i + ')">قبول المراسلة ✓</button><button class="sec" style="color:var(--red)" onclick="st.reqs.splice(' + i + ',1);save();openReqScreen()">حذف</button></div></div>').join('') : '<p style="text-align:center;color:var(--sub);padding:20px">لا توجد طلبات معلقة 📭</p>'; };
+window.accReq = i => { const r = st.reqs[i]; st.chats.push({ id: 'u_' + r.u, name: r.n + ' (@' + r.u + ')', sub: 'صديق جديد', msgs: [{ from: 'in', t: r.t }] }); st.reqs.splice(i, 1); save(); go('chat'); openConv('u_' + r.u); };
 window.mkG = () => { if (!ngN.value.trim()) return; st.chats.push({ id: 'g_' + Date.now(), name: ngN.value + ' 👥', sub: 'كروب جديد', msgs: [{ from: 'in', t: 'أهلاً بالجميع في الكروب! 🎉' }] }); save(); cl('grpS'); renChatList(); };
 
-window.srch = q => { sRes.innerHTML = nms.map((n, i) => ({ n, u: hds[i] })).filter(x => x.n.includes(q) || x.u.includes(q.toLowerCase())).map(x => '<div class="row"><span><strong>' + x.n + VER_SVG + '</strong> @' + x.u + '</span><button class="sec" onclick="this.innerText=\'صديق ✓\'">متابعة</button></div>').join(''); };
+window.srch = q => { sRes.innerHTML = nms.map((n, i) => ({ n, u: hds[i] })).filter(x => x.n.includes(q) || x.u.includes(q.toLowerCase())).map(x => '<div class="row" onclick="openUserProf(\'' + x.u + '\',\'' + x.n + '\')"><span><strong>' + x.n + VER_SVG + '</strong> @' + x.u + '</span><span style="color:var(--blue)">زيارة الملف ‹</span></div>').join(''); };
 
 window.setProfTab = t => { profTab = t; ptPosts.classList.toggle('act', t==='posts'); ptReposts.classList.toggle('act', t==='reposts'); renPr(); };
-
 function renPr() {
   if (!st.me) return; pUsr.innerText = st.me.user; pNam.innerText = st.me.name; pBio.innerText = st.me.bio;
   pVer.innerHTML = st.me.verified ? VER_SVG : ''; pVer.style.display = st.me.verified ? 'inline' : 'none';
-  pLck.style.display = st.me.isPrivate ? 'inline' : 'none'; prvL.innerText = st.me.isPrivate ? 'خاص 🔒' : 'عام 🌍';
+  pLck.style.display = st.me.isPrivate ? 'inline' : 'none'; prvL.innerText = st.me.isPrivate ? 'خاص ‹' : 'عام ‹'; blkCnt.innerText = st.blocked.length + ' ‹';
   pPicBox.innerHTML = st.me.pic ? '<img src="' + st.me.pic + '">' : '👤';
   sF.innerText = fmt(st.me.followers || 0); sG.innerText = fmt(st.me.following || 0);
   const myOrig = st.posts.filter(p => p.user === st.me.user && !p.repBy);
@@ -485,7 +451,7 @@ window.viewPost = id => {
   const p = st.posts.find(x => x.id === id); if (!p) return;
   postViewBody.innerHTML = '<div style="margin-bottom:8px"><strong>' + p.author + (p.verified?VER_SVG:'') + '</strong> <span style="color:var(--sub);font-size:11px">@' + p.user + '</span></div>' +
     (p.repBy ? '<div style="color:var(--blue);font-size:12px;margin-bottom:6px">🔁 إعادة نشر' + (p.repNote ? ': "' + p.repNote + '"' : '') + '</div>' : '') +
-    (p.src ? '<img src="' + p.src + '" style="width:100%;border-radius:10px;margin-bottom:8px">' : '<p style="padding:14px;background:var(--input);border-radius:10px;margin-bottom:8px">' + p.cap + '</p>') +
+    (p.src ? '<img src="' + p.src + '" style="width:100%;border-radius:10px;margin-bottom:8px">' : '<div class="p-txt" style="border-radius:10px;margin-bottom:8px">' + p.cap + '</div>') +
     '<div style="display:flex;gap:8px"><button class="btn" onclick="cl(\'postViewS\');opC(\'' + p.id + '\')">التعليقات (' + (p.comments||[]).length + ') 💬</button>' +
     (p.repBy === st.me.user ? '<button class="sec" style="color:var(--red)" onclick="cl(\'postViewS\');delRepost(\'' + p.id + '\')">حذف إعادة النشر 🗑️</button>' : '') + '</div>';
   op('postViewS');
@@ -495,11 +461,14 @@ window.openEdit = () => { edName.value = st.me.name; edUser.value = st.me.user; 
 window.changeAvatar = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { st.me.pic = e.target.result; save(); renPr(); alert("✅ تم تحديث الصورة الشخصية!"); }; r.readAsDataURL(f); };
 window.saveEdit = () => { if (edName.value.trim()) st.me.name = edName.value.trim(); if (edUser.value.trim()) st.me.user = edUser.value.trim().toLowerCase(); st.me.bio = edBio.value.trim(); save(); cl('editS'); renPr(); };
 
+window.openSettings = () => { op('setS'); };
 window.togPrv = () => { st.me.isPrivate = !st.me.isPrivate; save(); renPr(); };
 window.op = id => document.getElementById(id).classList.add('open');
 window.cl = id => document.getElementById(id).classList.remove('open');
+
+window.LAQTA_EXTENSIONS = window.LAQTA_EXTENSIONS || [];
+  window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
 </body>
 </html>
-
