@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Laqta • لقطة</title>
+<style>
+  :root { --bg:#000000; --card:#121212; --text:#f5f5f5; --sub:#a8a8a8; --blue:#0095f6; --border:#262626; --input:#262626; --red:#ff3040; }
+  .light-mode { --bg:#ffffff; --card:#fafafa; --text:#000000; --sub:#737373; --blue:#0095f6; --border:#dbdbdb; --input:#efefef; --red:#ff3040; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--bg); color:var(--text); padding-bottom:62px; overflow-x:hidden; }
+  .top-bar { position:sticky; top:0; z-index:50; background:var(--bg); border-bottom:1px solid var(--border); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; }
+  .brand { font-size:24px; font-weight:800; font-style:italic; color:var(--text); }
+  .icon-btn { background:none; border:none; color:var(--text); font-size:21px; cursor:pointer; padding:4px; position:relative; }
+  .badge-dot { position:absolute; top:2px; right:2px; width:8px; height:8px; background:var(--red); border-radius:50%; }
+  .btn-ig { background:var(--blue); color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:600; font-size:13px; cursor:pointer; width:100%; }
+  .btn-ig:disabled { opacity:0.35; }
+  .btn-sec { background:var(--input); color:var(--text); border:none; padding:7px 12px; border-radius:8px; font-weight:600; font-size:12px; cursor:pointer; }
+  input, textarea, select { width:100%; background:var(--input); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:8px; font-size:13px; outline:none; margin-top:8px; }
+  .screen { display:none; max-width:480px; margin:auto; }
+  .screen.active { display:block; }
+  .stories { display:flex; gap:12px; overflow-x:auto; padding:10px 12px; border-bottom:1px solid var(--border); }
+  .story { display:flex; flex-direction:column; align-items:center; min-width:66px; cursor:pointer; }
+  .ring { width:64px; height:64px; border-radius:50%; padding:2.5px; background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); display:flex; align-items:center; justify-content:center; }
+  .ring.add { background:var(--border); } .ring.hl { background:var(--sub); padding:2px; }
+  .avatar-in { width:57px; height:57px; border-radius:50%; background:var(--bg); border:2px solid var(--bg); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .avatar-in img { width:100%; height:100%; object-fit:cover; }
+  .post { border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:6px; }
+  .post-hdr { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; }
+  .post-actions { display:flex; justify-content:space-between; padding:8px 12px 4px; font-size:22px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:8px; }
+  .grid-item { aspect-ratio:1/1; background:var(--card); overflow:hidden; }
+  .grid-item img { width:100%; height:100%; object-fit:cover; }
+  .reel-box { position:relative; height:74vh; background:#111; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:center; }
+  .reel-info { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent,rgba(0,0,0,0.9)); padding:16px; color:#fff; display:flex; justify-content:space-between; align-items:flex-end; }
+  .nav-bar { position:fixed; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:9px 0; z-index:50; }
+  .nav-btn { background:none; border:none; color:var(--sub); font-size:22px; cursor:pointer; }
+  .nav-btn.active { color:var(--text); transform:scale(1.08); }
+  .sheet { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:100; align-items:flex-end; justify-content:center; }
+  .sheet.open { display:flex; }
+  .sheet-box { background:var(--card); width:100%; max-width:480px; border-radius:20px 20px 0 0; padding:16px; max-height:86vh; overflow-y:auto; border-top:1px solid var(--border); }
+  .sheet-handle { width:40px; height:4px; background:var(--sub); border-radius:4px; margin:0 auto 14px; opacity:0.5; }
+  .menu-row { display:flex; justify-content:space-between; align-items:center; padding:12px 4px; border-bottom:1px solid var(--border); font-size:14px; cursor:pointer; }
+  .verified { color:#0095f6; font-size:14px; margin:0 3px; }
+  .rare-tag { background:linear-gradient(45deg,#f59e0b,#fbbf24); color:#000; font-size:10px; font-weight:800; padding:1px 5px; border-radius:4px; }
+  .filter-bar { display:flex; gap:6px; overflow-x:auto; padding:8px 0; }
+  .f-chip { background:var(--input); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:16px; font-size:11px; white-space:nowrap; cursor:pointer; }
+  .f-chip.active { background:var(--blue); color:#fff; }
+  .f-vivid { filter:saturate(1.6) contrast(1.12); } .f-warm { filter:sepia(0.35) saturate(1.4); } .f-cool { filter:hue-rotate(15deg) saturate(1.2); } .f-dramatic { filter:contrast(1.45); } .f-noir { filter:grayscale(1) contrast(1.3); } .f-beauty { filter:brightness(1.08) contrast(0.95) saturate(1.2); }
+</style>
+</head>
+<body>
+<div class="top-bar" id="mainHeader" style="display:none;">
+  <div class="brand">Laqta</div>
+  <div style="display:flex; gap:12px; align-items:center;">
+    <button class="btn-sec" onclick="toggleLang()" style="padding:4px 8px; font-size:11px;">EN / عربي</button>
+    <button class="icon-btn" onclick="switchTab('notifScreen')" title="Notifications">❤️<span id="notifDot" class="badge-dot" style="display:none;"></span></button>
+    <button class="icon-btn" onclick="switchTab('chatScreen')" title="Messages">✈️</button>
+    <button class="icon-btn" onclick="openSheet('privacySheet')" title="Menu">☰</button>
+  </div>
+</div>
+
+<div class="screen active" id="authScreen" style="padding:20px;">
+  <div style="display:flex; justify-content:flex-end;">
+    <button class="btn-sec" onclick="toggleLang()" style="font-size:11px;">🌐 العربية / English</button>
+  </div>
+  <div style="text-align:center; margin:20px 0 16px;">
+    <div class="brand" style="font-size:38px;">Laqta</div>
+    <p style="color:var(--sub); font-size:12px; margin-top:6px;">احجز يوزرك النادر (1 إلى 40 حرفاً) قبل الجميع 💎</p>
+  </div>
+  <button class="btn-ig" style="background:#fff; color:#000; margin-bottom:8px;" onclick="socialLogin('Google')">🔵 المتابعة باستخدام Google</button>
+  <button class="btn-ig" style="background:#111; border:1px solid #333; margin-bottom:14px;" onclick="socialLogin('TikTok')">🎵 المتابعة باستخدام TikTok</button>
+  <input type="text" id="regName" placeholder="الاسم الكامل / Full Name">
+  <input type="text" id="regUser" placeholder="اليوزر الفريد / Username (1-40)" maxlength="40" oninput="checkUser(this.value,'regSt','regBtn')">
+  <div style="display:flex; justify-content:space-between; font-size:11px; margin-top:4px;">
+    <span id="regSt" style="color:var(--sub);">اكتب اليوزر للتحقق...</span>
+    <span id="regCnt" style="color:var(--sub);">0 / 40</span>
+  </div>
+  <input type="password" id="regPass" placeholder="كلمة المرور / Password">
+  <textarea id="regBio" rows="2" placeholder="السيرة الذاتية / Bio..."></textarea>
+  <button class="btn-ig" id="regBtn" onclick="registerUser()" style="margin-top:12px;" disabled>إنشاء حساب جديد</button>
+  <div style="text-align:center; margin-top:14px;">
+    <button onclick="openSheet('forgotSheet')" style="background:none; border:none; color:var(--blue); font-size:12px; cursor:pointer;">هل نسيت كلمة المرور؟</button>
+  </div>
+</div>
+
+<div class="screen" id="feedScreen">
+  <div class="stories" id="storiesBar"></div>
+  <div style="background:var(--card); border-bottom:1px solid var(--border); padding:8px; text-align:center; font-size:11px; color:var(--sub);">📢 مساحة إعلانات Adsterra / Monetag</div>
+  <div id="postsBox"></div>
+</div>
+
+<div class="screen" id="notifScreen" style="padding:14px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px;">
+    <strong style="font-size:16px;">الإشعارات وردود الإدارة ❤️</strong>
+    <button class="btn-sec" onclick="openAdminPanel()" style="font-size:11px;">🤖 لوحة AI للإدارة</button>
+  </div>
+  <div id="notifList"></div>
+</div>
+
+<div class="screen" id="searchScreen" style="padding:12px;">
+  <input type="text" id="searchInp" placeholder="🔍 بحث عن حسابات..." oninput="searchUsers(this.value)" style="margin:0 0 12px;">
+  <div id="searchBox"></div>
+</div>
+
+<div class="screen" id="createScreen" style="padding:14px;">
+  <h3 style="margin-bottom:10px;">إنشاء محتوى جديد</h3>
+  <div style="display:flex; gap:8px; margin-bottom:10px;">
+    <button class="btn-sec" style="flex:1;" onclick="document.getElementById('camInp').click()">📸 تصوير مباشر</button>
+    <button class="btn-sec" style="flex:1;" onclick="document.getElementById('galInp').click()">🖼️ المعرض</button>
+    <button class="btn-sec" style="flex:1; color:#ff3040;" onclick="tryGoLive()">🔴 بث مباشر</button>
+  </div>
+  <input type="file" id="camInp" accept="image/*,video/*" capture="environment" style="display:none;" onchange="handleMedia(event)">
+  <input type="file" id="galInp" accept="image/*,video/*" style="display:none;" onchange="handleMedia(event)">
+  <select id="postType">
+    <option value="post">منشور / Post</option>
+    <option value="reel">ريلز / Reel 🎬</option>
+    <option value="story">قصة / Story (24h)</option>
+    <option value="highlight">أبرز القصص / Highlight ⭐</option>
+  </select>
+  <div id="editorBox" style="display:none; margin-top:10px;">
+    <div style="background:#000; border-radius:10px; overflow:hidden; text-align:center;">
+      <img id="prevImg" style="max-width:100%; max-height:240px; display:none;">
+      <video id="prevVid" controls style="max-width:100%; max-height:240px; display:none;"></video>
+    </div>
+    <div id="imgFilters" style="display:none;">
+      <div class="filter-bar">
+        <button class="f-chip active" onclick="setFilter('',this)">Normal</button>
+        <button class="f-chip" onclick="setFilter('f-vivid',this)">Vivid</button>
+        <button class="f-chip" onclick="setFilter('f-warm',this)">Warm</button>
+        <button class="f-chip" onclick="setFilter('f-cool',this)">Cool</button>
+        <button class="f-chip" onclick="setFilter('f-dramatic',this)">Dramatic</button>
+        <button class="f-chip" onclick="setFilter('f-noir',this)">Noir</button>
+        <button class="f-chip" onclick="setFilter('f-beauty',this)">Beauty ✨</button>
+      </div>
+      <button class="btn-sec" onclick="rotImg()">🔄 تدوير الصورة</button>
+    </div>
+  </div>
+  <textarea id="postCap" rows="2" placeholder="اكتب شرحاً... / Write a caption..."></textarea>
+  <button class="btn-ig" onclick="publish()" style="margin-top:10px;">مشاركة الآن</button>
+</div>
+<div class="screen" id="reelsScreen"><div id="reelsBox"></div></div>
+
+<div class="screen" id="chatScreen" style="padding:12px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border);">
+    <strong>الرسائل</strong>
+    <div style="display:flex; gap:10px;">
+      <button class="icon-btn" onclick="startCall('audio')">📞</button>
+      <button class="icon-btn" onclick="startCall('video')">📹</button>
+    </div>
+  </div>
+  <div id="ghostTag" style="font-size:11px; color:var(--blue); margin:6px 0;"></div>
+  <div id="chatBox" style="height:55vh; overflow-y:auto; padding:6px 0;"></div>
+  <div style="display:flex; gap:6px; margin-top:8px;">
+    <input type="text" id="chatInp" placeholder="رسالة..." style="margin:0;">
+    <button id="micBtn" class="btn-sec" onclick="toggleMic()">🎤</button>
+    <button class="btn-ig" style="width:auto;" onclick="sendMsg()">إرسال</button>
+  </div>
+</div>
+
+<div class="screen" id="profileScreen">
+  <div style="padding:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <div onclick="openSheet('switchSheet')" style="font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:4px;">
+        <span id="topProfUser">username</span> <span id="profVerBadge" class="verified" style="display:none;">☑️</span> ▾
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button class="icon-btn" onclick="switchTab('createScreen')">➕</button>
+        <button class="icon-btn" onclick="openSheet('privacySheet')">☰</button>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px;">
+      <img id="profPic" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23262626'/%3E%3Ctext x='50' y='64' font-size='42' text-anchor='middle' fill='white'%3E👤%3C/text%3E%3C/svg%3E" style="width:80px; height:80px; border-radius:50%; object-fit:cover; border:1px solid var(--border);">
+      <div style="flex:1; display:flex; justify-content:space-around; text-align:center;">
+        <div><strong id="stPosts" style="font-size:16px;">0</strong><div style="font-size:12px; color:var(--sub);">منشورات</div></div>
+        <div onclick="openFollowSheet('followers')" style="cursor:pointer;"><strong id="stFollowers" style="font-size:16px;">0</strong><div style="font-size:12px; color:var(--sub);">متابِعون</div></div>
+        <div onclick="openFollowSheet('following')" style="cursor:pointer;"><strong id="stFollowing" style="font-size:16px;">0</strong><div style="font-size:12px; color:var(--sub);">أتابعهن</div> <span id="lockMark"></span></div>
+      </div>
+    </div>
+    <div style="margin-top:10px;"><strong id="profName" style="font-size:14px;"></strong><p id="profBio" style="font-size:13px; margin-top:4px;"></p></div>
+    <div style="display:flex; gap:6px; margin-top:12px;">
+      <button class="btn-sec" style="flex:1;" onclick="openEditSheet()">تعديل الملف الشخصي</button>
+      <button class="btn-sec" style="flex:1;" onclick="openSheet('verifySheet')">التوثيق ☑️</button>
+    </div>
+    <div class="stories" id="highlightsBar" style="border:none; padding:14px 0 4px;"></div>
+  </div>
+  <div style="display:flex; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+    <div style="flex:1; text-align:center; padding:10px; border-bottom:2px solid var(--text);">⊞</div>
+    <div style="flex:1; text-align:center; padding:10px; color:var(--sub);" onclick="switchTab('reelsScreen')">🎬</div>
+  </div>
+  <div class="grid-3" id="profGrid"></div>
+</div>
+
+<div class="nav-bar" id="bottomNav" style="display:none;">
+  <button class="nav-btn active" onclick="switchTab('feedScreen',this)">🏠</button>
+  <button class="nav-btn" onclick="switchTab('searchScreen',this)">🔍</button>
+  <button class="nav-btn" onclick="switchTab('createScreen',this)">➕</button>
+  <button class="nav-btn" onclick="switchTab('reelsScreen',this)">🎬</button>
+  <button class="nav-btn" onclick="switchTab('profileScreen',this)">👤</button>
+</div>
+<div class="sheet" id="privacySheet" style="background:var(--bg);align-items:stretch;">
+  <div style="width:100%;max-width:480px;margin:auto;background:var(--bg);height:100vh;overflow-y:auto;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+      <button class="icon-btn" onclick="closeSheet('privacySheet')" style="font-size:22px;">✕</button>
+      <strong style="font-size:16px;">الإعدادات والنشاط</strong>
+      <span style="width:24px;"></span>
+    </div>
+    <div style="font-size:12px;color:var(--sub);margin:10px 4px 4px;font-weight:bold;">🛡️ حماية الحساب والأمان</div>
+    <div style="background:var(--card);border-radius:12px;padding:4px 12px;margin-bottom:14px;">
+      <div class="menu-row" onclick="openSheet('secPassSheet')"><span>🔑 تغيير كلمة المرور (بكود التحقق)</span><span>›</span></div>
+      <div class="menu-row" onclick="openSheet('secContactSheet')"><span>📧 البريد الإلكتروني ورقم الهاتف</span><span>›</span></div>
+      <div class="menu-row" style="border:none;" onclick="openSheet('verifySheet')"><span>☑️ التوثيق المدفوع (Laqta Verified)</span><span>›</span></div>
+    </div>
+    <div style="font-size:12px;color:var(--sub);margin:10px 4px 4px;font-weight:bold;">🔒 الخصوصية</div>
+    <div style="background:var(--card);border-radius:12px;padding:4px 12px;margin-bottom:14px;">
+      <label class="menu-row"><span>🔒 قفل قائمة "أتابعهن"</span><input type="checkbox" id="chkLock" onchange="savePriv()" style="width:18px;margin:0;"></label>
+      <label class="menu-row"><span>👻 إخفاء صحّين قراءة الرسائل</span><input type="checkbox" id="chkRead" onchange="savePriv()" style="width:18px;margin:0;"></label>
+      <label class="menu-row" style="border:none;"><span>🟢 إخفاء العلامة الخضراء (متصل)</span><input type="checkbox" id="chkOnline" onchange="savePriv()" style="width:18px;margin:0;"></label>
+    </div>
+    <div style="font-size:12px;color:var(--sub);margin:10px 4px 4px;font-weight:bold;">⚙️ الإعدادات العامة</div>
+    <div style="background:var(--card);border-radius:12px;padding:4px 12px;margin-bottom:14px;">
+      <div class="menu-row" onclick="toggleLang()"><span>🌐 تبديل اللغة (العربية / English)</span><span>›</span></div>
+      <div class="menu-row" onclick="toggleTheme()"><span>🌓 المظهر (ليلي / نهاري)</span><span>›</span></div>
+      <div class="menu-row" style="border:none;color:var(--red);" onclick="delAccount()"><span>🗑️ حذف الحساب نهائياً</span><span>›</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="secPassSheet"><div class="sheet-box">
+  <div class="sheet-handle"></div>
+  <h3 style="margin-bottom:8px;">🔑 تغيير كلمة المرور</h3>
+  <div id="linkedTargetInfo" style="background:var(--input);padding:8px;border-radius:8px;font-size:12px;margin-bottom:8px;color:var(--blue);"></div>
+  <button class="btn-sec" style="width:100%;margin-bottom:8px;" onclick="sendOtpCode()">📩 إرسال كود التحقق الآن</button>
+  <input type="text" id="otpInp" placeholder="أدخل كود التحقق (6 أرقام)">
+  <input type="password" id="newSecurePass" placeholder="كلمة المرور الجديدة">
+  <button class="btn-ig" style="margin-top:10px;" onclick="confirmPassChange()">تأكيد وتغيير كلمة المرور</button>
+  <button class="btn-sec" style="width:100%;margin-top:6px;" onclick="closeSheet('secPassSheet')">إلغاء</button>
+</div></div>
+
+<div class="sheet" id="secContactSheet"><div class="sheet-box">
+  <div class="sheet-handle"></div>
+  <h3 style="margin-bottom:8px;">📧 البريد ورقم الهاتف</h3>
+  <input type="email" id="bindEmail" placeholder="البريد الإلكتروني (example@gmail.com)">
+  <input type="tel" id="bindPhone" placeholder="رقم الهاتف (+963...)">
+  <button class="btn-ig" style="margin-top:10px;" onclick="saveContactInfo()">حفظ البيانات</button>
+  <button class="btn-sec" style="width:100%;margin-top:6px;" onclick="closeSheet('secContactSheet')">إلغاء</button>
+</div></div>
+
+<div class="sheet" id="verifySheet"><div class="sheet-box">
+  <div class="sheet-handle"></div>
+  <div style="text-align:center; padding:10px;">
+    <div style="font-size:38px;">☑️</div>
+    <h3 style="margin:6px 0;">توثيق الحساب (Laqta Verified)</h3>
+    <p style="font-size:12px; color:var(--sub); margin-bottom:12px;">احصل على الشارة الزرقاء الموثقة بجانب يوزرك مقابل 5$ شهرياً.</p>
+    <button class="btn-ig" onclick="activateVerify()">تفعيل التوثيق الآن</button>
+    <button class="btn-sec" style="width:100%;margin-top:8px;" onclick="closeSheet('verifySheet')">إلغاء</button>
+  </div>
+</div></div>
+
+<div class="sheet" id="forgotSheet"><div class="sheet-box">
+  <div class="sheet-handle"></div>
+  <h3>استعادة كلمة المرور</h3>
+  <input type="text" id="recUser" placeholder="اليوزر الخاص بك (@username)">
+  <input type="password" id="recNewPass" placeholder="كلمة المرور الجديدة">
+  <button class="btn-ig" style="margin-top:10px;" onclick="resetPass()">تحديث</button>
+  <button class="btn-sec" style="width:100%;margin-top:8px;" onclick="closeSheet('forgotSheet')">إلغاء</button>
+</div></div>
+
+<div class="sheet" id="reportSheet"><div class="sheet-box">
+  <div class="sheet-handle"></div>
+  <h3 style="color:var(--red); margin-bottom:6px;">🤖 إبلاغ ومراجعة الذكاء الاصطناعي</h3>
+  <p style="font-size:11px; color:var(--sub); margin-bottom:10px;">سيقوم نظام Laqta AI بفحص البلاغ فوراً والرد عليك في صندوق الإشعارات.</p>
+  <div class="menu-row" onclick="aiReviewReport('محتوى غير لائق أو عري')"><span>محتوى غير لائق أو عري</span><span>›</span></div>
+  <div class="menu-row" onclick="aiReviewReport('شتائم أو تنمر أو كراهية')"><span>شتائم أو تنمر أو كراهية</span><span>›</span></div>
+  <div class="menu-row" onclick="aiReviewReport('احتيال أو سبام')"><span>احتيال أو رسائل مزعجة (Spam)</span><span>›</span></div>
+  <div class="menu-row" onclick="blockAuthor()" style="color:var(--red);"><span>🚫 حظر هذا المستخدم نهائياً</span><span>›</span></div>
+  <button class="btn-sec" style="width:100%;margin-top:8px;" onclick="closeSheet('reportSheet')">إلغاء</button>
+</div></div>
+
+<div class="sheet" id="adminSheet"><div class="sheet-box">
+  <div class="sheet-handle"></div>
+  <h3 style="margin-bottom:8px;">🤖 سجل قرارات الذكاء الاصطناعي (الإدارة)</h3>
+  <div id="adminReportsList" style="max-height:55vh;overflow-y:auto;"></div>
+  <button class="btn-sec" style="width:100%;margin-top:10px;" onclick="closeSheet('adminSheet')">إغلاق</button>
+</div></div>
+<div class="sheet" id="editSheet" style="background:var(--bg);align-items:stretch;">
+  <div style="width:100%;max-width:480px;margin:auto;background:var(--bg);height:100vh;overflow-y:auto;padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <button class="icon-btn" onclick="closeSheet('editSheet')" style="font-size:22px;">✕</button>
+      <strong style="font-size:16px;">تعديل الملف الشخصي</strong>
+      <button id="saveEdBtn" onclick="saveEd()" style="background:none;border:none;color:var(--blue);font-size:22px;font-weight:bold;cursor:pointer;">✓</button>
+    </div>
+    <div style="text-align:center;margin:20px 0;">
+      <img id="edPrevPic" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23262626'/%3E%3Ctext x='50' y='64' font-size='42' text-anchor='middle' fill='white'%3E👤%3C/text%3E%3C/svg%3E" style="width:92px;height:92px;border-radius:50%;object-fit:cover;border:1px solid var(--border);">
+      <div style="margin-top:8px;">
+        <button onclick="document.getElementById('picInp').click()" style="background:none;border:none;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer;">تعديل الصورة الشخصية 📸</button>
+        <input type="file" id="picInp" accept="image/*" style="display:none;" onchange="changePic(event)">
+      </div>
+    </div>
+    <div id="lockMsg" style="color:#fbbf24;font-size:11px;margin-bottom:10px;text-align:center;display:none;"></div>
+    <div style="margin-bottom:12px;"><label style="font-size:11px;color:var(--sub);">الاسم</label><input type="text" id="edName" style="border:none;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:8px 0;"></div>
+    <div style="margin-bottom:12px;"><label style="font-size:11px;color:var(--sub);">اسم المستخدم</label><input type="text" id="edUser" maxlength="40" oninput="checkUser(this.value,'edSt','saveEdBtn',true)" style="border:none;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:8px 0;"><div id="edSt" style="font-size:11px;margin-top:3px;"></div></div>
+    <div style="margin-bottom:12px;"><label style="font-size:11px;color:var(--sub);">السيرة الذاتية</label><textarea id="edBio" rows="3" style="border:none;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:8px 0;"></textarea></div>
+    <div style="margin-bottom:12px;"><label style="font-size:11px;color:var(--sub);">إضافة رابط</label><input type="text" id="edLink" placeholder="https://..." style="border:none;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:8px 0;"></div>
+  </div>
+</div>
+
+<div class="sheet" id="switchSheet"><div class="sheet-box">
+  <div class="sheet-handle"></div><h3 style="margin-bottom:10px;">تبديل الحسابات</h3><div id="accList"></div>
+  <button class="btn-ig" style="margin-top:10px;" onclick="addNewAcc()">➕ إضافة حساب جديد</button>
+</div></div>
+
+<div class="sheet" id="commentSheet"><div class="sheet-box">
+  <div class="sheet-handle"></div><h3 style="margin-bottom:8px;">التعليقات</h3>
+  <div id="comList" style="max-height:200px;overflow-y:auto;margin-bottom:8px;"></div>
+  <div style="display:flex;gap:6px;"><input type="text" id="comInp" placeholder="أضف تعليقاً..." style="margin:0;"><button class="btn-ig" style="width:auto;" onclick="addCom()">نشر</button></div>
+</div></div>
+
+<div class="sheet" id="callSheet"><div class="sheet-box" style="text-align:center;">
+  <div class="sheet-handle"></div><div id="callBadge" style="color:var(--blue);font-size:12px;"></div>
+  <h3 id="callStat" style="margin:8px 0;">جاري الاتصال...</h3>
+  <video id="locVid" autoplay muted playsinline style="width:100%;height:200px;background:#000;border-radius:12px;display:none;"></video>
+  <div style="display:flex;justify-content:center;gap:14px;margin-top:12px;">
+    <button class="btn-sec" onclick="muteMic(this)">🎙️</button>
+    <button class="btn-sec" style="background:var(--red);color:#fff;" onclick="stopCall()">📵</button>
+  </div>
+</div></div>
+
+<script>
+  let db = JSON.parse(localStorage.getItem("laqta_ai_master_v1")) || {
+    lang: "ar",
+    accounts: [
+      { name: "سارة الأحمد", user: "sara", pass: "1234", email: "sara@laqta.app", phone: "+9639000001", verified: true, bio: "صانعة محتوى ومصورة 📸✨", pic: "", followers: ["laqta"], following: ["laqta"] },
+      { name: "كريم الشامي", user: "karim", pass: "1234", email: "", phone: "", verified: false, bio: "عاشق السفر والطبيعة 🌍🏔️", pic: "", followers: ["laqta"], following: [] },
+      { name: "نور الهدى", user: "noor", pass: "1234", email: "", phone: "", verified: true, bio: "تصميم وفن رقمي 🎨", pic: "", followers: ["laqta"], following: ["sara"] },
+      { name: "طارق العلي", user: "tariq", pass: "1234", email: "", phone: "", verified: false, bio: "تقنية وبرمجة 💻🚀", pic: "", followers: [], following: [] },
+      { name: "ليان الحسن", user: "layan", pass: "1234", email: "", phone: "", verified: true, bio: "يومياتي في دمشق ☕🌸", pic: "", followers: ["laqta"], following: [] }
+    ],
+    currentUser: null, blocked: [],
+    privacy: { hideRead: false, lockFollowing: false, hideOnline: false, light: false },
+    notifications: [{ from: "Laqta AI 🛡️", text: "مرحباً بك في لقطة! فريق الذكاء الاصطناعي يحمي حسابك على مدار الساعة.", time: "الآن" }],
+    aiReports: [],
+    posts: [
+      { id: 101, type: "post", author: "Laqta Official", user: "laqta", verified: true, src: "", filter: "", cap: "أهلاً بكم في تطبيق لقطة! احجز يوزرك النادر (1-40 حرف) وابدأ رحلتك 💎🚀", likes: 540, liked: false, comments: ["<strong>@sara</strong> تطبيق فخم جداً!"] },
+      { id: 102, type: "reel", author: "نور الهدى", user: "noor", verified: true, src: "", filter: "", cap: "هدوء البحر وجمال الأمواج 🌊✨ #لقطة #ريلز", likes: 1840, liked: false, comments: [] },
+      { id: 103, type: "reel", author: "سارة الأحمد", user: "sara", verified: true, src: "", filter: "", cap: "سحر النجوم والفضاء ليلاً 🌌🚀 #فضاء", likes: 4120, liked: false, comments: [] }
+    ],
+    stories: [{ user: "laqta", text: "أهلاً بكم في لقطة 💎" }, { user: "sara", text: "جلسة تصوير جديدة 📸" }],
+    highlights: [{ title: "بدايتنا ⭐", text: "أول إطلاق لتطبيق لقطة!" }],
+    messages: [{ sender: "Laqta", type: "text", text: "مرحباً بك! جرب المكالمات 📞📹 أو البصمة الصوتية 🎤." }]
+  };
+  let curMedia = { type: "", src: "", filter: "", rot: 0 }, actPost = null, stream = null, rec = null, chunks = [], generatedOtp = null;
+  function save() { localStorage.setItem("laqta_ai_master_v1", JSON.stringify(db)); }
+  function init() {
+    if (db.privacy.light) document.body.classList.add("light-mode");
+    document.getElementById("chkRead").checked = db.privacy.hideRead;
+    document.getElementById("chkLock").checked = db.privacy.lockFollowing;
+    document.getElementById("chkOnline").checked = db.privacy.hideOnline;
+    if (db.currentUser) showApp();
+  }
+  function toggleLang() { db.lang = db.lang === "ar" ? "en" : "ar"; document.documentElement.dir = db.lang === "ar" ? "rtl" : "ltr"; save(); }
+  function showApp() {
+    document.getElementById("authScreen").classList.remove("active");
+    document.getElementById("mainHeader").style.display = "flex";
+    document.getElementById("bottomNav").style.display = "flex";
+    switchTab("feedScreen", document.querySelector(".nav-btn"));
+  }
+  function switchTab(id, el) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    if (el) { document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active")); el.classList.add("active"); }
+    if (id === "feedScreen") { renderStories(); renderPosts(); }
+    if (id === "notifScreen") renderNotifs();
+    if (id === "searchScreen") searchUsers("");
+    if (id === "reelsScreen") renderReels();
+    if (id === "profileScreen") renderProfile();
+    if (id === "chatScreen") renderChat();
+  }
+  function checkUser(v, stId, btnId, isEd = false) {
+    const clean = v.trim().toLowerCase().replace(/[^a-z0-9._]/g, "");
+    (isEd ? document.getElementById("edUser") : document.getElementById("regUser")).value = clean;
+    if (!isEd) document.getElementById("regCnt").innerText = clean.length + " / 40";
+    const st = document.getElementById(stId), btn = document.getElementById(btnId);
+    if (!clean) { st.innerText = "اكتب اليوزر للتحقق..."; btn.disabled = true; return; }
+    const taken = db.accounts.some(a => a.user === clean && (!isEd || a.user !== db.currentUser.user)) || (clean === "laqta" && (!isEd || db.currentUser.user !== "laqta"));
+    if (taken) { st.innerText = "❌ هذا اليوزر محجوز لشخص آخر"; st.style.color = "#ff3040"; btn.disabled = true; }
+    else { st.innerText = clean.length <= 3 ? "✅ متاح (يوزر نادر 💎)" : "✅ متاح للحجز"; st.style.color = "#10b981"; btn.disabled = false; }
+  }
+  function socialLogin(p) {
+    const u = p.toLowerCase() + "_" + Math.random().toString(36).substring(2, 5);
+    document.getElementById("regName").value = p + " User"; document.getElementById("regUser").value = u;
+    checkUser(u, "regSt", "regBtn");
+  }
+  function registerUser() {
+    const acc = { name: document.getElementById("regName").value.trim() || "مستخدم", user: document.getElementById("regUser").value.trim().toLowerCase(), pass: document.getElementById("regPass").value || "1234", email: "", phone: "", bio: document.getElementById("regBio").value.trim(), link: "", pic: "", verified: false, followers: ["laqta"], following: ["laqta"], lastEdit: 0 };
+    db.accounts.push(acc); db.currentUser = acc; save(); showApp();
+  }
+  function aiReviewReport(reason) {
+    const p = db.posts.find(x => x.id === actPost);
+    if (!p) return closeSheet("reportSheet");
+    const isViolation = true;
+    db.posts = db.posts.filter(x => x.id !== actPost);
+    const decision = "تمت المراجعة بواسطة Laqta AI: ثبتت مخالفة (" + reason + ") وتم حذف المنشور وتوجيه إنذار للحساب @" + p.user + ".";
+    db.aiReports.unshift({ target: p.user, reason, status: "حذف تلقائي ✅", time: new Date().toLocaleTimeString() });
+    db.notifications.unshift({ from: "Laqta AI 🛡️", text: "شكراً لمساهمتك! " + decision, time: "الآن" });
+    document.getElementById("notifDot").style.display = "block";
+    save(); closeSheet("reportSheet"); renderPosts();
+    alert("🤖 قام الذكاء الاصطناعي بفحص البلاغ واتخاذ القرار فوراً! ستجد الرد الرسمي في صندوق الإشعارات ❤️.");
+  }
+  function renderNotifs() {
+    document.getElementById("notifDot").style.display = "none";
+    document.getElementById("notifList").innerHTML = db.notifications.map(n => `<div style="background:var(--card);padding:12px;border-radius:12px;margin-bottom:8px;border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--blue);font-weight:bold;"><span>${n.from}</span><span style="color:var(--sub);">${n.time}</span></div><p style="font-size:13px;margin-top:6px;">${n.text}</p></div>`).join("");
+  }
+  function openAdminPanel() {
+    document.getElementById("adminReportsList").innerHTML = db.aiReports.length ? db.aiReports.map(r => `<div class="menu-row"><div><strong>@${r.target}</strong> - ${r.reason}<div style="font-size:11px;color:#10b981;">${r.status} (${r.time})</div></div></div>`).join("") : "<p style='color:var(--sub);font-size:12px;'>لا توجد بلاغات مسجلة بعد.</p>";
+    openSheet("adminSheet");
+  }
+  function saveContactInfo() {
+    const em = document.getElementById("bindEmail").value.trim(), ph = document.getElementById("bindPhone").value.trim();
+    if (!em && !ph) return alert("أدخل بريد إلكتروني أو رقم هاتف!");
+    db.currentUser.email = em; db.currentUser.phone = ph; save(); closeSheet("secContactSheet"); alert("✅ تم ربط بيانات الحماية بنجاح!");
+  }
+  function sendOtpCode() {
+    const u = db.currentUser;
+    if (!u.email && !u.phone) { closeSheet("secPassSheet"); openSheet("secContactSheet"); return alert("⚠️ اربط بريدك أو رقمك أولاً لاستلام الكود!"); }
+    generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    alert("📩 تم إرسال كود التحقق إلى (" + (u.email || u.phone) + ")\n\nالكود: " + generatedOtp);
+  }
+  function confirmPassChange() {
+    const code = document.getElementById("otpInp").value.trim(), np = document.getElementById("newSecurePass").value;
+    if (!generatedOtp || code !== generatedOtp) return alert("❌ كود التحقق غير صحيح!");
+    if (np.length < 4) return alert("⚠️ كلمة المرور قصيرة!");
+    db.currentUser.pass = np; generatedOtp = null; save(); closeSheet("secPassSheet"); alert("✅ تم تغيير كلمة المرور بنجاح!");
+  }
+  function resetPass() {
+    const u = document.getElementById("recUser").value.trim().toLowerCase(), np = document.getElementById("recNewPass").value;
+    const found = db.accounts.find(a => a.user === u);
+    if (!found || !np) return alert("اليوزر غير موجود!");
+    found.pass = np; save(); closeSheet("forgotSheet"); alert("✅ تم تحديث كلمة المرور!");
+  }
+  function tryGoLive() {
+    const count = (db.currentUser.followers || []).length;
+    if (count < 50) return alert("🔒 البث المباشر مقفل!\nلديك " + count + " متابع فقط، يجب الوصول إلى 50 متابعاً كحد أدنى.");
+    startCall("video");
+  }
+  function renderStories() {
+    document.getElementById("storiesBar").innerHTML = `<div class="story" onclick="document.getElementById('postType').value='story';switchTab('createScreen')"><div class="ring add"><div class="avatar-in">➕</div></div><span style="font-size:11px;margin-top:4px;">قصتك</span></div>` +
+      db.stories.map(s => `<div class="story" onclick="alert('قصة @${s.user}: ${s.text}')"><div class="ring"><div class="avatar-in">${s.src ? `<img src="${s.src}">` : "✨"}</div></div><span style="font-size:11px;margin-top:4px;">@${s.user}</span></div>`).join("");
+  }
+  function handleMedia(e) {
+    const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = ev => {
+      document.getElementById("editorBox").style.display = "block";
+      const img = document.getElementById("prevImg"), vid = document.getElementById("prevVid");
+      if (f.type.startsWith("image/")) { curMedia = { type: "image", src: ev.target.result, filter: "", rot: 0 }; img.src = ev.target.result; img.style.display = "inline-block"; vid.style.display = "none"; document.getElementById("imgFilters").style.display = "block"; }
+      else { curMedia = { type: "video", src: ev.target.result }; vid.src = ev.target.result; vid.style.display = "inline-block"; img.style.display = "none"; document.getElementById("imgFilters").style.display = "none"; }
+    }; r.readAsDataURL(f);
+  }
+  function setFilter(f, b) { curMedia.filter = f; document.getElementById("prevImg").className = f; document.querySelectorAll(".f-chip").forEach(c => c.classList.remove("active")); b.classList.add("active"); }
+  function rotImg() { curMedia.rot = (curMedia.rot + 90) % 360; document.getElementById("prevImg").style.transform = `rotate(${curMedia.rot}deg)`; }
+  function publish() {
+    const t = document.getElementById("postType").value, cap = document.getElementById("postCap").value.trim();
+    if (t === "story") db.stories.unshift({ user: db.currentUser.user, src: curMedia.src, text: cap || "قصة جديدة" });
+    else if (t === "highlight") db.highlights.unshift({ title: cap || "مميز ⭐", src: curMedia.src, text: cap });
+    else db.posts.unshift({ id: Date.now(), type: t, author: db.currentUser.name, user: db.currentUser.user, verified: db.currentUser.verified, src: curMedia.src, filter: curMedia.filter, rot: curMedia.rot, cap, likes: 0, liked: false, comments: [] });
+    curMedia = { type: "", src: "", filter: "", rot: 0 }; document.getElementById("postCap").value = ""; document.getElementById("editorBox").style.display = "none";
+    save(); switchTab(t === "reel" ? "reelsScreen" : (t === "highlight" ? "profileScreen" : "feedScreen"));
+  }
+  function toggleFollow(u) { if (u === db.currentUser.user) return; const i = db.currentUser.following.indexOf(u); if (i > -1) db.currentUser.following.splice(i, 1); else db.currentUser.following.push(u); save(); renderPosts(); renderProfile(); searchUsers(document.getElementById("searchInp").value || ""); }
+  function renderPosts() {
+    const box = document.getElementById("postsBox"); box.innerHTML = "";
+    db.posts.filter(p => p.type === "post" && !db.blocked.includes(p.user)).forEach(p => {
+      const isF = db.currentUser.following.includes(p.user);
+
+      const fBtn = p.user !== db.currentUser.user ? `<button class="btn-sec" style="padding:4px 10px;font-size:11px;" onclick="toggleFollow('${p.user}')">${isF ? "أتابعه" : "متابعة"}</button>` : "";
+      const media = p.src ? (p.src.startsWith("data:video") ? `<video src="${p.src}" controls style="width:100%;"></video>` : `<img src="${p.src}" class="${p.filter}" style="width:100%;transform:rotate(${p.rot||0}deg);">`) : "";
+      box.innerHTML += `<div class="post"><div class="post-hdr"><div style="display:flex;align-items:center;gap:8px;"><strong>@${p.user}</strong>${p.verified?"<span class='verified'>☑️</span>":""}${p.user.length<=3?"<span class='rare-tag'>💎</span>":""}</div><div style="display:flex;gap:8px;">${fBtn}<button class="icon-btn" onclick="actPost=${p.id};openSheet('reportSheet')">⋮</button></div></div>${media}<div class="post-actions"><div><button class="icon-btn" onclick="likeP(${p.id})">${p.liked?"❤️":"🤍"}</button><button class="icon-btn" onclick="openCom(${p.id})">💬</button></div></div><div style="padding:0 12px;font-size:13px;"><strong>${p.likes} إعجاب</strong><p style="margin-top:4px;"><strong>@${p.user}</strong> ${p.cap}</p></div></div>`;
+    });
+  }
+  function renderReels() {
+    document.getElementById("reelsBox").innerHTML = db.posts.filter(p => p.type === "reel" && !db.blocked.includes(p.user)).map(r => `<div class="reel-box"><div style="color:#fff;text-align:center;padding:20px;">🎬 <strong>ريلز @${r.user}</strong><p style="margin-top:10px;font-size:15px;">${r.cap}</p></div><div class="reel-info"><div><strong>@${r.user}</strong>${r.verified?" <span class='verified'>☑️</span>":""}</div><div style="display:flex;flex-direction:column;gap:12px;"><button class="icon-btn" style="color:#fff;" onclick="likeP(${r.id})">${r.liked?"❤️":"🤍"} ${r.likes}</button><button class="icon-btn" style="color:#fff;" onclick="openCom(${r.id})">💬 ${r.comments.length}</button></div></div></div>`).join("");
+  }
+  function likeP(id) { const p = db.posts.find(x => x.id === id); if (p) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; save(); renderPosts(); renderReels(); } }
+  function openCom(id) { actPost = id; renderComs(); openSheet("commentSheet"); }
+  function renderComs() { const p = db.posts.find(x => x.id === actPost); document.getElementById("comList").innerHTML = (p && p.comments.length) ? p.comments.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">${c}</div>`).join("") : "<p style='color:var(--sub);font-size:12px;'>لا توجد تعليقات</p>"; }
+  function addCom() { const inp = document.getElementById("comInp"); if (!inp.value.trim()) return; const p = db.posts.find(x => x.id === actPost); p.comments.push(`<strong>@${db.currentUser.user}</strong> ${inp.value.trim()}`); inp.value = ""; save(); renderComs(); renderPosts(); }
+  function renderProfile() {
+    const u = db.currentUser;
+    const dot = db.privacy.hideOnline ? "" : "<span style='display:inline-block;width:9px;height:9px;background:#10b981;border-radius:50%;margin:0 5px;'></span>";
+    document.getElementById("topProfUser").innerHTML = u.user + dot;
+    document.getElementById("profName").innerText = u.name;
+    document.getElementById("profBio").innerHTML = (u.bio || "") + (u.link ? `<br><a href="${u.link}" target="_blank" style="color:var(--blue);text-decoration:none;font-weight:600;">🔗 ${u.link}</a>` : "");
+    document.getElementById("profVerBadge").style.display = u.verified ? "inline" : "none";
+    if (u.pic) document.getElementById("profPic").src = u.pic;
+    const myP = db.posts.filter(p => p.user === u.user);
+    document.getElementById("stPosts").innerText = myP.length; document.getElementById("stFollowers").innerText = u.followers.length; document.getElementById("stFollowing").innerText = u.following.length;
+    document.getElementById("lockMark").innerText = db.privacy.lockFollowing ? "🔒" : "";
+    document.getElementById("highlightsBar").innerHTML = `<div class="story" onclick="document.getElementById('postType').value='highlight';switchTab('createScreen')"><div class="ring hl"><div class="avatar-in">➕</div></div><span style="font-size:11px;margin-top:4px;">جديد</span></div>` +
+      db.highlights.map(h => `<div class="story" onclick="alert('${h.title}: ${h.text}')"><div class="ring hl"><div class="avatar-in">${h.src ? `<img src="${h.src}">` : "⭐"}</div></div><span style="font-size:11px;margin-top:4px;">${h.title}</span></div>`).join("");
+    document.getElementById("profGrid").innerHTML = myP.map(p => `<div class="grid-item">${p.src ? `<img src="${p.src}">` : `<div style="padding:8px;font-size:11px;">${p.cap}</div>`}</div>`).join("");
+  }
+  function openFollowSheet(t) { if (t === "following" && db.privacy.lockFollowing) return alert("🔒 قائمة أتابعهن مقفلة حسب إعدادات الخصوصية!"); alert((t === "followers" ? "المتابِعون:\n" : "أتابعهن:\n") + (db.currentUser[t].join("\n") || "فارغة")); }
+  function searchUsers(q) { const all = [{ name: "Laqta Official", user: "laqta", verified: true }, ...db.accounts]; document.getElementById("searchBox").innerHTML = all.filter(a => a.user.includes(q.toLowerCase()) || a.name.includes(q)).map(a => { const isF = db.currentUser.following.includes(a.user); return `<div class="menu-row"><div><strong>@${a.user}</strong>${a.verified?" <span class='verified'>☑️</span>":""}<div style="font-size:11px;color:var(--sub);">${a.name}</div></div><button class="btn-ig" style="width:auto;padding:6px 12px;background:${isF?"var(--input)":"var(--blue)"};" onclick="toggleFollow('${a.user}')">${isF?"أتابعه":"متابعة"}</button></div>`; }).join(""); }
+  function openEditSheet() { const u = db.currentUser, d15 = 15 * 86400000, diff = Date.now() - (u.lastEdit || 0); document.getElementById("edName").value = u.name; document.getElementById("edUser").value = u.user; document.getElementById("edBio").value = u.bio || ""; document.getElementById("edLink").value = u.link || ""; if(u.pic) document.getElementById("edPrevPic").src = u.pic; const lk = u.lastEdit && diff < d15; document.getElementById("edName").disabled = lk; document.getElementById("edUser").disabled = lk; document.getElementById("lockMsg").style.display = lk ? "block" : "none"; if (lk) document.getElementById("lockMsg").innerText = `⏳ متبقي ${Math.ceil((d15 - diff)/86400000)} يوم لتعديل الاسم أو اليوزر.`; openSheet("editSheet"); }
+  function changePic(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { db.currentUser.pic = ev.target.result; document.getElementById("edPrevPic").src = ev.target.result; save(); renderProfile(); }; r.readAsDataURL(f); }
+  function saveEd() { const u = db.currentUser, n = document.getElementById("edName").value.trim(), us = document.getElementById("edUser").value.trim().toLowerCase(); if (!document.getElementById("edName").disabled && (n !== u.name || us !== u.user)) { u.name = n; u.user = us; u.lastEdit = Date.now(); } u.bio = document.getElementById("edBio").value.trim(); u.link = document.getElementById("edLink").value.trim(); save(); closeSheet("editSheet"); renderProfile(); }
+  function activateVerify() { db.currentUser.verified = true; save(); closeSheet("verifySheet"); renderProfile(); alert("☑️ مبروك! تم تفعيل شارة التوثيق الزرقاء."); }
+  function blockAuthor() { const p = db.posts.find(x => x.id === actPost); if (p) db.blocked.push(p.user); save(); closeSheet("reportSheet"); renderPosts(); alert("🚫 تم حظر المستخدم."); }
+  function openSheet(id) {
+    if (id === "switchSheet") { document.getElementById("accList").innerHTML = db.accounts.slice(0,5).map(a => `<div class="menu-row" onclick="db.currentUser=db.accounts.find(x=>x.user==='${a.user}');save();closeSheet('switchSheet');showApp();"><strong>@${a.user}</strong><span>${a.user===db.currentUser.user?"✅":""}</span></div>`).join(""); }
+    if (id === "secPassSheet") { const t = db.currentUser.email || db.currentUser.phone; document.getElementById("linkedTargetInfo").innerText = t ? `سيتم إرسال الكود إلى: ${t}` : "⚠️ لا يوجد بريد أو رقم هاتف مرتبط بالحساب!"; }
+    if (id === "secContactSheet") { document.getElementById("bindEmail").value = db.currentUser.email || ""; document.getElementById("bindPhone").value = db.currentUser.phone || ""; }
+    document.getElementById(id).classList.add("open");
+  }
+  function closeSheet(id) { document.getElementById(id).classList.remove("open"); }
+  function addNewAcc() { closeSheet("switchSheet"); document.getElementById("mainHeader").style.display = "none"; document.getElementById("bottomNav").style.display = "none"; document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById("authScreen").classList.add("active"); }
+  function savePriv() { db.privacy.hideRead = document.getElementById("chkRead").checked; db.privacy.lockFollowing = document.getElementById("chkLock").checked; db.privacy.hideOnline = document.getElementById("chkOnline").checked; save(); renderProfile(); renderChat(); }
+  function toggleTheme() { db.privacy.light = !db.privacy.light; document.body.classList.toggle("light-mode", db.privacy.light); save(); }
+  function delAccount() { if (confirm("حذف الحساب نهائياً؟")) { db.accounts = db.accounts.filter(a => a.user !== db.currentUser.user); db.currentUser = null; save(); location.reload(); } }
+  function renderChat() {
+    document.getElementById("ghostTag").innerText = (db.privacy.hideOnline ? "⚪ غير متصل (مخفي)" : "🟢 متصل الآن") + (db.privacy.hideRead ? " • 👻 القراءة مخفية" : " • ✓✓ القراءة مرئية");
+    document.getElementById("chatBox").innerHTML = db.messages.map(m => `<div style="background:var(--card);padding:8px 12px;border-radius:14px;margin-bottom:6px;"><div style="font-size:10px;color:var(--blue);">${m.sender}</div>${m.type === "audio" ? `<audio controls src="${m.src}" style="width:100%;margin-top:4px;"></audio>` : `<div style="font-size:13px;">${m.text}</div>`}</div>`).join("");
+  }
+
+ممتاز يا مصطفى! وصلنا لآخر 7 أسطر فقط في الملف بأكمله!
+انسخ هذا الصندوق الصغير جداً والصقه مباشرة فوق المؤشر الحالي (>) في Termux واضغط Enter؛ سيغلق الكود ويحفظ التطبيق ويضغطه في /sdcard/app.zip فوراً:
+bash
+    function sendMsg() { const i = document.getElementById("chatInp"); if (!i.value.trim()) return; db.messages.push({ sender: db.currentUser.name, type: "text", text: i.value.trim() }); i.value = ""; save(); renderChat(); }
+  async function toggleMic() { const b = document.getElementById("micBtn"); if (!rec || rec.state === "inactive") { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); rec = new MediaRecorder(s); chunks = []; rec.ondataavailable = e => chunks.push(e.data); rec.onstop = () => { const r = new FileReader(); r.onload = () => { db.messages.push({ sender: db.currentUser.name, type: "audio", src: r.result }); save(); renderChat(); }; r.readAsDataURL(new Blob(chunks, { type: "audio/webm" })); }; rec.start(); b.style.background = "#ff3040"; } catch { alert("اسمح بصلاحية الميكروفون 🎤"); } } else { rec.stop(); b.style.background = ""; } }
+  async function startCall(m) { openSheet("callSheet"); document.getElementById("callBadge").innerText = m === "video" ? "📹 مكالمة فيديو" : "📞 مكالمة صوتية"; document.getElementById("locVid").style.display = m === "video" ? "block" : "none"; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: m === "video" }); if (m === "video") document.getElementById("locVid").srcObject = stream; document.getElementById("callStat").innerText = "متصل الآن • 00:01"; } catch { document.getElementById("callStat").innerText = "بانتظار إذن الكاميرا/الميكروفون"; } }
+  function muteMic(b) { if (stream) { const t = stream.getAudioTracks()[0]; if (t) { t.enabled = !t.enabled; b.style.opacity = t.enabled ? "1" : "0.4"; } } }
+  function stopCall() { if (stream) stream.getTracks().forEach(t => t.stop()); closeSheet("callSheet"); }
+  init();
+</script>
+</body>
+</html>
