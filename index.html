@@ -988,6 +988,45 @@ window.LAQTA_EXTENSIONS.push(function() {
     addBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';
   }
 });
+  window.LAQTA_EXTENSIONS.push(function() {
+  // ربط زر الرجوع في الهاتف بالتنقل الداخلي للتطبيق (History API)
+  history.pushState({ scr: 'feed' }, '');
+
+  const origGoBackFix = window.go;
+  window.go = function(id, el) {
+    origGoBackFix(id, el);
+    if (id !== 'feed' && id !== 'auth') {
+      history.pushState({ scr: id }, '');
+    }
+  };
+
+  window.addEventListener('popstate', function() {
+    // 1. إغلاق أي نافذة منبثقة مفتوحة أولاً (مثل التعليقات، الإعدادات، الستوري، أو المكالمة)
+    const openSheet = document.querySelector('.sheet.open');
+    if (openSheet) {
+      openSheet.classList.remove('open');
+      history.pushState({ scr: 'stay' }, '');
+      return;
+    }
+    if (document.getElementById('storyViewer') && document.getElementById('storyViewer').style.display === 'flex') {
+      document.getElementById('storyViewer').style.display = 'none';
+      history.pushState({ scr: 'stay' }, '');
+      return;
+    }
+    if (convBox && convBox.style.display === 'flex') {
+      window.closeConv();
+      history.pushState({ scr: 'chat' }, '');
+      return;
+    }
+
+    // 2. إذا كنت في أي قسم غير الرئيسية، ارجع للرئيسية خطوة للوراء
+    const activeScr = document.querySelector('.scr.act');
+    if (activeScr && activeScr.id !== 'feed' && activeScr.id !== 'auth') {
+      window.go('feed', document.querySelectorAll('#nav .nbtn')[0]);
+      history.pushState({ scr: 'feed' }, '');
+    }
+  });
+});
   window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
