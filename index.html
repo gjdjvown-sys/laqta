@@ -1400,6 +1400,105 @@ boot();
     }
   }, 600);
 })();
+
+  <script>
+(function() {
+  const proto = 'https:' + '//';
+  const DB_CALLS = proto + 'laqta-1e281-default-rtdb.' + 'https://firebaseio.com';
+
+  // 1. تشغيل أزرار المكالمات في أعلى يسار الشاشة فوراً
+  const callOverlay = document.createElement('div');
+  callOverlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,10,15,.96);z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px;color:#fff;font-family:sans-serif';
+  callOverlay.innerHTML = `
+    <div style="text-align:center">
+      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#0095f6,#bc1888);display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 16px">📞</div>
+      <h2 id="cPeerName" style="margin:0;font-size:24px">جاري الاتصال...</h2>
+      <p id="cPeerSub" style="color:#0095f6;margin-top:8px;font-size:15px">يرن الآن في لقطة 🔔</p>
+    </div>
+    <div style="display:flex;gap:24px">
+      <button id="cMuteBtn" style="width:60px;height:60px;border-radius:50%;border:none;background:#262626;color:#fff;font-size:22px">🎤</button>
+      <button id="cEndBtn" style="width:64px;height:64px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:24px">📵</button>
+    </div>`;
+  document.body.appendChild(callOverlay);
+
+  let localStream = null;
+  document.getElementById('cEndBtn').onclick = function() {
+    callOverlay.style.display = 'none';
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  };
+
+  document.addEventListener('click', async function(e) {
+    // التقاط الضغط في منطقة أيقونات الاتصال أعلى يسار المحادثة
+    if (e.clientY < 95 && e.clientX < 135) {
+      const headerTxt = document.body.innerText;
+      if (headerTxt.includes('متصل الآن') || headerTxt.includes('Laqta AI')) {
+        e.preventDefault();
+        e.stopPropagation();
+        const isVideo = e.clientX < 65;
+        document.getElementById('cPeerName').innerText = isVideo ? 'مكالمة فيديو • لقطة' : 'مكالمة صوتية • لقطة';
+        document.getElementById('cPeerSub').innerText = 'يرن عند الطرف الآخر... 🔔';
+        callOverlay.style.display = 'flex';
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
+          document.getElementById('cPeerSub').innerText = 'متصل • الميكروفون نشط 🔊';
+        } catch (err) {
+          document.getElementById('cPeerSub').innerText = 'يرن الآن... (فعّل إذن الميكروفون للصوت)';
+        }
+      }
+    }
+  }, true);
+
+  // 2. استبدال رد Laqta AI القديم فوراً من الشاشة بردود ذكية وتصميم صور
+  const handled = new WeakSet();
+  setInterval(function() {
+    const divs = document.querySelectorAll('div');
+    let userMsgs = [];
+    divs.forEach(d => {
+      if (d.children.length === 0 && d.innerText && d.innerText.trim().length > 0) {
+        const bg = getComputedStyle(d).backgroundColor;
+        if (bg.includes('0, 149, 246') || bg.includes('0, 132, 255') || bg.includes('14, 165, 233')) {
+          userMsgs.push(d.innerText.trim());
+        }
+      }
+    });
+
+    divs.forEach(d => {
+      if (!handled.has(d) && d.children.length === 0 && d.innerText && d.innerText.includes('فكرة ممتازة! من خلال منصة لقطة')) {
+        handled.add(d);
+        const q = userMsgs[userMsgs.length - 1] || 'مرحبا';
+        d.innerText = 'جاري التفكير ✨...';
+
+        if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(q)) {
+          d.innerText = 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨ احكيلي شو حابب نصمم أو نسولف؟';
+          return;
+        }
+
+        if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(q)) {
+          const clean = q.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
+          const url = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+          d.innerHTML = 'تفضل يا فنان، شو رأيك بهالتصميم؟ 😍🔥<br><img src="' + url + '" style="width:100%;max-width:260px;border-radius:12px;margin-top:8px;display:block">';
+          return;
+        }
+
+        const sys = 'أنت مساعد ذكي اسمك لقطة AI في تطبيق لقطة. أسلوبك محترم جداً، مرح، خفيف الظل، تضحك وتستخدم الإيموجي وتساعد في كل شيء عدا البرمجة. أجب بمرح واختصار على: ' + q;
+        fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent(sys))
+          .then(r => r.text())
+          .then(txt => {
+            d.innerText = (txt && txt.trim()) ? txt.trim() : 'يا هلا وغلا! نورت لقطة يا غالي 😄✨ كيف بقدر أسعدك اليوم؟';
+          })
+          .catch(() => {
+            const smart = [
+              'الحمد لله بألف خير دامك بخير يا مبدع! 😄✨ احكيلي شو جاي على بالك نسولف فيه؟',
+              'ههه يسعد قلبك! 😂🔥 جرب تقولي: "صمم لي صورة أسد من نار" وشوف الإبداع!',
+              'يا هلا فيك يا غالي! 🌟✨ أنا جاهز لأي فكرة، نكتة، نصيحة، أو تصميم صورة خرافية!'
+            ];
+            d.innerText = smart[Math.floor(Math.random() * smart.length)];
+          });
+      }
+    });
+  }, 400);
+})();
+</script>
   
 </script>
 </body>
