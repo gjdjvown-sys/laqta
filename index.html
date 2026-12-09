@@ -1225,8 +1225,17 @@ window.LAQTA_EXTENSIONS.push(function(st) {
             callModal.classList.add('open');
             await initPeer(false, k, c.offer);
           };
-          document.getElementById('btnRejectCall').onclick = () => window.endCall();
+                    document.getElementById('btnRejectCall').onclick = () => window.endCall();
         }
+        if (c.from === st.me.id && c.status === 'connected' && c.answer && pc && !pc.currentRemoteDescription) {
+          callState.innerText = 'تم الرد • المكالمة جارية 🔊';
+          await pc.setRemoteDescription(new RTCSessionDescription(c.answer));
+        }
+      });
+    } catch (e) {}
+  }, 2000);
+});
+            
         window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
