@@ -1098,7 +1098,7 @@ window.LAQTA_EXTENSIONS.push(function(st) {
   };
 
   const AI_ID = 'laqta_ai_bot';
-  if (!st.users.find(u => u.id === AI_ID)) {
+   if (!st.users.find(u => u.id === AI_ID)) {
     st.users.unshift({
       id: AI_ID, name: 'لقطة AI ✨', user: 'laqta_ai', pass: 'ai_locked_99',
       bio: 'مساعدك الذكي في لقطة 🤖✨ أسولف وأضحك وأصمملك صور خرافية (بس مالي بالبرمجة 😄)',
@@ -1125,7 +1125,7 @@ window.LAQTA_EXTENSIONS.push(function(st) {
 
     if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(txt)) {
       const cleanPrompt = txt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'beautiful futuristic digital art';
-      const imgUrl = 'https://pollinations.ai' + encodeURIComponent(cleanPrompt + ', ultra detailed, vibrant lighting, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+      const imgUrl = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(cleanPrompt + ', ultra detailed, vibrant lighting, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
       st.chats[cid].push({ from: AI_ID, text: 'ثواني يا فنان وبتكون لوحتك جاهزة 🎨✨...', time: 'الآن' });
       if (activeChat === AI_ID) renderMsgs();
       setTimeout(() => {
@@ -1137,7 +1137,7 @@ window.LAQTA_EXTENSIONS.push(function(st) {
     }
 
     const sysPrompt = 'أنت مساعد ذكي اسمك لقطة AI داخل تطبيق تواصل اجتماعي اسمه لقطة. أسلوبك محترم جداً، مرح، جذاب، خفيف الظل، تضحك وتستخدم الإيموجي بلطف وتساعد المستخدمين في كل المواضيع والأفكار والنصائح، وممنوع منعاً باتاً المساعدة في البرمجة أو كتابة الأكواد.';
-    fetch('https://pollinations.ai' + encodeURIComponent(sysPrompt + '\nالمستخدم: ' + txt + '\nلقطة AI:'))
+    fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent(sysPrompt + '\nالمستخدم: ' + txt + '\nلقطة AI:'))
       .then(r => r.text()).then(reply => {
         st.chats[cid].push({ from: AI_ID, text: reply.trim() || 'يا هلا وغلا! نورت لقطة يا غالي 😄✨ كيف بقدر أسعدك اليوم؟', time: 'الآن' });
         window.save(); if (activeChat === AI_ID) renderMsgs();
@@ -1146,8 +1146,7 @@ window.LAQTA_EXTENSIONS.push(function(st) {
         window.save(); if (activeChat === AI_ID) renderMsgs();
       });
   };
-
-  let pc = null, localStream = null, activeCallKey = null;
+    let pc = null, localStream = null, activeCallKey = null;
   const ringBox = document.createElement('div');
   ringBox.style.cssText = 'position:fixed;top:24px;left:12px;right:12px;max-width:450px;margin:auto;background:#161616;border:1px solid #0095f6;border-radius:18px;padding:16px;z-index:9999;display:none;box-shadow:0 12px 35px rgba(0,0,0,.9)';
   ringBox.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between"><div><b id="ringName" style="font-size:16px">مكالمة واردة...</b><div style="font-size:12px;color:#0095f6;margin-top:3px">يرن الآن في لقطة 📞</div></div><div style="display:flex;gap:10px"><button id="btnAcceptCall" style="background:#10b981;color:#fff;border:none;padding:10px 16px;border-radius:12px;font-weight:700">رد ✅</button><button id="btnRejectCall" style="background:#ef4444;color:#fff;border:none;padding:10px 14px;border-radius:12px;font-weight:700">رفض ✕</button></div></div>';
@@ -1158,7 +1157,7 @@ window.LAQTA_EXTENSIONS.push(function(st) {
   document.body.appendChild(remoteAudio);
 
   async function initPeer(isCaller, callId, remoteOffer) {
-    pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:https://google.com' }] });
+    pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:' + 'stun.l.' + 'google.com:19302' }] });
     localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     pc.ontrack = e => { remoteAudio.srcObject = e.streams[0]; };
@@ -1225,7 +1224,7 @@ window.LAQTA_EXTENSIONS.push(function(st) {
             callModal.classList.add('open');
             await initPeer(false, k, c.offer);
           };
-                    document.getElementById('btnRejectCall').onclick = () => window.endCall();
+          document.getElementById('btnRejectCall').onclick = () => window.endCall();
         }
         if (c.from === st.me.id && c.status === 'connected' && c.answer && pc && !pc.currentRemoteDescription) {
           callState.innerText = 'تم الرد • المكالمة جارية 🔊';
@@ -1235,9 +1234,4 @@ window.LAQTA_EXTENSIONS.push(function(st) {
     } catch (e) {}
   }, 2000);
 });
-            
-        window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
-boot();
-</script>
-</body>
-</html>
+  
