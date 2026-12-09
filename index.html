@@ -1237,7 +1237,49 @@ window.LAQTA_EXTENSIONS.push(function(st) {
 window.LAQTA_EXTENSIONS.push(function() {
   const btn = document.querySelector('#authScr button:last-of-type');
   if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; }
+});window.LAQTA_EXTENSIONS.push(function(st) {
+  // 1. تفعيل أزرار المكالمات الصوتية والمرئية بالقوة في شريط الدردشة
+  setInterval(() => {
+    const btns = document.querySelectorAll('#chatModal button, #chatModal .ico-btn, #chatModal svg');
+    btns.forEach(b => {
+      const p = b.closest('button') || b;
+      if (p.dataset.callFixed) return;
+      if (p.getAttribute('onclick') && p.getAttribute('onclick').includes('startCall')) {
+        p.dataset.callFixed = '1';
+        const isVid = p.getAttribute('onclick').includes('video');
+        p.onclick = (e) => { e.stopPropagation(); window.startCall(isVid ? 'video' : 'audio'); };
+      }
+    });
+  }, 1000);
+
+  // 2. ترقية ردود لقطة AI لتكون ذكية ومتنوعة ومرحة دائماً (حتى مع ضعف الإنترنت)
+  const smartReplies = [
+    'يا هلا وغلا! نورت لقطة بوجودك يا غالي 😄✨ كيف بقدر أونّسك أو أساعدك اليوم؟',
+    'ههه يسعد قلبك! 😂🔥 احكيلي شو جاي على بالك نسولف فيه، أو اكتبلي "صمم صورة..." وشوف الإبداع!',
+    'أنا بخير دامك بخير يا مبدع! 🌟✨ جاهز لأي فكرة، نصيحة، نكتة، أو تصميم صورة خرافية!',
+    'عاش! فكرة حلوة والله 😍💡 خبرني تفاصيل أكثر خلينا ندردش ونبدع سوا!',
+    'يا سلام عليك! ذوقك راقي جداً 👏✨ جرب تقولي: "ارسم لي أسد من نار" أو "صمم لي مدينة مستقبلية"!'
+  ];
+  const origSendSmart = window.sendMsg;
+  window.sendMsg = function() {
+    const txt = msgIn.value.trim();
+    const target = activeChat;
+    origSendSmart();
+    if (target === 'admin' && txt && st.me) {
+      const cid = [st.me.id, 'admin'].sort().join('_');
+      setTimeout(() => {
+        if (st.chats[cid] && st.chats[cid].length) {
+          const last = st.chats[cid][st.chats[cid].length - 1];
+          if (last.from === 'admin' && last.text.includes('خطوة بخطوة')) {
+            last.text = smartReplies[Math.floor(Math.random() * smartReplies.length)];
+            window.save(); if (activeChat === 'admin') renderMsgs();
+          }
+        }
+      }, 900);
+    }
+  };
 });
+  
 window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st); } catch(e) {} });
 boot();
 </script>
