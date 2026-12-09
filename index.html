@@ -1331,6 +1331,76 @@ window.LAQTA_EXTENSIONS.push(function() {
   
 window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st); } catch(e) {} });
 boot();
+  (function() {
+  const proto = 'https:' + '//';
+
+  // 1. تشغيل أزرار المكالمات في أي مكان بالتطبيق بمجرد الضغط عليها
+  document.body.addEventListener('click', function(e) {
+    const t = e.target;
+    const btn = t.closest('button, span, div, svg');
+    if (!btn) return;
+    const txt = (btn.innerText || '') + (btn.getAttribute('onclick') || '') + (btn.outerHTML || '');
+    if (txt.includes('📞') || txt.includes('📹') || txt.includes('startCall') || txt.includes('M6.62')) {
+      const isVid = txt.includes('📹') || txt.includes('video');
+      if (typeof window.startCall === 'function') {
+        e.preventDefault();
+        e.stopPropagation();
+        window.startCall(isVid ? 'video' : 'audio');
+      }
+    }
+  }, true);
+
+  // 2. تشغيل Laqta AI الحقيقي (ردود ذكية + تصميم صور + رفض البرمجة بلطف)
+  setInterval(function() {
+    if (typeof st === 'undefined' || !st.me || typeof activeChat === 'undefined' || !activeChat) return;
+    const u = st.users.find(x => x.id === activeChat);
+    if (!u || !u.name.toLowerCase().includes('ai')) return;
+
+    const cid = [st.me.id, activeChat].sort().join('_');
+    const msgs = st.chats[cid] || [];
+    if (msgs.length < 2) return;
+    const last = msgs[msgs.length - 1];
+    const prev = msgs[msgs.length - 2];
+
+    if (last.from === activeChat && last.text && (last.text.includes('خطوة بخطوة') || last.text === '...')) {
+      const q = prev ? prev.text : '';
+      last.text = 'جاري التفكير ✨...';
+      if (typeof renderMsgs === 'function') renderMsgs();
+
+      if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(q)) {
+        last.text = 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨';
+        window.save(); if (typeof renderMsgs === 'function') renderMsgs();
+        return;
+      }
+
+      if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(q)) {
+        const clean = q.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon art 4k';
+        last.text = 'تفضل يا فنان، شو رأيك بهالتصميم؟ 😍🔥';
+        last.img = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+        window.save(); if (typeof renderMsgs === 'function') renderMsgs();
+        return;
+      }
+
+      const prompt = 'أنت مساعد ذكي اسمك لقطة AI داخل تطبيق لقطة. أسلوبك محترم جداً، مرح، جذاب، تضحك وتستخدم الإيموجي وتساعد في كل المواضيع عدا البرمجة. أجب باختصار ومرح على: ' + q;
+      fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent(prompt))
+        .then(r => r.text())
+        .then(res => {
+          last.text = (res && res.trim()) ? res.trim() : 'يا هلا وغلا! نورت لقطة يا غالي 😄✨ كيف بقدر أسعدك اليوم؟';
+          window.save(); if (typeof renderMsgs === 'function') renderMsgs();
+        })
+        .catch(() => {
+          const backups = [
+            'يا هلا وغلا! نورت لقطة بوجودك يا غالي 😄✨ كيف بقدر أونّسك اليوم؟',
+            'الحمد لله بألف خير دامك بخير يا مبدع! 🌟🔥 احكيلي شو جاي على بالك نسولف فيه؟',
+            'ههه يسعد قلبك! 😂✨ جرب تكتبلي: "صمم لي صورة أسد من نار" وشوف الإبداع!'
+          ];
+          last.text = backups[Math.floor(Math.random() * backups.length)];
+          window.save(); if (typeof renderMsgs === 'function') renderMsgs();
+        });
+    }
+  }, 600);
+})();
+  
 </script>
 </body>
 </html>
