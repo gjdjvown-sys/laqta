@@ -1,4 +1,4 @@
-{
+،{
   "name": "Laqta",
   "short_name": "Laqta",
   "description": "منصة لقطة للتواصل الاجتماعي ومشاركة الصور والريلز والقصص",
@@ -8,7 +8,7 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "188363.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
