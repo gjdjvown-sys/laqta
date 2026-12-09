@@ -1234,4 +1234,8 @@ window.LAQTA_EXTENSIONS.push(function(st) {
     } catch (e) {}
   }, 2000);
 });
+window.LAQTA_EXTENSIONS.push(function() {
+  const btn = document.querySelector('#authScr button:last-of-type');
+  if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; }
+});
   
