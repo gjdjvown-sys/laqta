@@ -1238,4 +1238,9 @@ window.LAQTA_EXTENSIONS.push(function() {
   const btn = document.querySelector('#authScr button:last-of-type');
   if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; }
 });
-  
+window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st); } catch(e) {} });
+boot();
+</script>
+</body>
+</html>
+
