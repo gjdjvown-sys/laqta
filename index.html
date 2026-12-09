@@ -1279,6 +1279,55 @@ window.LAQTA_EXTENSIONS.push(function() {
     }
   };
 });
+  window.LAQTA_EXTENSIONS.push(function(st) {
+  // 1. تشغيل أزرار المكالمات الصوتية والمرئية في أعلى الدردشة فوراً
+  document.addEventListener('click', function(e) {
+    const el = e.target.closest('button, span, svg, div');
+    if (!el) return;
+    const html = el.outerHTML || '';
+    if (el.closest('#chatModal') && (html.includes('📞') || html.includes('📹') || (el.getAttribute('onclick') || '').includes('startCall'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const isVideo = html.includes('📹') || (el.getAttribute('onclick') || '').includes('video');
+      window.startCall(isVideo ? 'video' : 'audio');
+    }
+  }, true);
+
+  // 2. استبدال رد Laqta AI القديم بردود ذكية متنوعة ومرحة وتصميم صور فوري
+  const funReplies = [
+    'يا هلا وغلا! نورت لقطة بوجودك يا غالي 😄✨ كيف بقدر أونّسك أو أساعدك اليوم؟',
+    'الحمد لله بألف خير دامك بخير يا مبدع! 🌟🔥 احكيلي شو جاي على بالك نسولف فيه؟',
+    'ههه يسعد قلبك! 😂✨ جرب تكتبلي: "صمم لي صورة أسد من نار" وشوف الإبداع!',
+    'عاش! فكرة رهيبة والله 😍💡 خبرني تفاصيل أكثر خلينا ندردش سوا!',
+    'يا سلام عليك! ذوقك فخم جداً 👏✨ جاهز لأي فكرة، نصيحة، نكتة، أو تصميم صورة خرافية!'
+  ];
+
+  setInterval(() => {
+    if (!st.me || !activeChat) return;
+    const targetUser = st.users.find(u => u.id === activeChat);
+    if (!targetUser || !targetUser.name.toLowerCase().includes('ai')) return;
+    const cid = [st.me.id, activeChat].sort().join('_');
+    const msgs = st.chats[cid] || [];
+    if (msgs.length < 2) return;
+    const last = msgs[msgs.length - 1];
+    const prev = msgs[msgs.length - 2];
+
+    if (last.from === activeChat && last.text && last.text.includes('خطوة بخطوة')) {
+      const userTxt = prev ? prev.text : '';
+      if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(userTxt)) {
+        last.text = 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨';
+      } else if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(userTxt)) {
+        const clean = userTxt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
+        last.text = 'تفضل يا فنان، شو رأيك بهالتصميم الخرافي؟ 😍🔥';
+        last.img = 'https://' + 'image.pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+      } else {
+        last.text = funReplies[Math.floor(Math.random() * funReplies.length)];
+      }
+      window.save();
+      if (typeof renderMsgs === 'function') renderMsgs();
+    }
+  }, 500);
+});
   
 window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st); } catch(e) {} });
 boot();
