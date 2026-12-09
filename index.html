@@ -1029,7 +1029,205 @@ window.LAQTA_EXTENSIONS.push(function() {
     }
   });
 });
-  window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
+  
+window.LAQTA_EXTENSIONS.push(function(st) {
+  const DB_BASE = 'https://firebaseio.com';
+  const DB_URL = DB_BASE + '/laqta.json';
+  const CALL_URL = DB_BASE + '/calls';
+  let syncing = false, lastHash = '';
+
+  function syncFromCloud() {
+    fetch(DB_URL).then(r => r.json()).then(data => {
+      if (!data) return;
+      const hash = JSON.stringify({ p: (data.posts||[]).length, c: Object.keys(data.chats||{}).length, u: (data.users||[]).length, s: (data.stories||[]).length });
+      if (hash === lastHash) return;
+      lastHash = hash;
+      syncing = true;
+      if (data.users) {
+        data.users.forEach(cu => {
+          const idx = st.users.findIndex(u => u.id === cu.id);
+          if (idx === -1) st.users.push(cu);
+          else if (!st.me || st.me.id !== cu.id) st.users[idx] = cu;
+        });
+      }
+      if (data.posts) st.posts = data.posts;
+      if (data.stories) st.stories = data.stories;
+      if (data.chats) st.chats = Object.assign({}, st.chats, data.chats);
+      if (st.me) {
+        const meFresh = st.users.find(u => u.id === st.me.id);
+        if (meFresh) st.me = meFresh;
+      }
+      localStorage.setItem('laqta_v1', JSON.stringify(st));
+      if (typeof renderAll === 'function' && st.me) renderAll();
+      syncing = false;
+    }).catch(() => {});
+  }
+
+  const origSaveCloud = window.save;
+  window.save = function() {
+    origSaveCloud();
+    if (syncing) return;
+    const payload = { users: st.users, posts: st.posts, stories: st.stories, chats: st.chats };
+    lastHash = JSON.stringify({ p: (payload.posts||[]).length, c: Object.keys(payload.chats||{}).length, u: (payload.users||[]).length, s: (payload.stories||[]).length });
+    fetch(DB_URL, { method: 'PUT', body: JSON.stringify(payload) }).catch(() => {});
+  };
+
+  syncFromCloud();
+  setInterval(syncFromCloud, 3000);
+
+  const origDoAuth = window.doAuth;
+  window.doAuth = function() {
+    const uVal = authUser.value.trim().toLowerCase().replace(/\s+/g, '_');
+    if (typeof isReg !== 'undefined' && isReg && uVal) {
+      if (st.users.some(x => x.user.toLowerCase() === uVal) || uVal === 'laqta_ai') {
+        alert('عذراً، اسم المستخدم (@' + uVal + ') محجوز لشخص آخر! اختر يوزر مختلف.');
+        return;
+      }
+    }
+    origDoAuth();
+  };
+
+  const origSaveProf = window.saveProf;
+  window.saveProf = function() {
+    const newU = editUser.value.trim().toLowerCase().replace(/\s+/g, '_');
+    if (newU && st.users.some(x => x.id !== st.me.id && x.user.toLowerCase() === newU)) {
+      alert('هذا اليوزر (@' + newU + ') مستخدم مسبقاً! جرب اسماً آخر.');
+      return;
+    }
+    origSaveProf();
+  };
+
+  const AI_ID = 'laqta_ai_bot';
+  if (!st.users.find(u => u.id === AI_ID)) {
+    st.users.unshift({
+      id: AI_ID, name: 'لقطة AI ✨', user: 'laqta_ai', pass: 'ai_locked_99',
+      bio: 'مساعدك الذكي في لقطة 🤖✨ أسولف وأضحك وأصمملك صور خرافية (بس مالي بالبرمجة 😄)',
+      pic: 'data:image/svg+xml,%3Csvg xmlns=%22http://w3.org viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%230095f6%22/%3E%3Ctext x=%2250%22 y=%2265%22 font-size=%2246%22 text-anchor=%22middle%22 fill=%22white%22%3E🤖%3C/text%3E%3C/svg%3E',
+      verified: true, followers: ['admin'], following: []
+    });
+  }
+
+  const origSendMsgAi = window.sendMsg;
+  window.sendMsg = function() {
+    const txt = msgIn.value.trim();
+    const targetId = activeChat;
+    origSendMsgAi();
+    if (targetId !== AI_ID || !txt || !st.me) return;
+    const cid = [st.me.id, AI_ID].sort().join('_');
+
+    if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق|تطبيق|موقع)/i.test(txt)) {
+      setTimeout(() => {
+        st.chats[cid].push({ from: AI_ID, text: 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨ احكيلي شو حابب نصمم أو نسولف عنه؟', time: 'الآن' });
+        window.save(); if (activeChat === AI_ID) renderMsgs();
+      }, 600);
+      return;
+    }
+
+    if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(txt)) {
+      const cleanPrompt = txt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'beautiful futuristic digital art';
+      const imgUrl = 'https://pollinations.ai' + encodeURIComponent(cleanPrompt + ', ultra detailed, vibrant lighting, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+      st.chats[cid].push({ from: AI_ID, text: 'ثواني يا فنان وبتكون لوحتك جاهزة 🎨✨...', time: 'الآن' });
+      if (activeChat === AI_ID) renderMsgs();
+      setTimeout(() => {
+        st.chats[cid].pop();
+        st.chats[cid].push({ from: AI_ID, text: 'تفضل يا مبدع، شو رأيك بهالتصميم؟ 😍🔥', img: imgUrl, time: 'الآن' });
+        window.save(); if (activeChat === AI_ID) renderMsgs();
+      }, 1500);
+      return;
+    }
+
+    const sysPrompt = 'أنت مساعد ذكي اسمك لقطة AI داخل تطبيق تواصل اجتماعي اسمه لقطة. أسلوبك محترم جداً، مرح، جذاب، خفيف الظل، تضحك وتستخدم الإيموجي بلطف وتساعد المستخدمين في كل المواضيع والأفكار والنصائح، وممنوع منعاً باتاً المساعدة في البرمجة أو كتابة الأكواد.';
+    fetch('https://pollinations.ai' + encodeURIComponent(sysPrompt + '\nالمستخدم: ' + txt + '\nلقطة AI:'))
+      .then(r => r.text()).then(reply => {
+        st.chats[cid].push({ from: AI_ID, text: reply.trim() || 'يا هلا وغلا! نورت لقطة يا غالي 😄✨ كيف بقدر أسعدك اليوم؟', time: 'الآن' });
+        window.save(); if (activeChat === AI_ID) renderMsgs();
+      }).catch(() => {
+        st.chats[cid].push({ from: AI_ID, text: 'يا هلا فيك يا غالي! 😄✨ الشبكة شوي بطيئة بس أنا معك، احكيلي شو ببالك؟', time: 'الآن' });
+        window.save(); if (activeChat === AI_ID) renderMsgs();
+      });
+  };
+
+  let pc = null, localStream = null, activeCallKey = null;
+  const ringBox = document.createElement('div');
+  ringBox.style.cssText = 'position:fixed;top:24px;left:12px;right:12px;max-width:450px;margin:auto;background:#161616;border:1px solid #0095f6;border-radius:18px;padding:16px;z-index:9999;display:none;box-shadow:0 12px 35px rgba(0,0,0,.9)';
+  ringBox.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between"><div><b id="ringName" style="font-size:16px">مكالمة واردة...</b><div style="font-size:12px;color:#0095f6;margin-top:3px">يرن الآن في لقطة 📞</div></div><div style="display:flex;gap:10px"><button id="btnAcceptCall" style="background:#10b981;color:#fff;border:none;padding:10px 16px;border-radius:12px;font-weight:700">رد ✅</button><button id="btnRejectCall" style="background:#ef4444;color:#fff;border:none;padding:10px 14px;border-radius:12px;font-weight:700">رفض ✕</button></div></div>';
+  document.body.appendChild(ringBox);
+
+  const remoteAudio = document.createElement('audio');
+  remoteAudio.autoplay = true;
+  document.body.appendChild(remoteAudio);
+
+  async function initPeer(isCaller, callId, remoteOffer) {
+    pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:https://google.com' }] });
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    pc.ontrack = e => { remoteAudio.srcObject = e.streams[0]; };
+    pc.onicecandidate = e => {
+      if (e.candidate) {
+        fetch(CALL_URL + '/' + callId + '/' + (isCaller ? 'callerIce' : 'calleeIce') + '.json', {
+          method: 'POST', body: JSON.stringify(e.candidate)
+        });
+      }
+    };
+    if (isCaller) {
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await fetch(CALL_URL + '/' + callId + '.json', {
+        method: 'PUT',
+        body: JSON.stringify({ from: st.me.id, fromName: st.me.name, to: activeChat, offer: offer, status: 'ringing' })
+      });
+    } else {
+      await pc.setRemoteDescription(new RTCSessionDescription(remoteOffer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await fetch(CALL_URL + '/' + callId + '.json', {
+        method: 'PATCH',
+        body: JSON.stringify({ answer: answer, status: 'connected' })
+      });
+    }
+  }
+
+  window.startCall = async function(type) {
+    if (!activeChat || activeChat === AI_ID) return alert('اختر صديقاً للاتصال به!');
+    const u = st.users.find(x => x.id === activeChat);
+    activeCallKey = [st.me.id, activeChat].sort().join('_');
+    callTitle.innerText = (type === 'video' ? 'مكالمة فيديو مع ' : 'جاري الاتصال بـ ') + u.name;
+    callState.innerText = 'يرن عند الطرف الآخر... 🔔';
+    callModal.classList.add('open');
+    try { await initPeer(true, activeCallKey, null); } catch (e) { callState.innerText = 'يرجى السماح بصلاحية الميكروفون'; }
+  };
+
+  window.endCall = function() {
+    callModal.classList.remove('open');
+    ringBox.style.display = 'none';
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+    if (pc) { pc.close(); pc = null; }
+    if (activeCallKey) { fetch(CALL_URL + '/' + activeCallKey + '.json', { method: 'DELETE' }); activeCallKey = null; }
+  };
+
+  setInterval(async () => {
+    if (!st.me) return;
+    try {
+      const res = await fetch(CALL_URL + '.json');
+      const calls = await res.json();
+      if (!calls) { ringBox.style.display = 'none'; return; }
+      Object.keys(calls).forEach(async k => {
+        const c = calls[k];
+        if (!c) return;
+        if (c.to === st.me.id && c.status === 'ringing' && !pc) {
+          activeCallKey = k;
+          document.getElementById('ringName').innerText = c.fromName + ' يتصل بك الآن...';
+          ringBox.style.display = 'block';
+          document.getElementById('btnAcceptCall').onclick = async () => {
+            ringBox.style.display = 'none';
+            callTitle.innerText = 'متصل مع ' + c.fromName;
+            callState.innerText = 'المكالمة جارية الآن 🔊';
+            callModal.classList.add('open');
+            await initPeer(false, k, c.offer);
+          };
+          document.getElementById('btnRejectCall').onclick = () => window.endCall();
+        }
+        window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st, save); } catch(e) {} });
 boot();
 </script>
 </body>
