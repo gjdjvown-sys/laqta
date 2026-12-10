@@ -463,4 +463,302 @@ function renderAll() {
 function doubleTapLike(el, pid) {
   const h = document.createElementNS('http:' + 'https://w3.org', 'svg');
   h.setAttribute('viewBox', '0 0 24 24'); h.setAttribute('class', 'burst-heart');
-  
+  h.innerHTML = '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>';
+  el.appendChild(h); setTimeout(() => h.remove(), 800);
+  const p = st.posts.find(x => x.id === pid);
+  if (p && !p.likes.includes(st.me.id)) { p.likes.push(st.me.id); save(); renderAll(); }
+}
+function toggleLike(pid) { const p = st.posts.find(x => x.id === pid); if (!p) return; const i = p.likes.indexOf(st.me.id); if (i === -1) p.likes.push(st.me.id); else p.likes.splice(i, 1); save(); renderAll(); }
+function toggleSave(pid) { if (!st.me.saved) st.me.saved = new Array(); const i = st.me.saved.indexOf(pid); if (i === -1) st.me.saved.push(pid); else st.me.saved.splice(i, 1); save(); renderAll(); }
+function switchProfTab(t) { profTab = t; goTab('scrProf'); }
+
+function openPostOpts(pid) { activePostId = pid; document.getElementById('postOptsModal').classList.add('open'); }
+function reportCurrentPost() {
+  closeModal('postOptsModal');
+  const cid = [st.me.id, 'official'].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = new Array();
+  st.chats[cid].push({ from: st.me.id, text: 'بلاغ جديد على المنشور رقم: ' + activePostId });
+  save(); alert('تم إرسال البلاغ لإدارة فلوستا (@flosta) بنجاح');
+}
+function blockCurrentUser() {
+  closeModal('postOptsModal');
+  const p = st.posts.find(x => x.id === activePostId);
+  if (!p || p.uid === st.me.id || p.uid === 'official') return alert('لا يمكن حظر هذا الحساب!');
+  if (!st.me.blocked) st.me.blocked = new Array();
+  st.me.blocked.push(p.uid); save(); renderAll(); alert('تم حظر هذا المستخدم وإخفاء محتواه نهائياً');
+}
+
+function openComments(pid) {
+  activePostId = pid; document.getElementById('commentsModal').classList.add('open');
+  const p = st.posts.find(x => x.id === pid);
+  document.getElementById('commentsList').innerHTML = (p.comments || new Array()).map(c => {
+    const cu = st.users.find(x => x.id === c.uid || x.user === c.user) || { id: '', name: c.user || 'مستخدم', pic: LOGO_SVG };
+    const uStory = (st.stories || new Array()).slice().reverse().find(s => s.uid === cu.id);
+    const ringClick = uStory ? `closeModal('commentsModal');viewStory('${uStory.id}')` : `closeModal('commentsModal');openChatWith('${cu.id}')`;
+    return `<div style="display:flex;align-items:flex-start;gap:10px">
+      <div class="cmt-ring ${uStory ? 'has-st' : ''}" onclick="${ringClick}"><img src="${cu.pic}"></div>
+      <div style="flex:1"><b style="font-size:13px">${cu.name}</b><div style="font-size:13px;color:#e5e5e5;margin-top:2px">${c.text}</div></div>
+    </div>`;
+  }).join('') || '<div style="color:#8e8e8e;text-align:center">لا توجد تعليقات بعد</div>';
+}
+function addComment() {
+  const inp = document.getElementById('cmtInp'); if (!inp.value.trim()) return;
+  const p = st.posts.find(x => x.id === activePostId);
+  if (!p.comments) p.comments = new Array();
+  p.comments.push({ uid: st.me.id, user: st.me.user, text: inp.value.trim() });
+  inp.value = ''; save(); openComments(activePostId); renderAll();
+}
+function sharePost(pid) { alert('تم نسخ رابط المنشور/الريلز لمشاركته مع أصدقائك'); }
+
+function renderSearch() {
+  const q = document.getElementById('searchInp').value.trim().toLowerCase();
+  const blocked = st.me.blocked || new Array();
+  document.getElementById('searchUsers').innerHTML = q ? st.users.filter(u => !blocked.includes(u.id) && (u.user.includes(q) || u.name.includes(q))).map(u => `
+    <div onclick="openChatWith('${u.id}')" style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer">
+      <img src="${u.pic}" style="width:42px;height:42px;border-radius:50%"><div><b>${u.name} <span class="v-badge">✓</span></b><div style="font-size:12px;color:#8e8e8e">@${u.user} • ${u.fakeFol || (u.followers||new Array()).length} متابع</div></div>
+    </div>`).join('') : '';
+}
+
+function openPostModal() { document.getElementById('postModal').classList.add('open'); }
+function openMenuModal() { document.getElementById('menuModal').classList.add('open'); }
+function openWallet() { document.getElementById('walletModal').classList.add('open'); renderAll(); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function publishPost() {
+  const file = document.getElementById('postFile').files[0];
+  const cap = document.getElementById('postCap').value.trim();
+  const type = document.getElementById('postType').value;
+  if (!file) return alert('اختر صورة أو فيديو أولاً!');
+  const isVid = file.type.startsWith('video') || /\.(mp4|mov|webm)$/i.test(file.name);
+  const r = new FileReader();
+  r.onload = function(e) {
+    let mediaVal = e.target.result;
+    if (mediaVal.length > 350000) { const key = 'idb:' + Date.now(); saveMediaIDB(key, mediaVal); mediaVal = key; }
+    if (type === 'story') {
+      if (!st.stories) st.stories = new Array();
+      st.stories.push({ id: 's_' + Date.now(), uid: st.me.id, isVid: isVid, img: mediaVal, cap: cap });
+    } else {
+      st.posts.push({ id: 'p_' + Date.now(), uid: st.me.id, type: type, isVid: isVid, img: mediaVal, cap: cap, likes: new Array(), comments: new Array() });
+    }
+    save(); closeModal('postModal'); renderAll();
+  };
+  r.readAsDataURL(file);
+  }
+ function viewStory(sid) {
+  const s = (st.stories || new Array()).find(x => x.id === sid); if (!s) return;
+  const u = st.users.find(x => x.id === s.uid) || st.users[0];
+  const src = getMediaSrc(s.img);
+  document.getElementById('stUserPic').src = u.pic; document.getElementById('stUserName').innerText = u.name;
+  document.getElementById('stCapTxt').innerText = s.cap || '';
+  document.getElementById('stMediaBox').innerHTML = s.isVid ? `<video src="${src}" style="width:100%;max-height:80vh" autoplay controls playsinline></video>` : `<img src="${src}" style="width:100%;max-height:80vh;object-fit:contain">`;
+  document.getElementById('storyViewModal').classList.add('open');
+}
+
+function openEditModal() {
+  document.getElementById('editPicPrev').src = st.me.pic;
+  document.getElementById('editNameInp').value = st.me.name;
+  document.getElementById('editUserInp').value = st.me.user;
+  document.getElementById('editBioInp').value = st.me.bio;
+  document.getElementById('editProfModal').classList.add('open');
+}
+function saveProfileEdits() {
+  const newName = document.getElementById('editNameInp').value.trim();
+  const newUser = document.getElementById('editUserInp').value.trim().toLowerCase().replace(/\s+/g, '_');
+  const newBio = document.getElementById('editBioInp').value.trim();
+  if (!newName || !newUser) return alert('الاسم واليوزر مطلوبان!');
+  if (newUser !== st.me.user && st.users.some(x => x.user === newUser)) return alert('هذا اليوزر محجوز مسبقاً!');
+  st.me.name = newName; st.me.user = newUser; st.me.bio = newBio;
+  const idx = st.users.findIndex(x => x.id === st.me.id); if (idx !== -1) st.users[idx] = st.me;
+  save(); closeModal('editProfModal'); renderAll();
+}
+function changeAvatar() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = e => { const r = new FileReader(); r.onload = ev => { st.me.pic = ev.target.result; if(document.getElementById('editPicPrev')) document.getElementById('editPicPrev').src = ev.target.result; save(); renderAll(); }; r.readAsDataURL(e.target.files[0]); };
+  inp.click();
+}
+
+function creditOfficial(pts) { const off = st.users.find(x => x.id === 'official'); if (off) off.pts = (off.pts || 0) + pts; }
+function convertPtsToCoins() {
+  const pts = st.me.pts || 0; if (pts < 10) return alert('تحتاج على الأقل 10 نقاط!');
+  const amt = parseInt(prompt('كم نقطة تريد تحويلها لعملات؟ (رصيدك: ' + pts + ')', pts));
+  if (!amt || amt <= 0 || amt > pts) return;
+  st.me.pts -= amt; st.me.coins = (st.me.coins || 0) + amt; save(); renderAll(); alert('تم التحويل لعملات ذهبية بنجاح');
+}
+function watchAdEarn() { st.me.pts = (st.me.pts || 0) + 1; creditOfficial(1); save(); renderAll(); alert('+1 نقطة أُضيفت لمحفظتك'); }
+function completeOffer(pts) { st.me.pts = (st.me.pts || 0) + pts; creditOfficial(Math.round(pts * 0.43)); save(); renderAll(); alert('مبروك! +' + pts + ' نقطة'); }
+
+function requestWithdraw() {
+  const phone = document.getElementById('wPhone').value.trim(), method = document.getElementById('wMethod').value;
+  if (!phone) return alert('أدخل رقم حساب شام كاش أو الهاتف!');
+  if ((st.me.pts || 0) < 1000) return alert('الحد الأدنى للسحب 1,000 نقطة ($1.00)');
+  const usd = ((st.me.pts || 0) / 1000).toFixed(2);
+  const cid = [st.me.id, 'agent'].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = new Array();
+  st.chats[cid].push({ from: st.me.id, text: 'طلب سحب أرباح\nالمبلغ: $' + usd + ' (' + st.me.pts + ' نقطة)\nالطريقة: ' + method + '\nالحساب: ' + phone });
+  st.me.pts = 0; save(); closeModal('walletModal'); openChatWith('agent');
+}
+
+function openLiveStart() { openLiveRoom(st.me.name, st.me.pic); }
+function openLiveRoom(name, pic) {
+  liveTapsCnt = 0; document.getElementById('liveTaps').innerText = '0';
+  document.getElementById('liveHostName').innerText = name; document.getElementById('liveBg').src = pic;
+  document.getElementById('liveComments').innerHTML = '<div style="color:#fbbf24">أهلاً بكم في البث المباشر على فلوستا!</div>';
+  document.getElementById('liveModal').classList.add('open');
+}
+function tapLiveHeart(e) {
+  liveTapsCnt++; document.getElementById('liveTaps').innerText = liveTapsCnt;
+  const h = document.createElement('div'); h.innerText = '♥';
+  h.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;color:#ff0050;font-size:32px;pointer-events:none;z-index:999;animation:floatGift 1.2s ease forwards`;
+  document.body.appendChild(h); setTimeout(() => h.remove(), 1200);
+}
+function shareLive() { alert('تم نسخ رابط البث المباشر لمشاركته مع أصدقائك'); }
+function toggleGifts() { const b = document.getElementById('giftsBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+function sendLiveComment() { const inp = document.getElementById('liveInp'); if (!inp.value.trim()) return; document.getElementById('liveComments').innerHTML += `<div><b>${st.me.name}:</b> ${inp.value.trim()}</div>`; inp.value = ''; }
+function sendGift(label, cost) {
+  if ((st.me.coins || 0) < cost) return alert('رصيد العملات غير كافٍ! حوّل نقاطك لعملات من المحفظة');
+  st.me.coins -= cost; creditOfficial(Math.round(cost * 0.3)); save(); renderAll();
+  document.getElementById('liveComments').innerHTML += `<div style="color:#fbbf24;font-weight:700">أرسل ${st.me.name} هدية ${label} (${cost} عملة)!</div>`;
+  const anim = document.createElement('div'); anim.className = 'gift-anim';
+  anim.innerHTML = `<div style="background:rgba(0,0,0,.85);border:1px solid #fbbf24;padding:8px 18px;border-radius:20px;color:#fbbf24;font-weight:800">${st.me.name} أرسل ${label} (${cost} عملة)</div>`;
+  document.body.appendChild(anim); setTimeout(() => anim.remove(), 2500);
+  }
+ function toggleChatActionBtn() {
+  const hasTxt = document.getElementById('msgInp').value.trim().length > 0;
+  document.getElementById('micBtn').style.display = hasTxt ? 'none' : 'flex';
+  document.getElementById('sendTxtBtn').style.display = hasTxt ? 'flex' : 'none';
+}
+
+function openChatList() {
+  document.getElementById('chatListModal').classList.add('open');
+  const blocked = st.me.blocked || new Array();
+  document.getElementById('chatUsersList').innerHTML = st.users.filter(u => u.id !== st.me.id && !blocked.includes(u.id)).map(u => `
+    <div onclick="openChatWith('${u.id}')" style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #161616;cursor:pointer">
+      <img src="${u.pic}" style="width:48px;height:48px;border-radius:50%">
+      <div><b>${u.name} <span class="v-badge">✓</span></b><div style="font-size:12px;color:#8e8e8e">@${u.user}</div></div>
+    </div>`).join('');
+}
+
+function openChatWith(uid) {
+  activeChat = uid; const u = st.users.find(x => x.id === uid);
+  document.getElementById('cAvatar').src = u.pic; document.getElementById('cName').innerText = u.name;
+  document.getElementById('chatRoomModal').classList.add('open'); renderMsgs();
+}
+
+function renderMsgs() {
+  const cid = [st.me.id, activeChat].sort().join('_'), list = st.chats[cid] || new Array();
+  document.getElementById('msgsBox').innerHTML = list.map(m => {
+    const mine = m.from === st.me.id;
+    const imgSrc = m.img ? getMediaSrc(m.img) : '';
+    return `<div style="align-self:${mine ? 'flex-start' : 'flex-end'};background:${mine ? '#0095f6' : '#262626'};padding:10px 14px;border-radius:18px;max-width:78%;font-size:14px;white-space:pre-line;position:relative">
+      ${m.text ? `<div>${m.text}</div>` : ''}
+      ${imgSrc ? `<div style="position:relative;margin-top:4px"><img src="${imgSrc}" style="width:100%;border-radius:12px;display:block"><a href="${imgSrc}" download="Flosta_${Date.now()}.png" class="dl-btn" title="حفظ في الاستوديو">↓</a></div>` : ''}
+      ${m.audio ? `<audio controls preload="metadata" src="${m.audio}" style="width:210px;height:38px;margin-top:4px"></audio>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function sendChatPhoto() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = e => {
+    const r = new FileReader();
+    r.onload = ev => {
+      const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = new Array();
+      st.chats[cid].push({ from: st.me.id, img: ev.target.result }); save(); renderMsgs();
+    };
+    r.readAsDataURL(e.target.files[0]);
+  };
+  inp.click();
+}
+
+async function toggleVoiceRec() {
+  const btn = document.getElementById('micBtn');
+  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); btn.style.background = '#262626'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' : '');
+    mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    audioChunks = new Array();
+    mediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRec.onstop = () => {
+      const r = new FileReader();
+      r.onload = ev => {
+        const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = new Array();
+        st.chats[cid].push({ from: st.me.id, audio: ev.target.result }); save(); renderMsgs();
+      };
+      r.readAsDataURL(new Blob(audioChunks, { type: mediaRec.mimeType || 'audio/mp4' }));
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRec.start(200); btn.style.background = '#ef4444';
+  } catch (e) { alert('يرجى السماح بإذن الميكروفون للتسجيل الصوتي!'); }
+}
+
+function sendMsg() {
+  const inp = document.getElementById('msgInp'), txt = inp.value.trim();
+  if (!txt || !activeChat) return;
+  const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = new Array();
+  st.chats[cid].push({ from: st.me.id, text: txt });
+  inp.value = ''; toggleChatActionBtn(); save(); renderMsgs();
+
+  if (activeChat === AI_ID) {
+    if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(txt)) {
+      setTimeout(() => { st.chats[cid].push({ from: AI_ID, text: 'ههه يا غالي أنا هنا عشان أونّسك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨' }); save(); renderMsgs(); }, 400);
+      return;
+    }
+    if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image)/i.test(txt)) {
+      const clean = txt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
+      const url = p1 + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+      st.chats[cid].push({ from: AI_ID, text: 'تفضل يا مبدع، شو رأيك بهالتصميم؟', img: url }); save(); renderMsgs(); return;
+    }
+    fetch(p1 + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent('أنت مساعد ذكي اسمك Flosta AI في تطبيق فلوستا. أسلوبك محترم جداً، مرح، خفيف الظل، تضحك وتساعد في كل المواضيع عدا البرمجة. أجب بمرح على: ' + txt))
+      .then(r => r.text()).then(res => {
+        const cleanRes = (res && !res.includes('Free limit') && !res.includes('http')) ? res.trim() : 'يا هلا وغلا! نورت فلوستا يا غالي 😄✨ أنا معك وجاهز أونّسك أو أصمملك صور خرافية!';
+        st.chats[cid].push({ from: AI_ID, text: cleanRes }); save(); renderMsgs();
+      }).catch(() => { st.chats[cid].push({ from: AI_ID, text: 'يا هلا فيك يا غالي! 😄✨ أنا معك في فلوستا، احكيلي شو ببالك؟' }); save(); renderMsgs(); });
+  }
+}
+
+async function startCall(type) {
+  const u = st.users.find(x => x.id === activeChat);
+  callGuestsArr = new Array(); document.getElementById('callGuests').innerText = '';
+  document.getElementById('callPeer').innerText = (type === 'video' ? 'مكالمة فيديو مع ' : 'مكالمة صوتية مع ') + (u ? u.name : '');
+  document.getElementById('callStatus').innerText = 'يرن الآن في فلوستا...';
+  document.getElementById('muteCallBtn').classList.remove('on'); document.getElementById('vidCallBtn').classList.remove('on');
+  document.getElementById('callModal').classList.add('open');
+  try {
+    callStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
+    document.getElementById('callStatus').innerText = 'متصل الآن';
+    if (type === 'video') { const v = document.getElementById('localCamVid'); v.srcObject = callStream; v.style.display = 'block'; document.getElementById('callAvatarWrap').style.display = 'none'; }
+  } catch (e) { document.getElementById('callStatus').innerText = 'يرن الآن... (فعّل إذن المايك/الكاميرا)'; }
+}
+function toggleMuteCall() {
+  const btn = document.getElementById('muteCallBtn'); btn.classList.toggle('on');
+  const muted = btn.classList.contains('on');
+  if (callStream) callStream.getAudioTracks().forEach(t => t.enabled = !muted);
+  document.getElementById('callStatus').innerText = muted ? 'تم كتم الميكروفون' : 'متصل الآن';
+}
+function toggleVidCall() {
+  const btn = document.getElementById('vidCallBtn'); btn.classList.toggle('on');
+  const off = btn.classList.contains('on');
+  if (callStream) callStream.getVideoTracks().forEach(t => t.enabled = !off);
+  document.getElementById('localCamVid').style.display = off ? 'none' : (callStream && callStream.getVideoTracks().length ? 'block' : 'none');
+  document.getElementById('callAvatarWrap').style.display = off ? 'flex' : (callStream && callStream.getVideoTracks().length ? 'none' : 'flex');
+}
+function addPersonToCall() {
+  const others = st.users.filter(u => u.id !== st.me.id && u.id !== activeChat && u.id !== AI_ID);
+  if (!others.length) return alert('لا يوجد مستخدمون آخرون متاحون حالياً');
+  const names = others.map(u => u.name + ' (@' + u.user + ')').join('\n');
+  const pick = prompt('اكتب يوزر الشخص الذي تريد إضافته للمكالمة:\n' + names);
+  if (!pick) return;
+  const found = others.find(u => u.user === pick.trim().toLowerCase() || u.name.includes(pick.trim()));
+  if (!found) return alert('لم يتم العثور على هذا المستخدم!');
+  callGuestsArr.push(found.name);
+  document.getElementById('callGuests').innerText = 'في المكالمة أيضاً: ' + callGuestsArr.join(' ، ');
+}
+function endCall() {
+  document.getElementById('callModal').classList.remove('open');
+  document.getElementById('localCamVid').style.display = 'none'; document.getElementById('callAvatarWrap').style.display = 'flex';
+  if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; }
+}
+
+boot();
+</script>
+</body>
+</html>
