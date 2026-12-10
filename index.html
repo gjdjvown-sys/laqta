@@ -675,25 +675,36 @@ function sendChatPhoto() {
     const r = new FileReader();
     r.onload = ev => {
       const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = new Array();
-      st.chats[cid].push({ from: st.me.id, img: ev.target.result }); save(); renderMsgs();
-    };
-    r.readAsDataURL(e.target.files[0]);
-  };
-  inp.click();
-}
-
-async function toggleVoiceRec() {
-  const btn = document.getElementById('micBtn');
-  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); btn.style.background = '#262626'; return; }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' : '');
-    mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-    audioChunks = new Array();
-    mediaRec.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
-    mediaRec.onstop = () => {
-      const r = new FileReader();
-      r.onload = ev => {
+  if (activeChat === AI_ID) {
+    if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(txt)) {
+      setTimeout(() => { st.chats[cid].push({ from: AI_ID, text: 'ههه يا غالي أنا هنا عشان أونّسك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨' }); save(); renderMsgs(); }, 400);
+      return;
+    }
+    if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image)/i.test(txt)) {
+      const clean = txt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
+      const url = p1 + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+      st.chats[cid].push({ from: AI_ID, text: 'تفضل يا مبدع، شو رأيك بهالتصميم؟', img: url }); save(); renderMsgs(); return;
+    }
+    const localReplies = [
+      'يا هلا وغلا! نورت فلوستا يا غالي 😄✨ أنا معك وجاهز أونّسك أو أصمملك صور خرافية!',
+      'أهلاً فيك يا بطل! كيف يومك في فلوستا؟ جربت تجمع نقاط من المهام اليوم؟ 💸✨',
+      'معك على الخط! اطلب أي شي ببالك (غير البرمجة طبعاً 😄) أو قولي: صمم لي صورة كذا...',
+      'منور الدنيا يا غالي! إذا حابب نصمم صورة رهيبة اكتبلي "صمم لي..." وشوف الإبداع 🎨🔥'
+    ];
+    const fallbackReply = localReplies[Math.floor(Math.random() * localReplies.length)];
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    fetch(p1 + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent('أنت مساعد ذكي اسمك Flosta AI في تطبيق فلوستا. أسلوبك محترم جداً، مرح، خفيف الظل، تضحك وتساعد في كل المواضيع عدا البرمجة. أجب بمرح على: ' + txt), { signal: ctrl.signal })
+      .then(r => r.text()).then(res => {
+        clearTimeout(timer);
+        const cleanRes = (res && !res.includes('Free limit') && !res.includes('http') && res.trim().length > 1) ? res.trim() : fallbackReply;
+        st.chats[cid].push({ from: AI_ID, text: cleanRes }); save(); renderMsgs();
+      }).catch(() => {
+        st.chats[cid].push({ from: AI_ID, text: fallbackReply }); save(); renderMsgs();
+      });
+  }
+    }
+    
         const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = new Array();
         st.chats[cid].push({ from: st.me.id, audio: ev.target.result }); save(); renderMsgs();
       };
