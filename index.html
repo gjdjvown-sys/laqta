@@ -617,8 +617,9 @@ function sendMsg() {
       return;
     }
     fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent('أنت مساعد ذكي اسمك Flosta AI في تطبيق فلوستا. أسلوبك محترم جداً، مرح، خفيف الظل، تضحك وتساعد في كل المواضيع عدا البرمجة. أجب بمرح على: ' + txt))
-      .then(r => r.text()).then(res => {
-        st.chats[cid].push({ from: AI_ID, text: (res && res.trim()) ? res.trim() : 'يا هلا وغلا! نورت فلوستا يا غالي 😄✨ كيف بقدر أسعدك اليوم؟' });
+          .then(r => r.text()).then(res => {
+        const cleanRes = (res && !res.includes('Free limit') && !res.includes('http')) ? res.trim() : 'يا هلا وغلا! نورت فلوستا يا غالي 😄✨ أنا معك وجاهز أونّسك أو أصمملك صور خرافية!';
+        st.chats[cid].push({ from: AI_ID, text: cleanRes });
         save(); renderMsgs();
       }).catch(() => {
         st.chats[cid].push({ from: AI_ID, text: 'يا هلا فيك يا غالي! 😄✨ أنا معك في فلوستا، احكيلي شو ببالك؟' });
