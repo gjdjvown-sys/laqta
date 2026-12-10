@@ -3,1501 +3,647 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <link rel="manifest" href="manifest.json">
-  
-<title>Laqta • لقطة</title>
+<title>Flosta • فلوستا</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-:root{--bg:#000;--card:#121212;--text:#f5f5f5;--sub:#a8a8a8;--blue:#0095f6;--border:#262626;--input:#262626;--red:#ff3040;--green:#10b981}
-.light{--bg:#fff;--card:#fafafa;--text:#000;--sub:#737373;--border:#dbdbdb;--input:#efefef}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-input,textarea{-webkit-user-select:text;user-select:text}
-body{background:var(--bg);color:var(--text);padding-bottom:74px;overflow-x:hidden}
-.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
-.brand{font-size:26px;font-weight:800;font-style:italic;letter-spacing:-0.5px}
-.btn{background:var(--blue);color:#fff;border:none;padding:11px 14px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;width:100%}
-.btn:disabled{opacity:.35;cursor:not-allowed}
-.sec{background:var(--input);color:var(--text);border:none;padding:8px 12px;border-radius:10px;font-weight:600;font-size:12px;cursor:pointer}
-input,textarea{width:100%;background:var(--input);border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:10px;font-size:13px;outline:none;margin-top:8px}
-.scr{display:none;max-width:480px;margin:auto}.scr.act{display:block}
-.stories{display:flex;gap:14px;overflow-x:auto;padding:12px;border-bottom:1px solid var(--border);scrollbar-width:none}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo','Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;max-width:480px;margin:auto;min-height:100vh;padding-bottom:62px;overflow-x:hidden}
+svg.ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:.2s}
+svg.ico.liked{fill:#ff3040;stroke:#ff3040;animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes heartBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}30%{opacity:.95;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:.9;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+.burst-heart{position:absolute;top:50%;left:50%;width:85px;height:85px;fill:rgba(255,255,255,.92);filter:drop-shadow(0 6px 20px rgba(0,0,0,.5));pointer-events:none;animation:heartBurst .8s ease forwards}
+.brand-txt{font-family:'Plus Jakarta Sans','Cairo',sans-serif;font-size:26px;font-weight:800;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px}
+.top-bar{position:sticky;top:0;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);border-bottom:1px solid #181818;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;z-index:50}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;background:rgba(0,0,0,.94);backdrop-filter:blur(14px);border-top:1px solid #181818;display:flex;justify-content:space-around;padding:11px 0;z-index:50}
+.nav-btn{background:none;border:none;color:#8e8e8e;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s}
+.nav-btn.active{color:#fff;transform:scale(1.08)}
+.stories{display:flex;gap:14px;padding:12px 14px;overflow-x:auto;border-bottom:1px solid #141414}
 .stories::-webkit-scrollbar{display:none}
-.ring{width:66px;height:66px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;position:relative}
-.ring.no-st{background:var(--border)}
-.av{width:59px;height:59px;border-radius:50%;background:var(--bg);border:2px solid var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}
-.av img{width:100%;height:100%;object-fit:cover}
-.plus-b{position:absolute;bottom:0;right:0;width:21px;height:21px;background:var(--blue);color:#fff;border-radius:50%;border:2px solid var(--bg);font-size:15px;display:flex;align-items:center;justify-content:center;font-weight:900}
-.post{border-bottom:1px solid var(--border);padding-bottom:12px}
-.p-txt{padding:28px 18px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-size:15px;font-weight:600;text-align:center;line-height:1.6}
-.p-img{width:100%;max-height:430px;object-fit:cover;display:block}
-.acts{display:flex;justify-content:space-between;padding:10px 14px 4px;font-size:21px}
-.abtn{background:none;border:none;color:var(--text);font-size:21px;cursor:pointer;display:flex;align-items:center;gap:5px}
-.abtn span{font-size:12px;color:var(--sub);font-weight:600}
-.reel{position:relative;height:78vh;border-bottom:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.r-side{position:absolute;left:12px;bottom:85px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:10}
-.r-side button{background:rgba(0,0,0,.45);border:none;color:#fff;width:44px;height:44px;border-radius:50%;font-size:20px;backdrop-filter:blur(4px)}
-.r-inf{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.92));padding:16px;color:#fff;z-index:5}
-.float-nav{position:fixed;bottom:10px;left:12px;right:12px;max-width:456px;margin:auto;background:var(--card);border:1px solid var(--border);border-radius:28px;display:flex;justify-content:space-around;padding:10px 6px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.nbtn{background:none;border:none;color:var(--sub);font-size:21px;cursor:pointer;padding:2px 8px}.nbtn.act{color:var(--text);transform:scale(1.12)}
-.sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:100;align-items:flex-end;justify-content:center}.sheet.open{display:flex}
-.sbox{background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:16px;max-height:88vh;overflow-y:auto;border-top:1px solid var(--border)}
-.handle{width:38px;height:4px;background:var(--sub);border-radius:4px;margin:0 auto 12px;opacity:.5}
-.set-sec{font-size:11px;color:var(--sub);font-weight:700;padding:14px 4px 6px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer}
-.bub{padding:10px 14px;border-radius:18px;margin-bottom:8px;max-width:80%;font-size:13px;line-height:1.5}
-.bin{background:var(--input);align-self:flex-start;border-bottom-right-radius:4px}
-.bout{background:var(--blue);color:#fff;margin-right:auto;border-bottom-left-radius:4px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4px}
-.gitem{aspect-ratio:1/1;background:var(--card);display:flex;align-items:center;justify-content:center;padding:6px;font-size:11px;text-align:center;overflow:hidden;cursor:pointer}
-.gitem img{width:100%;height:100%;object-fit:cover}
-.ptabs{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:12px}
-.ptab{flex:1;text-align:center;padding:10px;font-size:13px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
-.ptab.act{color:var(--text);border-bottom-color:var(--text);font-weight:700}
+.st-item{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:68px;cursor:pointer;position:relative}
+.st-ring{width:66px;height:66px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.st-ring.live{background:linear-gradient(45deg,#ff0050,#ff5e00)}
+.st-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2.5px solid #000}
+.live-pill{position:absolute;bottom:18px;background:#ff0050;color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:4px;border:1.5px solid #000;letter-spacing:.5px}
+.post{border-bottom:1px solid #141414;padding-bottom:14px}
+.post-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.post-u{display:flex;align-items:center;gap:10px;cursor:pointer}
+.post-u img{width:35px;height:35px;border-radius:50%;object-fit:cover}
+.media-wrap{position:relative;width:100%;background:#0c0c0c;overflow:hidden;user-select:none}
+.post-img{width:100%;max-height:500px;object-fit:cover;display:block}
+.post-act{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
+.act-grp{display:flex;align-items:center;gap:16px}
+.v-badge{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;background:#0095f6;color:#fff;border-radius:50%;font-size:9px;margin-right:4px}
+.scr{display:none}.scr.active{display:block}
+.btn-blue{width:100%;background:#0095f6;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer}
+.inp{width:100%;background:#121212;border:1px solid #262626;color:#fff;padding:12px;border-radius:10px;margin-bottom:10px;font-size:14px;outline:none}
+.inp:focus{border-color:#0095f6}
+.modal{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;max-width:480px;margin:auto}
+.modal.open{display:flex}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
+.grid3 img{width:100%;aspect-ratio:1;object-fit:cover}
+.reel-box{position:relative;height:calc(100vh - 110px);background:#0a0a0a;border-bottom:1px solid #111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.reel-box img{width:100%;height:100%;object-fit:cover}
+.reel-info{position:absolute;bottom:20px;right:15px;left:65px;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.reel-side{position:absolute;bottom:25px;left:14px;display:flex;flex-direction:column;gap:20px;align-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8))}
+.w-card{background:linear-gradient(135deg,#18181b,#09090b);border:1px solid #27272a;border-radius:16px;padding:18px;margin:12px}
+.gift-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}
+.gift-item{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;transition:.2s}
+.gift-item:active{transform:scale(.92);background:rgba(0,149,246,.3)}
+@keyframes floatGift{0%{opacity:0;transform:translateY(30px) scale(.5)}20%{opacity:1;transform:translateY(0) scale(1.2)}80%{opacity:1;transform:translateY(-20px) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(.8)}}
+.gift-anim{position:fixed;top:35%;left:50%;transform:translateX(-50%);z-index:999;text-align:center;pointer-events:none;animation:floatGift 2.5s ease forwards}
 </style>
 </head>
 <body>
-<!-- الشريط العلوي: ❤️ على اليسار، Laqta في المنتصف، + للنشر على اليمين -->
-<div class="top" id="hdr" style="display:none">
-  <button class="abtn" onclick="go('notif')" style="position:relative">❤️<span id="nDot" style="position:absolute;top:0;right:0;width:8px;height:8px;background:var(--red);border-radius:50%"></span></button>
-  <div class="brand">Laqta</div>
-  <div style="display:flex;gap:10px;align-items:center">
-    <button class="abtn" onclick="go('create')" style="font-size:24px;font-weight:400">+</button>
-    <button class="abtn" id="profMenuBtn" style="display:none" onclick="openSettings()">☰</button>
-  </div>
-</div>
 
-<!-- شاشة التسجيل والدخول -->
-<div class="scr act" id="auth" style="padding:20px">
-  <div style="text-align:center;margin:24px 0">
-    <div class="brand" style="font-size:40px">Laqta</div>
-    <p style="color:var(--sub);font-size:12px;margin-top:6px">احجز يوزرك النادر الآن 💎</p>
-  </div>
-  <div style="display:flex;gap:6px;margin-bottom:12px;background:var(--input);padding:4px;border-radius:10px">
-    <button id="tR" class="btn" style="padding:7px" onclick="am('r')">حساب جديد</button>
-    <button id="tL" class="sec" style="flex:1" onclick="am('l')">تسجيل الدخول</button>
-  </div>
-  <div id="bR">
-    <input id="rN" placeholder="الاسم الكامل">
-    <input id="rU" placeholder="اليوزر (مثال: al)" maxlength="40" dir="ltr" autocomplete="off">
-    <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:5px">
-      <span id="rSt" style="color:var(--sub)">اكتب اليوزر للتحقق...</span>
-      <span id="rCt" style="color:var(--sub)">0/40</span>
+<!-- شاشة الدخول والتسجيل -->
+<div id="authScr" style="padding:36px 24px;display:flex;flex-direction:column;justify-content:center;min-height:100vh">
+  <div style="text-align:center;margin-bottom:28px">
+    <div style="width:80px;height:80px;border-radius:24px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 10px 30px rgba(220,39,67,.35)">
+      <svg style="width:42px;height:42px;fill:none;stroke:#fff;stroke-width:2.2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="#fff"/></svg>
     </div>
-    <input id="rP" type="password" placeholder="كلمة المرور (6+ أحرف)">
-    <textarea id="rB" rows="2" placeholder="السيرة الذاتية..."></textarea>
-    <button class="btn" id="rBtn" onclick="reg()" style="margin-top:12px" disabled>إنشاء حساب جديد</button>
+    <div class="brand-txt" style="font-size:38px">Flosta</div>
+    <p style="color:#8e8e8e;font-size:13px;margin-top:4px">فلوستا • شارك لحظاتك واربح من تفاعلك ✨</p>
   </div>
-  <div id="bL" style="display:none">
-    <input id="lU" placeholder="اليوزر" dir="ltr">
-    <input id="lP" type="password" placeholder="كلمة المرور">
-    <div id="lSt" style="color:var(--red);font-size:12px;margin-top:5px"></div>
-    <button class="btn" onclick="log()" style="margin-top:12px">دخول</button>
+  <div style="display:flex;background:#121212;border-radius:12px;padding:4px;margin-bottom:16px;border:1px solid #1f1f1f">
+    <button id="tabReg" onclick="setAuthMode(true)" style="flex:1;padding:10px;border:none;border-radius:9px;background:#0095f6;color:#fff;font-weight:700">حساب جديد</button>
+    <button id="tabLog" onclick="setAuthMode(false)" style="flex:1;padding:10px;border:none;border-radius:9px;background:none;color:#8e8e8e;font-weight:700">تسجيل الدخول</button>
   </div>
+  <input id="aName" class="inp" placeholder="الاسم الكامل (مثلاً: مصطفى)">
+  <input id="aUser" class="inp" placeholder="اسم المستخدم بالانجليزي (مثلاً: mustafa)">
+  <input id="aPass" class="inp" type="password" placeholder="كلمة المرور">
+  <input id="aRef" class="inp" placeholder="كود الدعوة (اختياري)">
+  <button onclick="doAuth()" class="btn-blue" id="authBtn">إنشاء حساب جديد</button>
 </div>
 
-<!-- الرئيسية -->
-<div class="scr" id="feed">
-  <div class="stories" id="stBar"></div>
-  <div id="pBox"></div>
-</div>
-
-<!-- البحث -->
-<div class="scr" id="search" style="padding:12px">
-  <input placeholder="بحث عن مستخدمين..." oninput="srch(this.value)">
-  <div id="sRes"></div>
-</div>
-
-<!-- النشر -->
-<div class="scr" id="create" style="padding:14px">
-  <h3 style="margin-bottom:10px">نشر لقطة جديدة ✨</h3>
-  <input type="file" accept="image/*" onchange="prev(this)">
-  <img id="pImg" style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px">
-  <textarea id="pCap" rows="3" placeholder="اكتب شيئاً..."></textarea>
-  <button class="btn" onclick="pub()" style="margin-top:10px">مشاركة الآن 🚀</button>
-</div>
-
-<!-- الريلز -->
-<div class="scr" id="reels">
-  <div id="rBox"></div>
-</div>
-
-<!-- مركز التفاعل والإشعارات -->
-<div class="scr" id="notif" style="padding:14px">
-  <h3 style="margin-bottom:10px">مركز التفاعل والإشعارات ❤️</h3>
-  <div id="notifList"></div>
-</div>
-
-<!-- الرسائل المباشرة الحديثة + المكالمات + الوسائط + الطلبات -->
-<div class="scr" id="chat" style="padding:12px">
-  <div id="chatHome">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border)">
-      <strong style="font-size:16px">الرسائل</strong>
-      <div style="display:flex;gap:10px;align-items:center">
-        <button class="sec" onclick="op('grpS')">+ كروب</button>
-        <button style="background:none;border:none;color:var(--blue);font-weight:700;font-size:13px;cursor:pointer" onclick="openReqScreen()">الطلبات (<span id="rqN">2</span>)</button>
-      </div>
-    </div>
-    <div id="chatList"></div>
-  </div>
-  <div id="convBox" style="display:none">
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
-      <div style="display:flex;align-items:center;gap:8px">
-        <button class="abtn" onclick="closeConv()">➔</button>
-        <div><strong id="convTitle" style="font-size:14px"></strong><div id="convSub" style="font-size:10px;color:var(--green)">متصل الآن</div></div>
-      </div>
-      <div style="display:flex;gap:12px">
-        <button class="abtn" onclick="startCall('صوتية 📞')">📞</button>
-        <button class="abtn" onclick="startCall('فيديو 📹')">📹</button>
-      </div>
-    </div>
-    <div id="msgArea" style="height:54vh;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column"></div>
-    <div style="display:flex;gap:6px;align-items:center;background:var(--input);padding:6px 10px;border-radius:24px">
-      <label class="abtn" style="font-size:18px;cursor:pointer">🖼️<input type="file" accept="image/*" style="display:none" onchange="sendChatMedia(this,'صورة')"></label>
-      <label class="abtn" style="font-size:18px;cursor:pointer">🎬<input type="file" accept="video/*" style="display:none" onchange="sendChatMedia(this,'فيديو')"></label>
-      <input id="msgInp" placeholder="رسالة..." style="margin:0;border:none;background:none;padding:6px">
-      <button class="abtn" style="font-size:18px" onclick="sendVoice()">🎤</button>
-      <button style="background:var(--blue);color:#fff;border:none;padding:6px 12px;border-radius:16px;font-weight:700;font-size:12px;cursor:pointer" onclick="sendConv()">إرسال</button>
-    </div>
-  </div>
-</div>
-
-<!-- شاشة طلبات المراسلة المستقلة -->
-<div class="scr" id="reqScreen" style="padding:12px">
-  <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border)">
-    <strong>طلبات المراسلة 📩</strong>
-    <button class="sec" onclick="go('chat')">رجوع ➔</button>
-  </div>
-  <p style="font-size:11px;color:var(--sub);margin:8px 0">رسائل من أشخاص لست صديقاً معهم (لا تتابعهم):</p>
-  <div id="rqL"></div>
-        </div>
- <!-- البروفايل -->
-<div class="scr" id="prof" style="padding:14px 0">
-  <div style="padding:0 14px">
-    <div style="font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:4px">
-      <span id="pLck" style="display:none">🔒</span>
-      <span id="pUsr"></span>
-      <span id="pVer" style="display:none"></span>
-    </div>
+<!-- التطبيق الرئيسي -->
+<div id="mainApp" style="display:none">
+  <div class="top-bar">
+    <div class="brand-txt">Flosta</div>
     <div style="display:flex;align-items:center;gap:16px">
-      <div class="av" style="width:76px;height:76px;font-size:32px;border:2px solid var(--border)" id="pPicBox">👤</div>
-      <div style="flex:1;display:flex;justify-content:space-around;text-align:center">
-        <div><strong id="sP">0</strong><div style="font-size:11px;color:var(--sub)">منشورات</div></div>
-        <div><strong id="sF">0</strong><div style="font-size:11px;color:var(--sub)">متابِعون</div></div>
-        <div><strong id="sG">0</strong><div style="font-size:11px;color:var(--sub)">أتابعهم</div></div>
+      <span onclick="openWallet()" style="cursor:pointer;background:#18181b;border:1px solid #27272a;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;color:#fbbf24">🪙 <span id="topCoins">0</span></span>
+      <span onclick="openLiveStart()" style="cursor:pointer" title="بث مباشر">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+      </span>
+      <span onclick="openChatList()" style="cursor:pointer;position:relative">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- 1. الرئيسية -->
+  <div id="scrFeed" class="scr active">
+    <div class="stories" id="storiesBar"></div>
+    <div id="feedList"></div>
+  </div>
+
+  <!-- 2. البحث والإكسبلور -->
+  <div id="scrSearch" class="scr">
+    <div style="padding:10px"><input id="searchInp" oninput="renderSearch()" class="inp" style="margin:0;border-radius:12px" placeholder="بحث في فلوستا..."></div>
+    <div id="searchUsers" style="padding:0 14px"></div>
+    <div class="grid3" id="exploreGrid" style="margin-top:8px"></div>
+  </div>
+
+  <!-- 3. الريلز -->
+  <div id="scrReels" class="scr">
+    <div id="reelsList"></div>
+  </div>
+
+  <!-- 4. الملف الشخصي + زر الثلاث شخطات ≡ -->
+  <div id="scrProf" class="scr">
+    <div class="top-bar" style="border:none">
+      <div style="display:flex;align-items:center;gap:6px"><b id="pTopUser" style="font-size:18px"></b><span class="v-badge">✓</span></div>
+      <div style="display:flex;gap:18px;align-items:center">
+        <span onclick="openPostModal()" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
+        <span onclick="openMenuModal()" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span>
       </div>
     </div>
-    <div style="margin-top:10px"><strong id="pNam" style="font-size:14px"></strong><p id="pBio" style="font-size:12px;color:var(--sub);margin-top:3px"></p></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="sec" style="flex:1" onclick="openEdit()">تعديل الملف الشخصي</button>
-      <button class="sec" style="flex:1" onclick="openSettings()">الإعدادات والنشاط ⚙️</button>
+    <div style="padding:10px 16px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <img id="pPic" onclick="changeAvatar()" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid #262626;cursor:pointer">
+        <div style="display:flex;gap:24px;text-align:center">
+          <div><b id="pPostsCnt" style="font-size:17px">0</b><div style="font-size:12px;color:#a8a8a8">منشور</div></div>
+          <div><b id="pFolCnt" style="font-size:17px">0</b><div style="font-size:12px;color:#a8a8a8">متابع</div></div>
+          <div><b id="pFingCnt" style="font-size:17px">0</b><div style="font-size:12px;color:#a8a8a8">يتابع</div></div>
+        </div>
+      </div>
+      <div style="margin-top:10px"><b id="pName" style="font-size:15px"></b></div>
+      <p id="pBio" style="font-size:13px;color:#e5e5e5;margin-top:3px"></p>
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button onclick="editProfile()" style="flex:1;background:#262626;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:600;font-size:13px">تعديل الملف الشخصي</button>
+        <button onclick="openWallet()" style="flex:1;background:linear-gradient(45deg,#f09433,#dc2743);color:#fff;border:none;padding:8px;border-radius:8px;font-weight:700;font-size:13px">محفظة الأرباح 🪙</button>
+      </div>
     </div>
-  </div>
-  <div class="ptabs">
-    <div class="ptab act" id="ptPosts" onclick="setProfTab('posts')">⊞ منشوراتي</div>
-    <div class="ptab" id="ptReposts" onclick="setProfTab('reposts')">🔁 إعادات النشر</div>
-  </div>
-  <div class="grid" id="pGrd"></div>
-</div>
-
-<!-- شاشة زيارة ملف أي مستخدم آخر (مشاهدة الستوري، متابعة، مراسلة، حظر) -->
-<div class="scr" id="userProf" style="padding:14px">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-    <strong id="upTitle" style="font-size:16px"></strong>
-    <button class="sec" onclick="go('feed')">رجوع ➔</button>
-  </div>
-  <div style="display:flex;align-items:center;gap:16px">
-    <div class="ring" onclick="alert('📸 جاري عرض قصة هذا المستخدم الآن ✨')"><div class="av" id="upAv" style="font-size:26px"></div></div>
-    <div style="flex:1;display:flex;justify-content:space-around;text-align:center">
-      <div><strong>42</strong><div style="font-size:11px;color:var(--sub)">منشورات</div></div>
-      <div><strong id="upFol">15.4K</strong><div style="font-size:11px;color:var(--sub)">متابِعون</div></div>
-      <div><strong>310</strong><div style="font-size:11px;color:var(--sub)">يتابع</div></div>
+    <div style="display:flex;border-top:1px solid #1f1f1f;border-bottom:1px solid #1f1f1f">
+      <div onclick="switchProfTab('posts')" style="flex:1;padding:10px;text-align:center;border-bottom:1.5px solid #fff;cursor:pointer"><svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+      <div onclick="switchProfTab('saved')" style="flex:1;padding:10px;text-align:center;color:#8e8e8e;cursor:pointer"><svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div>
     </div>
+    <div class="grid3" id="profGrid"></div>
   </div>
-  <div style="margin-top:10px"><strong id="upName"></strong><p style="font-size:12px;color:var(--sub);margin-top:3px">مبدع محتوى على منصة لقطة 💎 (اضغط على الصورة الدائرية لمشاهدة الستوري)</p></div>
-  <div style="display:flex;gap:8px;margin-top:14px">
-    <button class="btn" id="upFolBtn" style="flex:1" onclick="this.innerText=this.innerText=='متابعة'?'تتابعه ✓':'متابعة'">متابعة</button>
-    <button class="sec" style="flex:1" id="upMsgBtn">مراسلة ✈️</button>
-    <button class="sec" style="color:var(--red)" id="upBlkBtn">حظر 🚫</button>
-  </div>
-</div>
 
-<!-- الشريط السفلي العائم -->
-<div class="float-nav" id="nav" style="display:none">
-  <button class="nbtn act" onclick="go('feed',this)">🏠</button>
-  <button class="nbtn" onclick="go('reels',this)">🎬</button>
-  <button class="nbtn" onclick="go('chat',this)">✈️</button>
-  <button class="nbtn" onclick="go('search',this)">🔍</button>
-  <button class="nbtn" onclick="go('prof',this)">👤</button>
-</div>
-
-<!-- شاشة الإعدادات والنشاط الكاملة -->
-<div class="sheet" id="setS" onclick="if(event.target==this)cl('setS')">
-  <div class="sbox"><div class="handle"></div>
-    <h3 style="text-align:center;margin-bottom:8px">الإعدادات والنشاط</h3>
-    <div class="set-sec">الطريقة التي تستخدم بها Laqta</div>
-    <div class="row" onclick="alert('🔖 العناصر المحفوظة: 0 عناصر')"><span>🔖 العناصر المحفوظة</span><span>‹</span></div>
-    <div class="row" onclick="alert('🕒 الأرشيف: جميع قصصك ومنشوراتك المؤرشفة')"><span>🕒 الأرشيف</span><span>‹</span></div>
-    <div class="row" onclick="cl('setS');go('notif')"><span>📈 نشاطاتك والتفاعلات</span><span>‹</span></div>
-    <div class="row" onclick="cl('setS');go('notif')"><span>🔔 الإشعارات</span><span>‹</span></div>
-    <div class="row" onclick="alert('⏱️ إدارة الوقت: قضيت 18 دقيقة اليوم على لقطة')"><span>⏱️ إدارة الوقت</span><span>‹</span></div>
-
-    <div class="set-sec">الاشتراكات</div>
-    <div class="row" onclick="alert('☑️ Laqta Verified: شارة التوثيق الزرقاء مفعلة لحسابك')"><span>☑️ Laqta Verified</span><span id="verStatus" style="color:var(--blue)">مفعل ‹</span></div>
-
-    <div class="set-sec">من يمكنه رؤية المحتوى الخاص بك</div>
-    <div class="row" onclick="togPrv()"><span>🔒 خصوصية الملف الشخصي</span><strong id="prvL" style="color:var(--blue)">عام ‹</strong></div>
-    <div class="row" onclick="alert('⭐ الأصدقاء المقربون: 0 أشخاص')"><span>⭐ الأصدقاء المقربون</span><span>0 ‹</span></div>
-    <div class="row" onclick="showBlocked()"><span>🚫 الحسابات المحظورة</span><span id="blkCnt">0 ‹</span></div>
-
-    <div class="set-sec">كيفية تفاعل الآخرين معك</div>
-    <div class="row" onclick="cl('setS');go('chat')"><span>💬 الرسائل والردود على القصص</span><span>‹</span></div>
-    <div class="row" onclick="alert('🔁 المشاركة وإعادة الاستخدام: مسموح للجميع')"><span>🔁 المشاركة وإعادة الاستخدام</span><span>‹</span></div>
-    <div class="row" onclick="alert('Aa الكلمات المخفية: فلتر التعليقات المسيئة مفعل تلقائياً')"><span>Aa الكلمات المخفية</span><span>‹</span></div>
-
-    <div class="set-sec">التطبيق والوسائط الخاصة بك</div>
-    <div class="row" onclick="document.body.classList.toggle('light')"><span>🌓 المظهر (ليلي / نهاري)</span><span>تبديل ‹</span></div>
-    <div class="row" onclick="document.documentElement.dir=document.documentElement.dir=='rtl'?'ltr':'rtl'"><span>🌐 اللغة والترجمات (عربي / EN)</span><span>تبديل ‹</span></div>
-
-    <div class="set-sec">مزيد من المعلومات والدعم</div>
-    <div class="row" onclick="alert('🛡️ مركز الأمان والمساعدة: فريق لقطة متاح على مدار الساعة')"><span>🛟 مساعدة ومركز الخصوصية</span><span>‹</span></div>
-    <div class="row" onclick="alert('ℹ️ Laqta v4.0 • منصة التواصل العربية الحديثة')"><span>ℹ️ حول التطبيق</span><span>‹</span></div>
-
-    <div class="set-sec">تسجيل الدخول</div>
-    <div class="row" onclick="out()" style="color:var(--blue)"><span>➕ إضافة ملف شخصي</span><span></span></div>
-    <div class="row" onclick="out()" style="color:var(--red);font-weight:700"><span>🚪 تسجيل الخروج</span><span></span></div>
+  <!-- شريط التنقل السفلي بأيقونات إنستغرام الشفافة -->
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="goTab('scrFeed',this)"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></button>
+    <button class="nav-btn" onclick="goTab('scrSearch',this)"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+    <button class="nav-btn" onclick="openPostModal()"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></button>
+    <button class="nav-btn" onclick="goTab('scrReels',this)"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></button>
+    <button class="nav-btn" onclick="goTab('scrProf',this)"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
   </div>
 </div>
 
-<!-- بقية النوافذ المنبثقة -->
-<div class="sheet" id="comS" onclick="if(event.target==this)cl('comS')">
-  <div class="sbox"><div class="handle"></div><h4 style="text-align:center;margin-bottom:10px">التعليقات 💬</h4>
-    <div id="cLst" style="max-height:45vh;overflow-y:auto"></div>
-    <div style="display:flex;gap:6px;margin-top:10px"><input id="cI" placeholder="أضف تعليقاً..." style="margin:0"><button class="btn" style="width:auto" onclick="addC()">نشر</button></div>
+<!-- قائمة الثلاث شخطات ≡ (مطابقة لإنستغرام) -->
+<div id="menuModal" class="modal" style="background:rgba(0,0,0,.75);justify-content:flex-end" onclick="if(event.target===this)closeModal('menuModal')">
+  <div style="background:#1c1c1e;border-radius:20px 20px 0 0;padding:16px 20px 30px">
+    <div style="width:40px;height:4px;background:#444;border-radius:4px;margin:0 auto 16px"></div>
+    <div onclick="closeModal('menuModal');openWallet()" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>🪙</span><b>محفظة فلوستا والأرباح</b></div>
+    <div onclick="closeModal('menuModal');openLiveStart()" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>📡</span><span>بدء بث مباشر (Live)</span></div>
+    <div onclick="closeModal('menuModal');switchProfTab('saved')" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>🔖</span><span>العناصر المحفوظة (Saved)</span></div>
+    <div onclick="closeModal('menuModal');alert('نشاطك في فلوستا: ' + st.posts.length + ' منشورات متاحة')" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>📊</span><span>نشاطك (Your Activity)</span></div>
+    <div onclick="closeModal('menuModal');alert('كود الدعوة الخاص بك هو: ' + st.me.user + '\nشاركه مع أصدقائك لتربح 10% من أرباحهم!')" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>🔗</span><span>رمز QR وكود الدعوة</span></div>
+    <div onclick="closeModal('menuModal');editProfile()" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>⚙️</span><span>الإعدادات وتعديل الحساب</span></div>
+    <div onclick="logout()" style="padding:14px 0 0;display:flex;align-items:center;gap:12px;color:#ef4444;font-weight:700;cursor:pointer"><span>🚪</span><span>تسجيل الخروج</span></div>
   </div>
 </div>
 
-<div class="sheet" id="repostS" onclick="if(event.target==this)cl('repostS')">
-  <div class="sbox"><div class="handle"></div><h4 style="margin-bottom:8px">إعادة النشر 🔁</h4>
-    <textarea id="repQuote" rows="2" placeholder="أضف تعليقك أو رأيك (اختياري)..."></textarea>
-    <button class="btn" style="margin-top:10px" onclick="confirmRepost()">نشر في ملفي الشخصي 🔁</button>
-  </div>
-</div>
-
-<div class="sheet" id="shareS" onclick="if(event.target==this)cl('shareS')">
-  <div class="sbox"><div class="handle"></div><h4 style="text-align:center;margin-bottom:10px">مشاركة مع الأصدقاء على لقطة 📤</h4>
-    <div id="shareFriends"></div>
-  </div>
-</div>
-
-<div class="sheet" id="storyS" onclick="if(event.target==this)cl('storyS')">
-  <div class="sbox"><div class="handle"></div><h4 style="text-align:center;margin-bottom:12px">إضافة قصة (Story) 📸</h4>
-    <div style="display:flex;gap:10px;margin-bottom:10px">
-      <label class="btn" style="flex:1;text-align:center;background:#10b981;cursor:pointer">📷 الكاميرا الفورية<input type="file" accept="image/*" capture="environment" style="display:none" onchange="uploadStory(this)"></label>
-      <label class="btn" style="flex:1;text-align:center;cursor:pointer">🖼️ استوديو الجوال<input type="file" accept="image/*" style="display:none" onchange="uploadStory(this)"></label>
+<!-- محفظة فلوستا والأرباح + تحويل النقاط + شام كاش -->
+<div id="walletModal" class="modal">
+  <div class="top-bar"><span onclick="closeModal('walletModal')" style="cursor:pointer">➔</span><b>محفظة فلوستا • الأرباح 🪙</b><span></span></div>
+         <div style="overflow-y:auto;padding-bottom:30px">
+    <div class="w-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:12px;color:#a1a1aa">رصيد النقاط (المهام والإعلانات)</div>
+          <div style="font-size:24px;font-weight:800;color:#10b981">⭐ <span id="wPts">0</span> نقطة</div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:12px;color:#a1a1aa">العملات الذهبية</div>
+          <div style="font-size:24px;font-weight:800;color:#fbbf24">🪙 <span id="wCoins">0</span></div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:#e5e5e5;margin-top:10px;padding-top:10px;border-top:1px solid #27272a">القيمة القابلة للسحب: <b style="color:#fbbf24">$<span id="wUsd">0.00</span></b> (كل 1,000 نقطة = $1.00)</div>
+      <button onclick="convertPtsToCoins()" style="width:100%;margin-top:10px;background:#27272a;color:#fbbf24;border:1px solid #3f3f46;padding:9px;border-radius:9px;font-weight:700;font-size:13px">تحويل النقاط إلى عملات للهدايا 🪙</button>
+    </div>
+    <div style="padding:0 14px">
+      <h4 style="margin:10px 0">1. شاهد إعلاناً واربح نقاطاً (مفتوح 24 ساعة)</h4>
+      <button onclick="watchAdEarn()" class="btn-blue" style="background:linear-gradient(45deg,#10b981,#059669)">▶️ شاهد إعلاناً الآن (+1 نقطة)</button>
+      <h4 style="margin:16px 0 8px">2. مهام الألعاب والتطبيقات السريعة (CPA)</h4>
+      <div style="background:#121212;border:1px solid #262626;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
+        <div><b>تحميل لعبة استراتيجية (المستوى 5)</b><div style="font-size:12px;color:#10b981">المكافأة: +500 نقطة ($0.50)</div></div>
+        <button onclick="completeOffer(500)" style="background:#0095f6;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:700">ابدأ</button>
+      </div>
+      <div style="background:#121212;border:1px solid #262626;border-radius:12px;padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
+        <div><b>تجربة تطبيق تسوق جديد (30 ثانية)</b><div style="font-size:12px;color:#10b981">المكافأة: +250 نقطة ($0.25)</div></div>
+        <button onclick="completeOffer(250)" style="background:#0095f6;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:700">ابدأ</button>
+      </div>
+      <h4 style="margin:14px 0 8px">3. سحب الأرباح عبر وكيل فلوستا (@flosta_agent)</h4>
+      <select id="wMethod" class="inp"><option>شام كاش (Sham Cash)</option><option>سيريتل كاش (Syriatel Cash)</option><option>MTN كاش (MTN Cash)</option><option>شركة الهرم / الفؤاد</option><option>محفظة USDT (TRC20)</option></select>
+      <input id="wPhone" class="inp" placeholder="رقم حساب شام كاش أو رقم الهاتف">
+      <button onclick="requestWithdraw()" class="btn-blue">طلب سحب الأرباح الآن 💸</button>
     </div>
   </div>
 </div>
 
-<div class="sheet" id="editS" onclick="if(event.target==this)cl('editS')">
-  <div class="sbox"><div class="handle"></div><h4 style="margin-bottom:10px">تعديل معلومات الحساب ✏️</h4>
-    <label class="sec" style="display:block;text-align:center;margin-bottom:8px;cursor:pointer">📸 تغيير الصورة الشخصية من الاستوديو<input type="file" accept="image/*" style="display:none" onchange="changeAvatar(this)"></label>
-    <input id="edName" placeholder="الاسم الكامل"><input id="edUser" placeholder="اليوزر" dir="ltr"><textarea id="edBio" rows="2" placeholder="السيرة الذاتية..."></textarea>
-    <button class="btn" style="margin-top:10px" onclick="saveEdit()">حفظ التعديلات ✓</button>
+<!-- شاشة البث المباشر (لايف تيك توك) + الهدايا من 1 إلى 499 عملة -->
+<div id="liveModal" class="modal" style="background:#09090b">
+  <div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:16px">
+    <img id="liveBg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:0">
+    <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);padding:5px 12px;border-radius:20px">
+        <b id="liveHostName">بث مباشر</b><span style="background:#ff0050;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:800">LIVE</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="background:rgba(0,0,0,.6);padding:5px 10px;border-radius:20px;font-size:12px">👁️ <span id="liveViewers">245</span></span>
+        <span onclick="closeModal('liveModal')" style="background:rgba(0,0,0,.6);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer">✕</span>
+      </div>
+    </div>
+    <div style="position:relative;z-index:2">
+      <div id="liveComments" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:13px"></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="liveInp" class="inp" style="margin:0;border-radius:20px;background:rgba(0,0,0,.7)" placeholder="اكتب تعليقاً في اللايف...">
+        <button onclick="sendLiveComment()" style="background:#0095f6;color:#fff;border:none;padding:10px 14px;border-radius:20px;font-weight:700">إرسال</button>
+        <button onclick="toggleGifts()" style="background:linear-gradient(45deg,#f09433,#dc2743);color:#fff;border:none;padding:10px 14px;border-radius:20px;font-weight:700">🎁 هدية</button>
+      </div>
+      <div id="giftsBox" style="display:none;background:rgba(15,15,20,.95);border-radius:16px;margin-top:10px;border:1px solid #27272a">
+        <div class="gift-grid">
+          <div class="gift-item" onclick="sendGift('🌹 وردة',1)"><div>🌹</div><div style="font-size:11px">وردة</div><b style="font-size:11px;color:#fbbf24">1 🪙</b></div>
+          <div class="gift-item" onclick="sendGift('❤️ قلب',10)"><div>❤️</div><div style="font-size:11px">قلب</div><b style="font-size:11px;color:#fbbf24">10 🪙</b></div>
+          <div class="gift-item" onclick="sendGift('🔥 نار',50)"><div>🔥</div><div style="font-size:11px">نار</div><b style="font-size:11px;color:#fbbf24">50 🪙</b></div>
+          <div class="gift-item" onclick="sendGift('💎 ألماسة',150)"><div>💎</div><div style="font-size:11px">ألماسة</div><b style="font-size:11px;color:#fbbf24">150 🪙</b></div>
+          <div class="gift-item" onclick="sendGift('🦁 أسد',299)"><div>🦁</div><div style="font-size:11px">أسد</div><b style="font-size:11px;color:#fbbf24">299 🪙</b></div>
+          <div class="gift-item" onclick="sendGift('🚀 صاروخ',399)"><div>🚀</div><div style="font-size:11px">صاروخ</div><b style="font-size:11px;color:#fbbf24">399 🪙</b></div>
+          <div class="gift-item" onclick="sendGift('🏎️ سيارة ذهبية',450)"><div>🏎️</div><div style="font-size:11px">سيارة</div><b style="font-size:11px;color:#fbbf24">450 🪙</b></div>
+          <div class="gift-item" onclick="sendGift('👑 التاج الملكي',499)"><div>👑</div><div style="font-size:11px">التاج</div><b style="font-size:11px;color:#fbbf24">499 🪙</b></div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="sheet" id="postViewS" onclick="if(event.target==this)cl('postViewS')"><div class="sbox"><div class="handle"></div><div id="postViewBody"></div></div></div>
-<div class="sheet" id="grpS" onclick="if(event.target==this)cl('grpS')"><div class="sbox"><div class="handle"></div><h4>إنشاء كروب جديد 👥</h4><input id="ngN" placeholder="اسم الكروب"><button class="btn" style="margin-top:10px" onclick="mkG()">إنشاء</button></div></div>
-<script>
-const VER_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#0095f6" style="vertical-align:middle;margin:0 3px"><path d="M12 2L14.8 4.2L18.4 3.8L19.6 7.2L22.6 9.2L21.6 12.6L22.6 16L19.6 18L18.4 21.4L14.8 21L12 23.2L9.2 21L5.6 21.4L4.4 18L1.4 16L2.4 12.6L1.4 9.2L4.4 7.2L5.6 3.8L9.2 4.2L12 2ZM10.4 16.2L17.2 9.4L15.8 8L10.4 13.4L8.2 11.2L6.8 12.6L10.4 16.2Z"/></svg>';
-const DB_KEY = "laqta_v4_final";
-let st = JSON.parse(localStorage.getItem(DB_KEY)) || {
-  me: null, users: [], posts: [], stories: [], blocked: [],
-  notifs: [
-    { txt: "🎉 مرحباً بك في لقطة! تم تفعيل حسابك بنجاح.", time: "الآن" },
-    { txt: "❤️ سارة (@sara) وكريم أعجبوا بمنشورك", time: "منذ 3د" },
-    { txt: "👤 نور الهدى (@noor) بدأت بمتابعتك", time: "منذ 10د" }
+<div id="postModal" class="modal">
+  <div class="top-bar"><span onclick="closeModal('postModal')">✕</span><b>منشور جديد في فلوستا</b><button onclick="publishPost()" style="background:none;border:none;color:#0095f6;font-weight:700;font-size:16px">نشر</button></div>
+  <div style="padding:16px">
+    <select id="postType" class="inp"><option value="post">منشور صورة</option><option value="reel">مقطع ريلز (Reels)</option></select>
+    <input type="file" id="postFile" accept="image/*" class="inp">
+    <textarea id="postCap" class="inp" rows="3" placeholder="اكتب وصفاً..."></textarea>
+  </div>
+</div>
+
+<div id="chatListModal" class="modal">
+  <div class="top-bar"><span onclick="closeModal('chatListModal')">➔</span><b>الرسائل • فلوستا</b><span></span></div>
+  <div id="chatUsersList" style="padding:12px;overflow-y:auto"></div>
+</div>
+
+<div id="chatRoomModal" class="modal">
+  <div class="top-bar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span onclick="closeModal('chatRoomModal')" style="font-size:20px;cursor:pointer">➔</span>
+      <img id="cAvatar" style="width:34px;height:34px;border-radius:50%;object-fit:cover">
+      <div><b id="cName" style="font-size:14px"></b><div style="font-size:11px;color:#10b981">متصل الآن</div></div>
+    </div>
+    <div style="display:flex;gap:16px">
+      <span onclick="startCall('audio')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+      <span onclick="startCall('video')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></span>
+    </div>
+  </div>
+  <div id="msgsBox" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px"></div>
+  <div style="padding:10px;border-top:1px solid #181818;display:flex;gap:8px">
+    <input id="msgInp" class="inp" style="margin:0;border-radius:20px" placeholder="اكتب رسالة...">
+    <button onclick="sendMsg()" style="background:#0095f6;color:#fff;border:none;padding:0 18px;border-radius:20px;font-weight:700">إرسال</button>
+  </div>
+</div>
+
+<div id="callModal" class="modal" style="background:rgba(10,10,15,.98);justify-content:space-between;align-items:center;padding:60px 20px;text-align:center">
+  <div>
+    <div style="width:95px;height:95px;border-radius:50%;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 16px">📞</div>
+    <h2 id="callPeer">جاري الاتصال...</h2>
+    <p id="callStatus" style="color:#0095f6;margin-top:8px">يرن الآن في فلوستا 🔔</p>
+  </div>
+  <button onclick="endCall()" style="width:68px;height:68px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:26px">📵</button>
+          </div>
+      <script>
+const proto = 'https:' + '//';
+const DB_URL = proto + 'laqta-1e281-default-rtdb.' + 'https://firebaseio.com';
+const AI_ID = 'flosta_ai';
+const LOGO_SVG = 'data:image/svg+xml,%3Csvg xmlns=%22http:' + 'https://w3.org viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23f09433%22/%3E%3Cstop offset=%2250%25%22 stop-color=%22%23dc2743%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23bc1888%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22url(%23g)%22/%3E%3Crect x=%2224%22 y=%2224%22 width=%2252%22 height=%2252%22 rx=%2214%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2212%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22/%3E%3Ccircle cx=%2265%22 cy=%2235%22 r=%223.5%22 fill=%22white%22/%3E%3C/svg%3E';
+
+let st = JSON.parse(localStorage.getItem('flosta_clean_v1') || 'null') || {
+  me: null,
+  users: [
+    { id: 'official', name: 'فلوستا الرسمي', user: 'flosta', pass: 'flosta2026', bio: 'الحساب الرسمي لمنصة فلوستا (Flosta) ✨ شارك لحظاتك واربح كاش يومياً 💸', pic: LOGO_SVG, pts: 99999, coins: 99999, fakeFol: '1M', followers: ['agent', AI_ID], following: ['agent', AI_ID] },
+    { id: 'agent', name: 'وكيل فلوستا المالي', user: 'flosta_agent', pass: 'agent2026', bio: 'الوكيل الرسمي لشحن العملات وسحب الأرباح عبر شام كاش وسيريتل كاش وUSDT 💳', pic: LOGO_SVG, pts: 50000, coins: 50000, fakeFol: '100K', followers: ['official'], following: ['official'] },
+    { id: AI_ID, name: 'Flosta AI ✨', user: 'flosta_ai', pass: 'ai_lock_99', bio: 'مساعدك الذكي والمرح في فلوستا 🤖✨ أسولف وأضحك وأصمملك صور خرافية (بدون برمجة 😄)', pic: LOGO_SVG, pts: 0, coins: 0, fakeFol: '500K', followers: ['official'], following: [] }
   ],
-  chats: [
-    { id: "ai", name: "Laqta AI 🤖", sub: "مساعدك الذكي • متصل الآن", isAi: true, msgs: [{ from: "in", t: "أهلاً بك في لقطة! أنا مساعدك الذكي، اسألني أي شيء لنتونس معاً ✨" }] },
-    { id: "u_sara", name: "سارة الأحمد (@sara)", sub: "نشط الآن", msgs: [{ from: "in", t: "أهلاً! منور تطبيق لقطة 🌸" }] },
-    { id: "g1", name: "مجتمع لقطة الرسمي 👥", sub: "12,400 عضو", msgs: [{ from: "in", t: "@karim: أهلاً بالجميع في الكروب!" }] }
+  posts: [
+    { id: 'p1', uid: 'official', type: 'post', img: 'https://unsplash.com', cap: 'أهلاً بكم في تطبيق فلوستا (Flosta) الرسمي! 📸✨ اجمع النقاط من الإعلانات والمهام واسحب أرباحك عبر شام كاش مع الوكيل @flosta_agent 💸', likes: ['official', 'agent'] }
   ],
-  reqs: [
-    { n: "ميار خالد", u: "mayar", t: "مرحباً! ممكن تقبل طلب المراسلة حابة أستفسر عن التوثيق؟ 🌸" },
-    { n: "زيد السالم", u: "zaid", t: "سلام عليكم، شفت حسابك بالريلز ويسعدني نكون أصدقاء 👋" }
-  ]
+  chats: {}
 };
-const save = () => localStorage.setItem(DB_KEY, JSON.stringify(st));
-const nms = ["سارة الأحمد","كريم الشامي","نور الهدى","طارق العلي","ليان الحسن","عمر الفاروق"], hds = ["sara","karim","noor","tariq","layan","omar"];
-const reelsData = [
-  { bg: "linear-gradient(135deg,#0f2027,#203a43,#2c5364)", emoji: "🌊", title: "هدوء البحر وأمواج الغروب الساحرة ✨ #لقطة #ريلز" },
-  { bg: "linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)", emoji: "🌌", title: "تأمل النجوم والمجرة في سماء صافية 🚀 #فضاء" },
-  { bg: "linear-gradient(135deg,#134e5e,#71b280)", emoji: "🏔️", title: "إطلالة صباحية من قمم الجبال الخضراء 🌲☕ #طبيعة" },
-  { bg: "linear-gradient(135deg,#42275a,#734b6d)", emoji: "🎨", title: "لمسات إبداعية في التصميم والفن الرقمي 💡🔥" }
-];
-let cid = null, repTarget = null, shareTitle = "", imgSrc = "", ok = false, curChatId = "ai", profTab = "posts";
-const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace('.0','')+'M' : n >= 1e3 ? (n/1e3).toFixed(1).replace('.0','')+'K' : n;
 
-window.am = m => { tR.className = m=='r'?'btn':'sec'; tL.className = m=='l'?'btn':'sec'; bR.style.display = m=='r'?'block':'none'; bL.style.display = m=='l'?'block':'none'; };
-rU.oninput = () => { const v = rU.value.trim().toLowerCase().replace(/[^a-z0-9._]/g, ''); rU.value = v; rCt.innerText = v.length + '/40'; ok = false; rBtn.disabled = true; if (!v) { rSt.innerText = 'اكتب اليوزر للتحقق...'; return; } if (st.users.some(x => x.user === v) || hds.includes(v)) { rSt.innerText = '❌ محجوز'; rSt.style.color = 'var(--red)'; } else { rSt.innerText = v === 'al' ? '👑 يوزر المؤسس متاح (توثيق + 1M متابع)' : '✅ متاح للحجز'; rSt.style.color = v === 'al' ? '#fbbf24' : 'var(--green)'; ok = true; rBtn.disabled = false; } };
-window.reg = () => { if (!ok) return; const u = rU.value, p = rP.value || '123456', n = rN.value.trim(), b = rB.value.trim(), f = (u === 'al'); if (p.length < 6) return alert('كلمة المرور 6 أحرف+'); const uObj = { name: f && !n ? 'AL • مؤسس لقطة' : (n || 'مستخدم لقطة'), user: u, pass: p, bio: f && !b ? 'المؤسس الرسمي لمنصة لقطة 💎🚀' : (b || 'أهلاً بكم في لقطة ✨'), pic: '', verified: f, isPrivate: false, followers: f ? 1000000 : 120, following: 15, pCnt: 0 }; st.users.push(uObj); st.me = uObj; save(); boot(); };
-window.log = () => { const f = st.users.find(x => x.user === lU.value.trim().toLowerCase() && x.pass === lP.value); if (!f) { lSt.innerText = '❌ خطأ في البيانات'; return; } st.me = f; save(); boot(); };
-window.out = () => { st.me = null; cl('setS'); save(); boot(); };
+let isReg = true, activeChat = null, profTab = 'posts', callStream = null;
 
-function boot() { if (st.me) { auth.classList.remove('act'); hdr.style.display = 'flex'; nav.style.display = 'flex'; go('feed', document.querySelector('.nbtn')); } else { hdr.style.display = 'none'; nav.style.display = 'none'; document.querySelectorAll('.scr').forEach(x => x.classList.remove('act')); auth.classList.add('act'); } }
-window.go = (id, el) => { document.querySelectorAll('.scr').forEach(x => x.classList.remove('act')); document.getElementById(id).classList.add('act'); profMenuBtn.style.display = (id === 'prof') ? 'inline-flex' : 'none'; if (el) { document.querySelectorAll('.nbtn').forEach(b => b.classList.remove('act')); el.classList.add('act'); } if (id === 'feed') { renStories(); renP(); } if (id === 'search') srch(''); if (id === 'reels') renR(); if (id === 'notif') renNotif(); if (id === 'chat') renChatList(); if (id === 'prof') renPr(); };
-
-function renStories() {
-  const mySt = st.stories.find(s => s.user === st.me.user);
-  let h = '<div style="text-align:center;min-width:66px" onclick="' + (mySt ? "alert('📸 قصتك منشورة الآن ✨')" : "op('storyS')") + '"><div class="ring ' + (mySt ? '' : 'no-st') + '"><div class="av">' + (mySt ? '<img src="' + mySt.src + '">' : (st.me.pic ? '<img src="' + st.me.pic + '">' : '👤')) + '</div><div class="plus-b" onclick="event.stopPropagation();op(\'storyS\')">+</div></div><span style="font-size:11px">قصتك</span></div>';
-  h += nms.filter((_, i) => !st.blocked.includes(hds[i])).map((n, i) => '<div style="text-align:center;min-width:66px" onclick="openUserProf(\'' + hds[i] + '\',\'' + n + '\')"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
-  stBar.innerHTML = h;
-}
-window.uploadStory = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { st.stories = st.stories.filter(x => x.user !== st.me.user); st.stories.unshift({ user: st.me.user, src: e.target.result }); save(); cl('storyS'); renStories(); alert("✅ تم نشر قصتك (Story) بنجاح!"); }; r.readAsDataURL(f); };
-
-function renP() {
-  const def = [{ id: 'd1', author: 'Laqta Official', user: 'laqta', verified: true, cap: 'أهلاً بكم في لقطة! جرب الريلز والستوري ومساعد الذكاء الاصطناعي 💎🚀', likes: 15400, comments: [{ u: 'sara', t: 'أفخم تطبيق 🔥' }] }];
-  const all = [...st.posts, ...def].filter(p => !st.blocked.includes(p.user));
-  pBox.innerHTML = all.map(p => '<div class="post"><div style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><div onclick="openUserProf(\'' + p.user + '\',\'' + p.author + '\')" style="cursor:pointer"><strong>' + p.author + (p.verified ? VER_SVG : '') + '</strong> <span style="color:var(--sub);font-size:11px">@' + p.user + '</span></div><div style="display:flex;gap:8px;align-items:center">' + (p.repBy === st.me.user ? '<button class="sec" style="color:var(--red);padding:3px 7px;font-size:10px" onclick="delRepost(\'' + p.id + '\')">حذف 🗑️</button>' : '') + '<button class="abtn" style="font-size:14px;color:var(--sub)" onclick="reportPost(\'' + p.user + '\')">⚠️</button></div></div>' + (p.repBy ? '<div style="padding:0 12px 6px;font-size:12px;color:var(--blue)">🔁 أعاد نشرها @' + p.repBy + (p.repNote ? ': "' + p.repNote + '"' : '') + '</div>' : '') + (p.src ? '<img src="' + p.src + '" class="p-img">' : '<div class="p-txt">' + p.cap + '</div>') + '<div class="acts"><div style="display:flex;gap:14px"><button class="abtn" onclick="lk(\'' + p.id + '\')">❤️ <span>' + fmt(p.likes||0) + '</span></button><button class="abtn" onclick="opC(\'' + p.id + '\')">💬 <span>' + (p.comments||[]).length + '</span></button><button class="abtn" onclick="openRepost(\'' + p.id + '\')">🔁</button></div><button class="abtn" onclick="openShare(\'' + p.cap.slice(0,30) + '\')">📤</button></div></div>').join('');
+function save() {
+  localStorage.setItem('flosta_clean_v1', JSON.stringify(st));
+  fetch(DB_URL, { method: 'PUT', body: JSON.stringify({ users: st.users, posts: st.posts, chats: st.chats }) }).catch(() => {});
 }
 
-window.openUserProf = (u, n) => {
-  if (u === st.me.user) return go('prof');
-  go('userProf'); upTitle.innerText = '@' + u; upName.innerHTML = n + VER_SVG; upAv.innerText = n[0];
-  upMsgBtn.onclick = () => { let c = st.chats.find(x => x.id === 'u_' + u); if (!c) { c = { id: 'u_' + u, name: n + ' (@' + u + ')', sub: 'نشط الآن', msgs: [] }; st.chats.push(c); save(); } go('chat'); openConv('u_' + u); };
-  upBlkBtn.onclick = () => { if (!st.blocked.includes(u)) st.blocked.push(u); save(); alert('🚫 تم حظر @' + u); go('feed'); };
-};
-window.showBlocked = () => { alert(st.blocked.length ? '🚫 الحسابات المحظورة:\n' + st.blocked.join('\n') : 'لا توجد حسابات محظورة حالياً'); };
-
-window.reportPost = u => { st.notifs.unshift({ txt: '🛡️ <b>رد شركة لقطة:</b> تم استلام بلاغك ضد @' + u + ' ومراجعته من فريق الأمان، شكراً لحرصك.', time: 'الآن' }); save(); nDot.style.display = 'inline-block'; alert('✅ تم إرسال البلاغ! وصلك رد رسمي من شركة لقطة في مركز التفاعل ❤️'); };
-window.openRepost = id => { repTarget = id; repQuote.value = ''; op('repostS'); };
-window.confirmRepost = () => { const o = st.posts.find(x => x.id == repTarget) || { author: 'Laqta Official', user: 'laqta', verified: true, cap: 'لقطة مميزة من المجتمع 💎', src: '' }; st.posts.unshift({ id: 'p' + Date.now(), author: o.author, user: o.user, verified: !!o.verified, src: o.src || '', cap: o.cap, repBy: st.me.user, repNote: repQuote.value.trim(), likes: 1, comments: [] }); save(); cl('repostS'); renP(); renPr(); alert('🔁 تمت إعادة النشر وإضافتها لمركز إعادات النشر!'); };
-window.delRepost = id => { st.posts = st.posts.filter(x => x.id !== id); save(); renP(); renPr(); };
-
-window.lk = id => { const p = st.posts.find(x => x.id == id); if (p) { p.likes++; save(); renP(); } else alert('❤️'); };
-window.opC = id => { cid = id; const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'منشور رائع 🔥' }] }; cLst.innerHTML = (p.comments || []).map(c => '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + c.u + ':</strong> ' + c.t + '</div>').join(''); op('comS'); };
-
- window.addC = () => { const t = cI.value.trim(); if (!t || !cid) return; cI.value = ''; const p = st.posts.find(x => x.id == cid); if (p) { p.comments.push({ u: st.me.user, t }); save(); renP(); } cLst.innerHTML += '<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><strong style="color:var(--blue)">@' + st.me.user + ':</strong> ' + t + '</div>'; };
-
-window.openShare = title => {
-  shareTitle = title;
-  shareFriends.innerHTML = nms.map((n, i) => '<div class="row" onclick="sendShareTo(\'' + hds[i] + '\',\'' + n + '\')"><span><strong>' + n + VER_SVG + '</strong> @' + hds[i] + '</span><span style="color:var(--blue)">إرسال ✈️</span></div>').join('');
-  op('shareS');
-};
-window.sendShareTo = (u, n) => {
-  let c = st.chats.find(x => x.id === 'u_' + u);
-  if (!c) { c = { id: 'u_' + u, name: n + ' (@' + u + ')', sub: 'نشط الآن', msgs: [] }; st.chats.push(c); }
-  c.msgs.push({ from: 'out', t: '🎬 شارك معك لقطة/ريل: "' + shareTitle + '"' });
-  save(); cl('shareS'); alert('✅ تم الإرسال إلى ' + n + ' في المحادثة!');
-};
-
-window.prev = i => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { imgSrc = e.target.result; pImg.src = imgSrc; pImg.style.display = 'block'; }; r.readAsDataURL(f); };
-window.pub = () => { const cap = pCap.value.trim(); if (!cap && !imgSrc) return alert('اكتب نصاً أو اختر صورة'); const bst = (st.me.pCnt || 0) < 5; st.posts.unshift({ id: 'p' + Date.now(), author: st.me.name, user: st.me.user, verified: !!st.me.verified, src: imgSrc, cap, likes: bst ? Math.floor(Math.random()*4000)+1200 : 1, comments: bst ? [{ u: 'sara', t: 'أهلاً بالمؤسس! فخامة 🔥👏' }, { u: 'karim', t: 'استمر يا مبدع 🚀' }] : [] }); st.me.pCnt = (st.me.pCnt || 0) + 1; save(); pCap.value = ''; pImg.style.display = 'none'; imgSrc = ''; go('feed', document.querySelector('.nbtn')); };
-
-function renR() {
-  rBox.innerHTML = reelsData.map((v, i) => '<div class="reel" style="background:' + v.bg + '"><div style="font-size:90px">' + v.emoji + '</div><div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="openRepost(\'d1\')">🔁</button><button onclick="openShare(\'' + v.title + '\')">📤</button></div><div class="r-inf"><strong>' + nms[i] + VER_SVG + ' @' + hds[i] + '</strong><p style="font-size:13px;margin-top:5px">' + v.title + '</p></div></div>').join('');
-}
-function renNotif() { nDot.style.display = 'none'; notifList.innerHTML = st.notifs.map(n => '<div class="row"><span>' + n.txt + '</span><span style="font-size:11px;color:var(--sub)">' + n.time + '</span></div>').join(''); }
-
-function renChatList() { rqN.innerText = st.reqs.length; chatHome.style.display = 'block'; convBox.style.display = 'none'; chatList.innerHTML = st.chats.map(c => '<div class="row" onclick="openConv(\'' + c.id + '\')"><div><strong>' + c.name + '</strong><div style="font-size:11px;color:var(--sub)">' + c.sub + '</div></div><span style="color:var(--blue)">فتح ➔</span></div>').join(''); }
-window.openConv = id => { curChatId = id; const c = st.chats.find(x => x.id === id); chatHome.style.display = 'none'; convBox.style.display = 'block'; convTitle.innerText = c.name; msgArea.innerHTML = c.msgs.map(m => '<div class="bub ' + (m.from==='out'?'bout':'bin') + '">' + m.t + '</div>').join(''); };
-window.closeConv = () => renChatList();
-window.startCall = type => alert('📲 جاري بدء مكالمة ' + type + ' مع ' + convTitle.innerText + '...');
-window.sendVoice = () => { const c = st.chats.find(x => x.id === curChatId); const msg = '🎤 رسالة صوتية (0:07) ▶️ ılıllııılı'; c.msgs.push({ from: 'out', t: msg }); save(); msgArea.innerHTML += '<div class="bub bout">' + msg + '</div>'; };
-window.sendChatMedia = (inp, type) => {
-  const f = inp.files[0]; if (!f) return; const r = new FileReader();
-  r.onload = e => {
-    const c = st.chats.find(x => x.id === curChatId);
-    const html = type === 'صورة' ? '<img src="' + e.target.result + '" style="max-width:180px;border-radius:10px">' : '🎬 فيديو مرفق: ' + f.name;
-    c.msgs.push({ from: 'out', t: html }); save(); msgArea.innerHTML += '<div class="bub bout">' + html + '</div>';
-  };
-  r.readAsDataURL(f);
-};
-window.sendConv = () => {
-  const q = msgInp.value.trim(); if (!q) return; msgInp.value = '';
-  const c = st.chats.find(x => x.id === curChatId);
-  c.msgs.push({ from: 'out', t: q }); msgArea.innerHTML += '<div class="bub bout">' + q + '</div>';
-  if (c.isAi) {
-    let ans = "سؤال جميل! أنا هنا دائماً في لقطة لنتونس وندردش 😄✨";
-    if (q.includes("معنى") || q.includes("لقطة")) ans = "لقطة تعني اللحظة المميزة التي تستحق أن تُوثّق وتُشارك مع العالم 📸💎";
-    else if (q.includes("كيفك") || q.includes("اخبارك")) ans = "أنا بأفضل حال بوجودك يا بطل! كيف يومك في لقطة؟ 🚀";
-    else if (q.includes("نكتة")) ans = "مرة مبرمج فتح الثلاجة لقاها فاضية عملها Refresh 😂❄️";
-    else if (q.includes("مؤسس")) ans = "المؤسس الرسمي لمنصة لقطة هو @al صاحب الشارة الزرقاء والمليون متابع 👑";
-    setTimeout(() => { c.msgs.push({ from: 'in', t: ans }); save(); msgArea.innerHTML += '<div class="bub bin">' + ans + '</div>'; msgArea.scrollTop = msgArea.scrollHeight; }, 400);
-  }
-  save();
-};
-
-window.openReqScreen = () => { go('reqScreen'); rqL.innerHTML = st.reqs.length ? st.reqs.map((r, i) => '<div style="background:var(--card);border:1px solid var(--border);padding:12px;border-radius:12px;margin-bottom:10px"><strong>' + r.n + ' @' + r.u + '</strong><p style="font-size:13px;margin:8px 0">' + r.t + '</p><div style="display:flex;gap:8px"><button class="btn" style="padding:7px" onclick="accReq(' + i + ')">قبول المراسلة ✓</button><button class="sec" style="color:var(--red)" onclick="st.reqs.splice(' + i + ',1);save();openReqScreen()">حذف</button></div></div>').join('') : '<p style="text-align:center;color:var(--sub);padding:20px">لا توجد طلبات معلقة 📭</p>'; };
-window.accReq = i => { const r = st.reqs[i]; st.chats.push({ id: 'u_' + r.u, name: r.n + ' (@' + r.u + ')', sub: 'صديق جديد', msgs: [{ from: 'in', t: r.t }] }); st.reqs.splice(i, 1); save(); go('chat'); openConv('u_' + r.u); };
-window.mkG = () => { if (!ngN.value.trim()) return; st.chats.push({ id: 'g_' + Date.now(), name: ngN.value + ' 👥', sub: 'كروب جديد', msgs: [{ from: 'in', t: 'أهلاً بالجميع في الكروب! 🎉' }] }); save(); cl('grpS'); renChatList(); };
-
-window.srch = q => { sRes.innerHTML = nms.map((n, i) => ({ n, u: hds[i] })).filter(x => x.n.includes(q) || x.u.includes(q.toLowerCase())).map(x => '<div class="row" onclick="openUserProf(\'' + x.u + '\',\'' + x.n + '\')"><span><strong>' + x.n + VER_SVG + '</strong> @' + x.u + '</span><span style="color:var(--blue)">زيارة الملف ‹</span></div>').join(''); };
-
-window.setProfTab = t => { profTab = t; ptPosts.classList.toggle('act', t==='posts'); ptReposts.classList.toggle('act', t==='reposts'); renPr(); };
-function renPr() {
-  if (!st.me) return; pUsr.innerText = st.me.user; pNam.innerText = st.me.name; pBio.innerText = st.me.bio;
-  pVer.innerHTML = st.me.verified ? VER_SVG : ''; pVer.style.display = st.me.verified ? 'inline' : 'none';
-  pLck.style.display = st.me.isPrivate ? 'inline' : 'none'; prvL.innerText = st.me.isPrivate ? 'خاص ‹' : 'عام ‹'; blkCnt.innerText = st.blocked.length + ' ‹';
-  pPicBox.innerHTML = st.me.pic ? '<img src="' + st.me.pic + '">' : '👤';
-  sF.innerText = fmt(st.me.followers || 0); sG.innerText = fmt(st.me.following || 0);
-  const myOrig = st.posts.filter(p => p.user === st.me.user && !p.repBy);
-  const myReps = st.posts.filter(p => p.repBy === st.me.user);
-  sP.innerText = myOrig.length;
-  const list = profTab === 'posts' ? myOrig : myReps;
-  pGrd.innerHTML = list.length ? list.map(p => '<div class="gitem" onclick="viewPost(\'' + p.id + '\')">' + (p.src ? '<img src="' + p.src + '">' : p.cap.slice(0, 40)) + '</div>').join('') : '<div style="grid-column:span 3;text-align:center;color:var(--sub);padding:24px;font-size:12px">' + (profTab==='posts'?'لا توجد منشورات بعد':'لا توجد إعادات نشر في مركزك') + '</div>';
+function syncCloud() {
+  fetch(DB_URL).then(r => r.json()).then(d => {
+    if (!d) return;
+    if (d.users) d.users.forEach(cu => {
+      const idx = st.users.findIndex(u => u.user === cu.user);
+      if (idx === -1) st.users.push(cu);
+      else if (st.me && st.me.user === cu.user) {
+        st.me.pts = Math.max(st.me.pts || 0, cu.pts || 0);
+        st.me.coins = Math.max(st.me.coins || 0, cu.coins || 0);
+      }
+    });
+    if (d.posts && d.posts.length > st.posts.length) st.posts = d.posts;
+    if (d.chats) st.chats = Object.assign({}, st.chats, d.chats);
+    localStorage.setItem('flosta_clean_v1', JSON.stringify(st));
+    if (st.me) renderAll();
+  }).catch(() => {});
 }
 
-window.viewPost = id => {
-  const p = st.posts.find(x => x.id === id); if (!p) return;
-  postViewBody.innerHTML = '<div style="margin-bottom:8px"><strong>' + p.author + (p.verified?VER_SVG:'') + '</strong> <span style="color:var(--sub);font-size:11px">@' + p.user + '</span></div>' +
-    (p.repBy ? '<div style="color:var(--blue);font-size:12px;margin-bottom:6px">🔁 إعادة نشر' + (p.repNote ? ': "' + p.repNote + '"' : '') + '</div>' : '') +
-    (p.src ? '<img src="' + p.src + '" style="width:100%;border-radius:10px;margin-bottom:8px">' : '<div class="p-txt" style="border-radius:10px;margin-bottom:8px">' + p.cap + '</div>') +
-    '<div style="display:flex;gap:8px"><button class="btn" onclick="cl(\'postViewS\');opC(\'' + p.id + '\')">التعليقات (' + (p.comments||[]).length + ') 💬</button>' +
-    (p.repBy === st.me.user ? '<button class="sec" style="color:var(--red)" onclick="cl(\'postViewS\');delRepost(\'' + p.id + '\')">حذف إعادة النشر 🗑️</button>' : '') + '</div>';
-  op('postViewS');
-};
+function setAuthMode(reg) {
+  isReg = reg;
+  document.getElementById('aName').style.display = reg ? 'block' : 'none';
+  document.getElementById('aRef').style.display = reg ? 'block' : 'none';
+  document.getElementById('tabReg').style.background = reg ? '#0095f6' : 'none';
+  document.getElementById('tabReg').style.color = reg ? '#fff' : '#8e8e8e';
+  document.getElementById('tabLog').style.background = !reg ? '#0095f6' : 'none';
+  document.getElementById('tabLog').style.color = !reg ? '#fff' : '#8e8e8e';
+  document.getElementById('authBtn').innerText = reg ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
+}
 
-window.openEdit = () => { edName.value = st.me.name; edUser.value = st.me.user; edBio.value = st.me.bio; op('editS'); };
-window.changeAvatar = inp => { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { st.me.pic = e.target.result; save(); renPr(); alert("✅ تم تحديث الصورة الشخصية!"); }; r.readAsDataURL(f); };
-window.saveEdit = () => { if (edName.value.trim()) st.me.name = edName.value.trim(); if (edUser.value.trim()) st.me.user = edUser.value.trim().toLowerCase(); st.me.bio = edBio.value.trim(); save(); cl('editS'); renPr(); };
-
-window.openSettings = () => { op('setS'); };
-window.togPrv = () => { st.me.isPrivate = !st.me.isPrivate; save(); renPr(); };
-window.op = id => document.getElementById(id).classList.add('open');
-window.cl = id => document.getElementById(id).classList.remove('open');
-
-window.LAQTA_EXTENSIONS = window.LAQTA_EXTENSIONS || [];
-window.LAQTA_EXTENSIONS.push(function(st, save) {
-  const origGo = window.go;
-  window.go = function(id, el) {
-    origGo(id, el);
-    hdr.style.display = (id === 'reels' || id === 'auth') ? 'none' : 'flex';
-    if (id === 'search') window.srch('');
-  };
-
-  window.srch = function(q) {
-    const query = (q || '').trim().toLowerCase();
-    const list = nms.map((n, i) => ({ n: n, u: hds[i] })).filter(x => x.n.includes(query) || x.u.includes(query));
-    sRes.innerHTML = list.length ? list.map(x => '<div class="row" onclick="openUserProf(\'' + x.u + '\',\'' + x.n + '\')"><span><strong>' + x.n + VER_SVG + '</strong> <span style="color:var(--sub)">@' + x.u + '</span></span><span style="color:var(--blue);font-weight:700">عرض الملف ‹</span></div>').join('') : '<p style="text-align:center;color:var(--sub);padding:20px">لا توجد نتائج مطابقة</p>';
-  };
-
-  window.lk = function(id) {
-    const p = st.posts.find(x => x.id == id);
-    if (!p) return;
-    p.liked = !p.liked;
-    p.likes = (p.likes || 0) + (p.liked ? 1 : -1);
-    save(); renP();
-  };
-
-  window.opC = function(id) {
-    cid = id;
-    const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'إبداع حقيقي استمر 🔥👏' }, { u: 'karim', t: 'أفخم منصة عربية 💎' }] };
-    cLst.innerHTML = (p.comments || []).map(c =>
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)">' +
-      '<div style="display:flex;gap:10px"><div class="av" style="width:34px;height:34px;font-size:13px">' + c.u[0].toUpperCase() + '</div>' +
-      '<div><div style="font-size:12px"><strong>@' + c.u + '</strong>' + VER_SVG + ' <span style="color:var(--sub);font-size:10px">الآن</span></div>' +
-      '<div style="font-size:13px;margin-top:3px">' + c.t + '</div>' +
-      '<div style="font-size:11px;color:var(--sub);margin-top:4px;cursor:pointer" onclick="cI.value=\'@' + c.u + ' \';cI.focus()">رد</div></div></div>' +
-      '<button style="background:none;border:none;font-size:14px;cursor:pointer" onclick="this.innerText=this.innerText==\'🤍\'?\'❤️\':\'🤍\'">🤍</button></div>'
-    ).join('');
-    op('comS');
-  };
-  window.addC = function() {
-    const t = cI.value.trim(); if (!t || !cid) return; cI.value = '';
-    const p = st.posts.find(x => x.id == cid);
-    if (p) { p.comments.push({ u: st.me.user, t: t }); save(); renP(); }
-    window.opC(cid);
-  };
-
-  window.sendConv = function() {
-    const q = msgInp.value.trim(); if (!q) return; msgInp.value = '';
-    const c = st.chats.find(x => x.id === curChatId);
-    c.msgs.push({ from: 'out', t: q });
-    msgArea.innerHTML += '<div class="bub bout">' + q + '</div>';
-    msgArea.scrollTop = msgArea.scrollHeight;
-    if (c.isAi) {
-      const typId = 'typ_' + Date.now();
-      msgArea.innerHTML += '<div id="' + typId + '" class="bub bin" style="color:var(--sub);font-style:italic">Laqta AI يكتب الآن... ✍️</div>';
-      msgArea.scrollTop = msgArea.scrollHeight;
-      setTimeout(function() {
-        const el = document.getElementById(typId); if (el) el.remove();
-        let ans = "فكرة ممتازة! من خلال منصة لقطة نقدر نطور أي ميزة ببالك خطوة بخطوة. خبرني أكثر عن رأيك؟ 💡✨";
-        if (q.includes("كيفك") || q.includes("هلا") || q.includes("مرحبا")) ans = "أهلاً وسهلاً فيك يا غالي! منور لقطة، كيف أقدر أساعدك اليوم؟ 🌹🚀";
-        else if (q.includes("تطبيق") || q.includes("لقطة")) ans = "تطبيق لقطة مصمم ليكون أسرع وأجمل منصة تواصل عربية تجمع بين الصور، الريلز، والذكاء الاصطناعي في مكان واحد 💎";
-        else if (q.includes("برمجة") || q.includes("كود")) ans = "البرمجة هي فن تحويل الأفكار إلى واقع ملموس، وأنت الآن تبني تطبيقك الخاص بكل احترافية 👨‍💻🔥";
-        else if (q.includes("نكتة") || q.includes("اضحك")) ans = "واحد سأل الذكاء الاصطناعي: ليش ما تنام؟ قاله: أخاف يطفي السيرفر وأنا بحلم 😂⚡";
-        c.msgs.push({ from: 'in', t: ans }); save();
-        msgArea.innerHTML += '<div class="bub bin">' + ans + '</div>';
-        msgArea.scrollTop = msgArea.scrollHeight;
-      }, 700);
-    }
-    save();
-  };
-    // 5. شاشة عرض ومحرر الستوري الحقيقية مثل إنستغرام (بدون alert)
-  const stView = document.createElement('div');
-  stView.id = 'storyViewer';
-  stView.style.cssText = 'display:none;position:fixed;inset:0;background:#000;z-index:250;flex-direction:column;justify-content:space-between;padding:16px';
-  document.body.appendChild(stView);
-
-  window.viewRealStory = function(u, n, imgUrl, txtOverlay) {
-    stView.style.display = 'flex';
-    stView.innerHTML = '<div><div style="height:3px;background:rgba(255,255,255,.3);border-radius:3px;overflow:hidden;margin-bottom:12px"><div style="width:100%;height:100%;background:#fff"></div></div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><strong>' + n + VER_SVG + ' <span style="font-size:11px;color:#ccc">@' + u + '</span></strong><button onclick="document.getElementById(\'storyViewer\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button></div></div>' +
-      '<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:12px 0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#311042)">' +
-      (imgUrl ? '<img src="' + imgUrl + '" style="width:100%;height:100%;object-fit:cover">' : '<div style="font-size:65px">✨</div>') +
-      (txtOverlay ? '<div style="position:absolute;background:rgba(0,0,0,.65);color:#fff;padding:10px 18px;border-radius:12px;font-size:18px;font-weight:700;text-align:center;max-width:85%">' + txtOverlay + '</div>' : '') + '</div>' +
-      '<div style="display:flex;gap:8px"><input id="stReplyInp" placeholder="إرسال رسالة رد على القصة..." style="margin:0;border-radius:22px"><button class="btn" style="width:auto;border-radius:22px" onclick="document.getElementById(\'storyViewer\').style.display=\'none\'">إرسال ✈️</button></div>';
-  };
-
-  let tempStoryImg = '';
-  window.uploadStory = function(inp) {
-    const f = inp.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = function(e) {
-      tempStoryImg = e.target.result;
-      cl('storyS');
-      stView.style.display = 'flex';
-      stView.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><button onclick="document.getElementById(\'storyViewer\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button><button class="sec" onclick="window.toggleStoryTxt()">Aa إضافة نص</button></div>' +
-        '<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:12px 0;border-radius:16px;overflow:hidden"><img src="' + tempStoryImg + '" style="width:100%;height:100%;object-fit:cover">' +
-        '<input id="stTxtBox" placeholder="اكتب نصاً على الصورة..." style="display:none;position:absolute;width:85%;background:rgba(0,0,0,.7);border:none;color:#fff;font-size:18px;font-weight:700;text-align:center;border-radius:12px;padding:12px"></div>' +
-        '<button class="btn" onclick="window.publishRealStory()">نشر في قصتك الآن ➔</button>';
-    };
-    r.readAsDataURL(f);
-  };
-  window.toggleStoryTxt = function() {
-    const box = document.getElementById('stTxtBox');
-    box.style.display = box.style.display === 'none' ? 'block' : 'none';
-    if (box.style.display === 'block') box.focus();
-  };
-  window.publishRealStory = function() {
-    const txt = (document.getElementById('stTxtBox') || {}).value || '';
-    st.stories = st.stories.filter(x => x.user !== st.me.user);
-    st.stories.unshift({ user: st.me.user, src: tempStoryImg, txt: txt });
-    save();
-    document.getElementById('storyViewer').style.display = 'none';
-    renStories();
-  };
-
-  window.renStories = function() {
-    const mySt = st.stories.find(s => s.user === st.me.user);
-    let h = '<div style="text-align:center;min-width:66px"><div class="ring ' + (mySt ? '' : 'no-st') + '" onclick="' + (mySt ? "window.viewRealStory('" + st.me.user + "','" + st.me.name + "','" + mySt.src + "','" + (mySt.txt||'') + "')" : "op('storyS')") + '"><div class="av">' + (mySt ? '<img src="' + mySt.src + '">' : (st.me.pic ? '<img src="' + st.me.pic + '">' : '👤')) + '</div><div class="plus-b" onclick="event.stopPropagation();op(\'storyS\')">+</div></div><span style="font-size:11px">قصتك</span></div>';
-    h += nms.filter((_, i) => !st.blocked.includes(hds[i])).map((n, i) => '<div style="text-align:center;min-width:66px" onclick="window.viewRealStory(\'' + hds[i] + '\',\'' + n + '\',\'\',\'لحظات جميلة مع ' + n + ' ✨\')"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
-    stBar.innerHTML = h;
-  };
-
-  // 6. فيديوهات ريلز حقيقية شغالة بصوت + لانهائية + رفع من الاستوديو
-  const gBase = ['https:/', 'https://googleapis.com', 'gtv-videos-bucket', 'sample'].join('/');
-  const vList = [
-    gBase + '/ForBiggerBlazes.mp4',
-    gBase + '/ForBiggerEscapes.mp4',
-    gBase + '/ForBiggerFun.mp4',
-    gBase + '/ForBiggerJoy.mp4'
-  ];
-    window.startCall = function(type) {
-    callDiv.style.display = 'flex';
-    callDiv.innerHTML = '<div style="text-align:center"><div style="font-size:13px;color:#10b981">مكالمة ' + type + ' جارية...</div><h2 style="margin-top:10px">' + convTitle.innerText + '</h2><p style="color:#a8a8a8;margin-top:6px">00:01</p></div>' +
-      '<div style="width:110px;height:110px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:46px">👤</div>' +
-      '<div style="display:flex;gap:20px"><button class="sec" style="border-radius:50%;width:56px;height:56px;font-size:22px" onclick="this.style.opacity=.5">🔇</button><button style="background:var(--red);border:none;color:#fff;border-radius:50%;width:64px;height:64px;font-size:24px" onclick="document.getElementById(\'callOverlay\').style.display=\'none\'">📵</button></div>';
-  };
-});
-
-window.LAQTA_EXTENSIONS.push(function(st, save) {
-  const avColors = ['linear-gradient(45deg,#f09433,#bc1888)', 'linear-gradient(45deg,#0095f6,#00d2ff)', 'linear-gradient(45deg,#10b981,#059669)', 'linear-gradient(45deg,#8b5cf6,#ec4899)'];
-  const emojis = ['❤️','🙌','🔥','👏','😢','😍','😮','😂'];
-
-  window.opC = function(id) {
-    cid = id;
-    const p = st.posts.find(x => x.id == id) || { comments: [{ u: 'sara', t: 'إبداع حقيقي استمر 🔥👏', likes: 12 }, { u: 'karim', t: 'أفخم منصة عربية 💎', likes: 8 }] };
-    
-    let html = (p.comments || []).map((c, idx) => {
-      const bg = avColors[idx % avColors.length];
-      const pic = (c.u === st.me.user && st.me.pic) ? '<img src="' + st.me.pic + '">' : c.u[0].toUpperCase();
-      return '<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0">' +
-        '<div style="display:flex;gap:10px;flex:1">' +
-        '<div class="av" style="width:36px;height:36px;font-size:14px;background:' + bg + ';color:#fff;border:none;flex-shrink:0">' + pic + '</div>' +
-        '<div style="flex:1">' +
-        '<div style="font-size:12px;display:flex;align-items:center;gap:4px"><strong>' + c.u + '</strong>' + VER_SVG + '<span style="color:var(--sub);font-size:11px">الآن</span></div>' +
-        '<div style="font-size:13.5px;margin-top:3px;line-height:1.4;color:var(--text)">' + c.t + '</div>' +
-        '<div style="display:flex;gap:14px;font-size:11px;color:var(--sub);margin-top:6px;font-weight:600">' +
-        '<span style="cursor:pointer" onclick="cI.value=\'@' + c.u + ' \';cI.focus()">رد</span>' +
-        '<span>عرض الترجمة</span></div></div></div>' +
-        '<div style="text-align:center;min-width:28px"><button style="background:none;border:none;font-size:14px;cursor:pointer;color:var(--sub)" onclick="this.innerText=this.innerText==\'♡\'?\'❤️\':\'♡\'">♡</button>' +
-        '<div style="font-size:10px;color:var(--sub)">' + (c.likes || 1) + '</div></div></div>';
-    }).join('');
-
-    cLst.innerHTML = html;
-    let bar = document.getElementById('igEmojiBar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'igEmojiBar';
-      bar.style.cssText = 'display:flex;justify-content:space-between;padding:8px 4px;border-top:1px solid var(--border);margin-top:6px;font-size:20px';
-      bar.innerHTML = emojis.map(e => '<span style="cursor:pointer" onclick="cI.value+=\'' + e + '\';cI.focus()">' + e + '</span>').join('');
-      cLst.parentNode.insertBefore(bar, cLst.nextSibling);
-    }
-    op('comS');
-  };
-});
-window.LAQTA_EXTENSIONS.push(function(st, save) {
-  // 1. منع تحديث الصفحة عند السحب للأسفل + خط عربي حديث وأيقونات SVG عصرية
-  const fLink = document.createElement('link');
-  fLink.rel = 'stylesheet';
-  fLink.href = 'https://googleapis.com';
-  document.head.appendChild(fLink);
-
-  const css = document.createElement('style');
-  css.innerHTML = 'html, body { overscroll-behavior-y: contain !important; } * { font-family: "Cairo", sans-serif !important; } .nbtn svg, .abtn svg { vertical-align: middle; }';
-  document.head.appendChild(css);
-
-  const svgIcons = {
-    home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
-    reels: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
-    chat: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
-    search: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
-    prof: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
-  };
-  const nBtns = document.querySelectorAll('#nav .nbtn');
-  if (nBtns.length >= 5) {
-    nBtns[0].innerHTML = svgIcons.home; nBtns[1].innerHTML = svgIcons.reels;
-    nBtns[2].innerHTML = svgIcons.chat; nBtns[3].innerHTML = svgIcons.search; nBtns[4].innerHTML = svgIcons.prof;
+function doAuth() {
+  const u = document.getElementById('aUser').value.trim().toLowerCase().replace(/\s+/g, '_');
+  const p = document.getElementById('aPass').value.trim();
+  const n = document.getElementById('aName').value.trim() || u;
+  const ref = document.getElementById('aRef').value.trim().toLowerCase();
+  if (!u || !p) return alert('يرجى إدخال اسم المستخدم وكلمة المرور');
+  if (isReg) {
+    if (st.users.some(x => x.user === u)) return alert('هذا اليوزر (@' + u + ') محجوز مسبقاً! اختر يوزر آخر.');
+    const newU = { id: 'u_' + Date.now(), name: n, user: u, pass: p, bio: 'عضو في مجتمع فلوستا ✨', pic: LOGO_SVG, pts: 50, coins: 20, followers: ['official'], following: ['official', 'agent', AI_ID] };
+    if (ref) { const inv = st.users.find(x => x.user === ref); if (inv) inv.pts = (inv.pts || 0) + 100; }
+    st.users.push(newU);
+    st.me = newU;
+  } else {
+    const found = st.users.find(x => x.user === u && x.pass === p);
+    if (!found) return alert('اسم المستخدم أو كلمة المرور غير صحيحة!');
+    st.me = found;
   }
+  save(); boot();
+}
 
-  // 2. ظهور صورة البروفايل بجانب الاسم في الشات
-  const origOpenConv = window.openConv;
-  window.openConv = function(id) {
-    origOpenConv(id);
-    const c = st.chats.find(x => x.id === id);
-    if (!c) return;
-    const ch = c.name[0].toUpperCase();
-    convTitle.innerHTML = '<div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:32px;height:32px;font-size:13px;background:var(--blue);color:#fff;border:none">' + ch + '</div><span>' + c.name + '</span></div>';
-  };
+function logout() { st.me = null; localStorage.setItem('flosta_clean_v1', JSON.stringify(st)); location.reload(); }
 
-  // 3. نظام الستوري المتكامل (تقليب يمين/يسار + سحب للأسفل للإغلاق بدون تحديث + قلب + مشاركة + حذف + مشاهدين)
-  const sv = document.getElementById('storyViewer') || document.createElement('div');
-  sv.id = 'storyViewer';
-  sv.style.cssText = 'display:none;position:fixed;inset:0;background:#000;z-index:250;flex-direction:column;justify-content:space-between;padding:16px;touch-action:none';
-  if (!sv.parentNode) document.body.appendChild(sv);
-
-  let stTouchY = 0;
-  sv.ontouchstart = function(e) { stTouchY = e.touches[0].clientY; };
-  sv.ontouchmove = function(e) { e.preventDefault(); };
-  sv.ontouchend = function(e) {
-    if (e.changedTouches[0].clientY - stTouchY > 75) sv.style.display = 'none';
-  };
-
-  let allStoriesList = [];
-  function buildStoriesList() {
-    allStoriesList = [];
-    const mySt = st.stories.find(s => s.user === st.me.user);
-    if (mySt) allStoriesList.push({ u: st.me.user, n: st.me.name, src: mySt.src, txt: mySt.txt || '', isMe: true, viewers: ['سارة الأحمد (@sara)', 'كريم الشامي (@karim)', 'نور الهدى (@noor)'] });
-    nms.forEach((n, i) => {
-      if (!st.blocked.includes(hds[i])) allStoriesList.push({ u: hds[i], n: n, src: '', txt: 'لحظات جميلة مع ' + n + ' ✨', isMe: false });
-    });
+function boot() {
+  syncCloud();
+  if (!st.me) {
+    document.getElementById('authScr').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+    return;
   }
+  document.getElementById('authScr').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  renderAll();
+}
 
-  window.openStoryAt = function(idx) {
-    buildStoriesList();
-    if (idx < 0 || idx >= allStoriesList.length) { sv.style.display = 'none'; return; }
-    const item = allStoriesList[idx];
-    sv.style.display = 'flex';
-    sv.innerHTML =
-      '<div><div style="display:flex;gap:4px;margin-bottom:10px">' + allStoriesList.map((_, i) => '<div style="flex:1;height:3px;border-radius:3px;background:' + (i <= idx ? '#fff' : 'rgba(255,255,255,.3)') + '"></div>').join('') + '</div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:8px"><div class="av" style="width:32px;height:32px;font-size:13px">' + item.n[0] + '</div><strong>' + item.n + VER_SVG + '</strong></div>' +
-      '<div style="display:flex;gap:10px;align-items:center">' + (item.isMe ? '<button class="sec" style="color:var(--red);padding:4px 8px" onclick="window.delMyStory()">حذف 🗑️</button>' : '') +
-      '<button onclick="document.getElementById(\'storyViewer\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button></div></div></div>' +
-      '<div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:10px 0;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#311042)">' +
-      '<div onclick="window.openStoryAt(' + (idx + 1) + ')" style="position:absolute;left:0;top:0;bottom:0;width:45%;z-index:10"></div>' +
-      '<div onclick="window.openStoryAt(' + (idx - 1) + ')" style="position:absolute;right:0;top:0;bottom:0;width:45%;z-index:10"></div>' +
-      (item.src ? '<img src="' + item.src + '" style="width:100%;height:100%;object-fit:cover">' : '<div style="font-size:65px">✨</div>') +
-      (item.txt ? '<div style="position:absolute;background:rgba(0,0,0,.65);color:#fff;padding:10px 18px;border-radius:12px;font-size:17px;font-weight:700;text-align:center;max-width:85%">' + item.txt + '</div>' : '') + '</div>' +
-      (item.isMe ? '<div class="row" style="border:none;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px" onclick="window.showStoryViewers()"><span>👁️ المشاهدات (' + item.viewers.length + ')</span><span>عرض القائمة ‹</span></div>' :
-      '<div style="display:flex;gap:8px;align-items:center"><input placeholder="رد على القصة..." style="margin:0;border-radius:22px"><button class="abtn" onclick="this.innerText=this.innerText==\'🤍\'?\'❤️\':\'🤍\'">🤍</button><button class="abtn" onclick="document.getElementById(\'storyViewer\').style.display=\'none\';openShare(\'قصة ' + item.n + '\')">📤</button></div>');
-  };
+function goTab(id, btn) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
 
-  window.showStoryViewers = function() {
-    postViewBody.innerHTML = '<h4 style="margin-bottom:10px">👁️ الأشخاص الذين شاهدوا قصتك (3)</h4>' +
-      '<div class="row"><span><strong>سارة الأحمد</strong>' + VER_SVG + ' @sara</span><span style="color:var(--sub);font-size:11px">منذ 2د</span></div>' +
-      '<div class="row"><span><strong>كريم الشامي</strong>' + VER_SVG + ' @karim</span><span style="color:var(--sub);font-size:11px">منذ 5د</span></div>' +
-      '<div class="row"><span><strong>نور الهدى</strong>' + VER_SVG + ' @noor</span><span style="color:var(--sub);font-size:11px">منذ 9د</span></div>';
-    op('postViewS');
-  };
+function renderAll() {
+  document.getElementById('topCoins').innerText = st.me.coins || 0;
+  document.getElementById('wPts').innerText = st.me.pts || 0;
+  document.getElementById('wCoins').innerText = st.me.coins || 0;
+  document.getElementById('wUsd').innerText = ((st.me.pts || 0) / 1000).toFixed(2);
 
-  window.delMyStory = function() {
-    st.stories = st.stories.filter(x => x.user !== st.me.user);
-    save(); sv.style.display = 'none'; renStories();
-  };
+  document.getElementById('storiesBar').innerHTML = st.users.map((u, i) => `
+    <div class="st-item" onclick="${i === 0 ? `openLiveRoom('${u.name}','${u.pic}')` : `openChatWith('${u.id}')`}">
+      <div class="st-ring ${i === 0 ? 'live' : ''}"><img src="${u.pic}"></div>
+      ${i === 0 ? '<span class="live-pill">LIVE</span>' : ''}
+      <span style="font-size:11px;color:#e5e5e5">${u.user}</span>
+    </div>`).join('');
 
-  window.renStories = function() {
-    const mySt = st.stories.find(s => s.user === st.me.user);
-    let h = '<div style="text-align:center;min-width:66px"><div class="ring ' + (mySt ? '' : 'no-st') + '" onclick="' + (mySt ? 'window.openStoryAt(0)' : "op('storyS')") + '"><div class="av">' + (mySt ? '<img src="' + mySt.src + '">' : (st.me.pic ? '<img src="' + st.me.pic + '">' : '👤')) + '</div><div class="plus-b" onclick="event.stopPropagation();op(\'storyS\')">+</div></div><span style="font-size:11px">قصتك</span></div>';
-    let offset = mySt ? 1 : 0;
-    h += nms.filter((_, i) => !st.blocked.includes(hds[i])).map((n, i) => '<div style="text-align:center;min-width:66px" onclick="window.openStoryAt(' + (i + offset) + ')"><div class="ring"><div class="av">' + n[0] + '</div></div><span style="font-size:11px">' + hds[i] + '</span></div>').join('');
-    stBar.innerHTML = h;
-  };
-                                                                                // 4. فيديوهات ريلز حقيقية شغالة بصوت + معاينة الفيديو قبل النشر مثل إنستغرام
-  const wBase = ['https:/', 'media.w3.org', '2010', '05'].join('/');
-  const vList = [
-    wBase + '/sintel/trailer_hd.mp4',
-    wBase + '/bunny/trailer.mp4',
-    wBase + '/video/movie_300.mp4'
-  ];
-  st.userReels = st.userReels || [];
-  let rPage = 6, tempReelUrl = '';
-
-  const rPrevDiv = document.createElement('div');
-  rPrevDiv.id = 'reelPreviewModal';
-  rPrevDiv.style.cssText = 'display:none;position:fixed;inset:0;background:#000;z-index:260;flex-direction:column;justify-content:space-between;padding:16px';
-  document.body.appendChild(rPrevDiv);
-
-  window.previewReelBeforePost = function(inp) {
-    const f = inp.files[0]; if (!f) return;
-    tempReelUrl = URL.createObjectURL(f);
-    rPrevDiv.style.display = 'flex';
-    rPrevDiv.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center"><strong>معاينة الريل قبل النشر 🎬</strong><button onclick="document.getElementById(\'reelPreviewModal\').style.display=\'none\'" style="background:none;border:none;color:#fff;font-size:24px">✕</button></div>' +
-      '<div style="flex:1;margin:12px 0;border-radius:16px;overflow:hidden;background:#111"><video src="' + tempReelUrl + '" autoplay loop controls playsinline style="width:100%;height:100%;object-fit:cover"></video></div>' +
-      '<div><input id="reelCapInp" placeholder="اكتب وصفاً أو هاشتاغ للريل..." style="margin-bottom:10px">' +
-      '<button class="btn" onclick="window.confirmPublishReel()">نشر الريل الآن 🚀</button></div>';
-  };
-
-  window.confirmPublishReel = function() {
-    const cap = (document.getElementById('reelCapInp') || {}).value || 'فيديو ريل جديد على لقطة 🎬✨';
-    st.userReels.unshift({ url: tempReelUrl, user: st.me.user, name: st.me.name, ver: st.me.verified, cap: cap });
-    rPrevDiv.style.display = 'none';
-    window.renR();
-  };
-
-  window.renR = function() {
-    let html = '<label style="position:fixed;top:14px;left:14px;z-index:80;background:rgba(0,149,246,.92);color:#fff;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer">+ نشر فيديو ريل 🎬<input type="file" accept="video/*" style="display:none" onchange="window.previewReelBeforePost(this)"></label>';
-    st.userReels.forEach(ur => {
-      html += '<div class="reel" style="height:92vh;background:#000"><video src="' + ur.url + '" autoplay loop playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video><div class="r-inf"><strong>' + ur.name + (ur.ver ? VER_SVG : '') + ' @' + ur.user + '</strong><p style="font-size:12px;margin-top:4px">' + ur.cap + '</p></div></div>';
-    });
-    for (let i = 0; i < rPage; i++) {
-      const idx = i % 6, vUrl = vList[i % vList.length];
-      html += '<div class="reel" style="height:92vh;background:#000"><video src="' + vUrl + '" autoplay loop playsinline onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>' +
-        '<div class="r-side"><button onclick="this.innerText=\'❤️\'">🤍</button><button onclick="opC(\'d1\')">💬</button><button onclick="openRepost(\'d1\')">🔁</button><button onclick="openShare(\'ريل مميز على لقطة 🎬\')">📤</button></div>' +
-        '<div class="r-inf"><strong onclick="openUserProf(\'' + hds[idx] + '\',\'' + nms[idx] + '\')" style="cursor:pointer">' + nms[idx] + VER_SVG + ' @' + hds[idx] + '</strong><p style="font-size:12px;margin-top:4px">اضغط على الفيديو لكتم/تشغيل الصوت 🔊 #لقطة #ريلز</p></div></div>';
-    }
-    html += '<button class="btn" style="border-radius:0;padding:18px" onclick="window.moreReels()">🎬 تحميل المزيد من الريلز (لانهائي)</button>';
-    rBox.innerHTML = html;
-  };
-  window.moreReels = function() { rPage += 6; window.renR(); };
-});
- 
-window.LAQTA_EXTENSIONS.push(function(st, save) {
-  // 1. تمرير الريلز المغناطيسي فيديو بفيديو مثل تيك توك وإنستغرام (Scroll Snap)
-  const snapCss = document.createElement('style');
-  snapCss.innerHTML = `
-    #reels { height: 100vh !important; overflow-y: scroll !important; scroll-snap-type: y mandatory !important; scroll-behavior: smooth; }
-    #reels .reel { height: 100vh !important; scroll-snap-align: start !important; scroll-snap-stop: always !important; border-bottom: none !important; }
-    #reels::-webkit-scrollbar { display: none; }
-  `;
-  document.head.appendChild(snapCss);
-
-  // 2. تحديث شريط الكتابة في الشات (إخفاء زر الإرسال وإظهاره عند الكتابة فقط + أيقونات عصرية)
-  const inpBar = msgInp.parentElement;
-  inpBar.style.cssText = 'display:flex;gap:8px;align-items:center;background:var(--input);padding:7px 12px;border-radius:26px;border:1px solid var(--border)';
-  
-  const sendBtn = inpBar.querySelector('button:last-child');
-  const voiceBtn = inpBar.querySelector('button:not(:last-child)');
-  const mediaLabels = inpBar.querySelectorAll('label');
-
-  if (mediaLabels[0]) { mediaLabels[0].firstChild.textContent = ''; mediaLabels[0].insertAdjacentHTML('afterbegin', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'); }
-  if (mediaLabels[1]) { mediaLabels[1].firstChild.textContent = ''; mediaLabels[1].insertAdjacentHTML('afterbegin', '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>'); }
-  if (voiceBtn) voiceBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>';
-
-  sendBtn.style.display = 'none';
-  sendBtn.style.padding = '7px 16px';
-  sendBtn.style.borderRadius = '20px';
-
-  function updateInputBar() {
-    const hasText = msgInp.value.trim().length > 0;
-    sendBtn.style.display = hasText ? 'inline-block' : 'none';
-    if (voiceBtn) voiceBtn.style.display = hasText ? 'none' : 'inline-flex';
-    mediaLabels.forEach(l => l.style.display = hasText ? 'none' : 'inline-flex');
-  }
-  msgInp.addEventListener('input', updateInputBar);
-  const origSendConv = window.sendConv;
-  window.sendConv = function() { origSendConv(); updateInputBar(); };
-
-  // 3. إضافة ميزة "سمات الدردشة" (Chat Themes) في أعلى المحادثة
-  const themes = [
-    { name: '🌑 داكن كلاسيكي', bg: 'transparent' },
-    { name: '🌌 ليلة النجوم', bg: 'linear-gradient(180deg, #1e1b4b 0%, #090d16 100%)' },
-    { name: '🌊 أزرق المحيط', bg: 'linear-gradient(180deg, #0c4a6e 0%, #082f49 100%)' },
-    { name: '🌅 وردي الغروب', bg: 'linear-gradient(180deg, #701a75 0%, #1e1b4b 100%)' },
-    { name: '🌲 زمردي هادئ', bg: 'linear-gradient(180deg, #064e3b 0%, #022c22 100%)' }
-  ];
-  let curThemeIdx = 0;
-
-  const topActions = convBox.querySelector('div > div:last-child');
-  if (topActions) {
-    const themeBtn = document.createElement('button');
-    themeBtn.className = 'abtn';
-    themeBtn.title = 'تغيير سمة الدردشة';
-    themeBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>';
-    themeBtn.onclick = function() {
-      curThemeIdx = (curThemeIdx + 1) % themes.length;
-      msgArea.style.background = themes[curThemeIdx].bg;
-      msgArea.style.borderRadius = '14px';
-      msgArea.style.padding = '12px';
-      msgArea.innerHTML += '<div style="text-align:center;font-size:11px;color:var(--sub);margin:8px 0">🎨 تم تغيير سمة الدردشة إلى: ' + themes[curThemeIdx].name + '</div>';
-      msgArea.scrollTop = msgArea.scrollHeight;
-    };
-    topActions.prepend(themeBtn);
-  }
-});
-window.LAQTA_EXTENSIONS.push(function() {
-  // 1. رفع الشريط السفلي العائم قليلاً للأعلى + تنسيق شريط الشات العلوي
-  const layoutCss = document.createElement('style');
-  layoutCss.innerHTML = `
-    .float-nav { bottom: 26px !important; }
-    #convBox > div:first-child { padding-top: 18px !important; padding-bottom: 12px !important; align-items: center !important; }
-    #convBox > div:first-child > div:last-child { display: flex !important; align-items: center !important; gap: 14px !important; padding-top: 4px !important; }
-    #msgArea { height: calc(100vh - 155px) !important; }
-  `;
-  document.head.appendChild(layoutCss);
-
-  // 2. جعل المحادثة تأخذ كامل الشاشة (إخفاء الشريط العلوي والسفلي داخل المحادثة وإعادتهما عند الخروج)
-  const origOpenConv2 = window.openConv;
-  window.openConv = function(id) {
-    origOpenConv2(id);
-    hdr.style.display = 'none';
-    nav.style.display = 'none';
-  };
-
-  const origCloseConv = window.closeConv;
-  window.closeConv = function() {
-    origCloseConv();
-    hdr.style.display = 'flex';
-    nav.style.display = 'flex';
-  };
-});
-  
-window.LAQTA_EXTENSIONS.push(function(st) {
-  // 1. شريط تنقل سفلي كامل العرض ملتصق بحافة الشاشة تماماً مثل الصورة
-  const fixNavAndChatCss = document.createElement('style');
-  fixNavAndChatCss.innerHTML = `
-    .float-nav {
-      bottom: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      max-width: 100% !important;
-      border-radius: 0 !important;
-      border-left: none !important;
-      border-right: none !important;
-      border-bottom: none !important;
-      background: var(--bg) !important;
-      padding: 10px 0 12px !important;
-      box-shadow: none !important;
-    }
-    body { padding-bottom: 58px !important; }
-
-    /* تثبيت شريط الاسم والمكالمات في أعلى الشات وشريط الكتابة في الأسفل */
-    #chat { padding: 0 !important; }
-    #chatHome { padding: 12px !important; }
-    #convBox {
-      display: flex;
-      flex-direction: column;
-      height: 100vh !important;
-      overflow: hidden !important;
-      background: var(--bg);
-    }
-    #convBox > div:first-child {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 30 !important;
-      background: var(--bg) !important;
-      padding: 14px 12px 10px !important;
-      border-bottom: 1px solid var(--border) !important;
-      flex-shrink: 0 !important;
-    }
-    #msgArea {
-      flex: 1 !important;
-      height: auto !important;
-      overflow-y: auto !important;
-      padding: 12px !important;
-    }
-    #convBox > div:last-child {
-      flex-shrink: 0 !important;
-      margin: 8px 10px 14px !important;
-    }
-  `;
-  document.head.appendChild(fixNavAndChatCss);
-
-  // 2. وضع صورة البروفايل الدائرية المصغرة مكان أيقونة الملف الشخصي على اليسار
-  const origBoot = window.boot;
-  window.boot = function() {
-    origBoot();
-    const profBtn = document.querySelectorAll('#nav .nbtn')[4];
-    if (profBtn && st.me) {
-      profBtn.innerHTML = st.me.pic
-        ? '<img src="' + st.me.pic + '" style="width:25px;height:25px;border-radius:50%;object-fit:cover;border:1.5px solid var(--text);vertical-align:middle">'
-        : '<div style="width:25px;height:25px;border-radius:50%;background:var(--sub);color:var(--bg);font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle">' + st.me.user[0].toUpperCase() + '</div>';
-    }
-  };
-  if (st.me) window.boot();
-
-  // ضمان عمل display:flex عند فتح المحادثة وإخفائها عند الإغلاق
-  const origOpen3 = window.openConv;
-  window.openConv = function(id) {
-    origOpen3(id);
-    convBox.style.display = 'flex';
-  };
-  const origClose3 = window.closeConv;
-  window.closeConv = function() {
-    convBox.style.display = 'none';
-    origClose3();
-  };
-});
-window.LAQTA_EXTENSIONS.push(function() {
-  // 1. إنزال الشريط العلوي عن شريط بطارية الهاتف + إخفاؤه عند التمرير للأسفل
-  const topFixCss = document.createElement('style');
-  topFixCss.innerHTML = `
-    #hdr {
-      padding-top: 36px !important;
-      padding-bottom: 12px !important;
-      transition: transform 0.25s ease !important;
-    }
-    #hdr.hide-top {
-      transform: translateY(-100%) !important;
-    }
-  `;
-  document.head.appendChild(topFixCss);
-
-  // مراقبة التمرير لإخفاء الشريط العلوي عند النزول وإظهاره عند الصعود
-  let lastY = window.scrollY;
-  window.addEventListener('scroll', function() {
-    const curY = window.scrollY;
-    if (curY > lastY && curY > 60) {
-      hdr.classList.add('hide-top');
-    } else {
-      hdr.classList.remove('hide-top');
-    }
-    lastY = curY;
-  });
-
-  // 2. استبدال أيقونة القلب وزر النشر بأيقونات خطية عصرية نظيفة (SVG)
-  const notifBtn = hdr.querySelector('button:first-child');
-  if (notifBtn) {
-    const dot = notifBtn.querySelector('#nDot');
-    notifBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
-    if (dot) notifBtn.appendChild(dot);
-  }
-
-  const addBtn = hdr.querySelector('div button:first-child');
-  if (addBtn) {
-    addBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>';
-  }
-});
-  window.LAQTA_EXTENSIONS.push(function() {
-  // ربط زر الرجوع في الهاتف بالتنقل الداخلي للتطبيق (History API)
-  history.pushState({ scr: 'feed' }, '');
-
-  const origGoBackFix = window.go;
-  window.go = function(id, el) {
-    origGoBackFix(id, el);
-    if (id !== 'feed' && id !== 'auth') {
-      history.pushState({ scr: id }, '');
-    }
-  };
-
-  window.addEventListener('popstate', function() {
-    // 1. إغلاق أي نافذة منبثقة مفتوحة أولاً (مثل التعليقات، الإعدادات، الستوري، أو المكالمة)
-    const openSheet = document.querySelector('.sheet.open');
-    if (openSheet) {
-      openSheet.classList.remove('open');
-      history.pushState({ scr: 'stay' }, '');
-      return;
-    }
-    if (document.getElementById('storyViewer') && document.getElementById('storyViewer').style.display === 'flex') {
-      document.getElementById('storyViewer').style.display = 'none';
-      history.pushState({ scr: 'stay' }, '');
-      return;
-    }
-    if (convBox && convBox.style.display === 'flex') {
-      window.closeConv();
-      history.pushState({ scr: 'chat' }, '');
-      return;
-    }
-
-    // 2. إذا كنت في أي قسم غير الرئيسية، ارجع للرئيسية خطوة للوراء
-    const activeScr = document.querySelector('.scr.act');
-    if (activeScr && activeScr.id !== 'feed' && activeScr.id !== 'auth') {
-      window.go('feed', document.querySelectorAll('#nav .nbtn')[0]);
-      history.pushState({ scr: 'feed' }, '');
-    }
-  });
-});
-  
-window.LAQTA_EXTENSIONS.push(function(st) {
-  const DB_BASE = 'https://firebaseio.com';
-  const DB_URL = DB_BASE + '/laqta.json';
-  const CALL_URL = DB_BASE + '/calls';
-  let syncing = false, lastHash = '';
-
-  function syncFromCloud() {
-    fetch(DB_URL).then(r => r.json()).then(data => {
-      if (!data) return;
-      const hash = JSON.stringify({ p: (data.posts||[]).length, c: Object.keys(data.chats||{}).length, u: (data.users||[]).length, s: (data.stories||[]).length });
-      if (hash === lastHash) return;
-      lastHash = hash;
-      syncing = true;
-      if (data.users) {
-        data.users.forEach(cu => {
-          const idx = st.users.findIndex(u => u.id === cu.id);
-          if (idx === -1) st.users.push(cu);
-          else if (!st.me || st.me.id !== cu.id) st.users[idx] = cu;
-        });
-      }
-      if (data.posts) st.posts = data.posts;
-      if (data.stories) st.stories = data.stories;
-      if (data.chats) st.chats = Object.assign({}, st.chats, data.chats);
-      if (st.me) {
-        const meFresh = st.users.find(u => u.id === st.me.id);
-        if (meFresh) st.me = meFresh;
-      }
-      localStorage.setItem('laqta_v1', JSON.stringify(st));
-      if (typeof renderAll === 'function' && st.me) renderAll();
-      syncing = false;
-    }).catch(() => {});
-  }
-
-  const origSaveCloud = window.save;
-  window.save = function() {
-    origSaveCloud();
-    if (syncing) return;
-    const payload = { users: st.users, posts: st.posts, stories: st.stories, chats: st.chats };
-    lastHash = JSON.stringify({ p: (payload.posts||[]).length, c: Object.keys(payload.chats||{}).length, u: (payload.users||[]).length, s: (payload.stories||[]).length });
-    fetch(DB_URL, { method: 'PUT', body: JSON.stringify(payload) }).catch(() => {});
-  };
-
-  syncFromCloud();
-  setInterval(syncFromCloud, 3000);
-
-  const origDoAuth = window.doAuth;
-  window.doAuth = function() {
-    const uVal = authUser.value.trim().toLowerCase().replace(/\s+/g, '_');
-    if (typeof isReg !== 'undefined' && isReg && uVal) {
-      if (st.users.some(x => x.user.toLowerCase() === uVal) || uVal === 'laqta_ai') {
-        alert('عذراً، اسم المستخدم (@' + uVal + ') محجوز لشخص آخر! اختر يوزر مختلف.');
-        return;
-      }
-    }
-    origDoAuth();
-  };
-
-  const origSaveProf = window.saveProf;
-  window.saveProf = function() {
-    const newU = editUser.value.trim().toLowerCase().replace(/\s+/g, '_');
-    if (newU && st.users.some(x => x.id !== st.me.id && x.user.toLowerCase() === newU)) {
-      alert('هذا اليوزر (@' + newU + ') مستخدم مسبقاً! جرب اسماً آخر.');
-      return;
-    }
-    origSaveProf();
-  };
-
-  const AI_ID = 'laqta_ai_bot';
-   if (!st.users.find(u => u.id === AI_ID)) {
-    st.users.unshift({
-      id: AI_ID, name: 'لقطة AI ✨', user: 'laqta_ai', pass: 'ai_locked_99',
-      bio: 'مساعدك الذكي في لقطة 🤖✨ أسولف وأضحك وأصمملك صور خرافية (بس مالي بالبرمجة 😄)',
-      pic: 'data:image/svg+xml,%3Csvg xmlns=%22http://w3.org viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%230095f6%22/%3E%3Ctext x=%2250%22 y=%2265%22 font-size=%2246%22 text-anchor=%22middle%22 fill=%22white%22%3E🤖%3C/text%3E%3C/svg%3E',
-      verified: true, followers: ['admin'], following: []
-    });
-  }
-
-  const origSendMsgAi = window.sendMsg;
-  window.sendMsg = function() {
-    const txt = msgIn.value.trim();
-    const targetId = activeChat;
-    origSendMsgAi();
-    if (targetId !== AI_ID || !txt || !st.me) return;
-    const cid = [st.me.id, AI_ID].sort().join('_');
-
-    if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق|تطبيق|موقع)/i.test(txt)) {
-      setTimeout(() => {
-        st.chats[cid].push({ from: AI_ID, text: 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨ احكيلي شو حابب نصمم أو نسولف عنه؟', time: 'الآن' });
-        window.save(); if (activeChat === AI_ID) renderMsgs();
-      }, 600);
-      return;
-    }
-
-    if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(txt)) {
-      const cleanPrompt = txt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'beautiful futuristic digital art';
-      const imgUrl = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(cleanPrompt + ', ultra detailed, vibrant lighting, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
-      st.chats[cid].push({ from: AI_ID, text: 'ثواني يا فنان وبتكون لوحتك جاهزة 🎨✨...', time: 'الآن' });
-      if (activeChat === AI_ID) renderMsgs();
-      setTimeout(() => {
-        st.chats[cid].pop();
-        st.chats[cid].push({ from: AI_ID, text: 'تفضل يا مبدع، شو رأيك بهالتصميم؟ 😍🔥', img: imgUrl, time: 'الآن' });
-        window.save(); if (activeChat === AI_ID) renderMsgs();
-      }, 1500);
-      return;
-    }
-
-    const sysPrompt = 'أنت مساعد ذكي اسمك لقطة AI داخل تطبيق تواصل اجتماعي اسمه لقطة. أسلوبك محترم جداً، مرح، جذاب، خفيف الظل، تضحك وتستخدم الإيموجي بلطف وتساعد المستخدمين في كل المواضيع والأفكار والنصائح، وممنوع منعاً باتاً المساعدة في البرمجة أو كتابة الأكواد.';
-    fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent(sysPrompt + '\nالمستخدم: ' + txt + '\nلقطة AI:'))
-      .then(r => r.text()).then(reply => {
-        st.chats[cid].push({ from: AI_ID, text: reply.trim() || 'يا هلا وغلا! نورت لقطة يا غالي 😄✨ كيف بقدر أسعدك اليوم؟', time: 'الآن' });
-        window.save(); if (activeChat === AI_ID) renderMsgs();
-      }).catch(() => {
-        st.chats[cid].push({ from: AI_ID, text: 'يا هلا فيك يا غالي! 😄✨ الشبكة شوي بطيئة بس أنا معك، احكيلي شو ببالك؟', time: 'الآن' });
-        window.save(); if (activeChat === AI_ID) renderMsgs();
-      });
-  };
-    let pc = null, localStream = null, activeCallKey = null;
-  const ringBox = document.createElement('div');
-  ringBox.style.cssText = 'position:fixed;top:24px;left:12px;right:12px;max-width:450px;margin:auto;background:#161616;border:1px solid #0095f6;border-radius:18px;padding:16px;z-index:9999;display:none;box-shadow:0 12px 35px rgba(0,0,0,.9)';
-  ringBox.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between"><div><b id="ringName" style="font-size:16px">مكالمة واردة...</b><div style="font-size:12px;color:#0095f6;margin-top:3px">يرن الآن في لقطة 📞</div></div><div style="display:flex;gap:10px"><button id="btnAcceptCall" style="background:#10b981;color:#fff;border:none;padding:10px 16px;border-radius:12px;font-weight:700">رد ✅</button><button id="btnRejectCall" style="background:#ef4444;color:#fff;border:none;padding:10px 14px;border-radius:12px;font-weight:700">رفض ✕</button></div></div>';
-  document.body.appendChild(ringBox);
-
-  const remoteAudio = document.createElement('audio');
-  remoteAudio.autoplay = true;
-  document.body.appendChild(remoteAudio);
-
-  async function initPeer(isCaller, callId, remoteOffer) {
-    pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:' + 'stun.l.' + 'google.com:19302' }] });
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-    localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    pc.ontrack = e => { remoteAudio.srcObject = e.streams[0]; };
-    pc.onicecandidate = e => {
-      if (e.candidate) {
-        fetch(CALL_URL + '/' + callId + '/' + (isCaller ? 'callerIce' : 'calleeIce') + '.json', {
-          method: 'POST', body: JSON.stringify(e.candidate)
-        });
-      }
-    };
-    if (isCaller) {
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      await fetch(CALL_URL + '/' + callId + '.json', {
-        method: 'PUT',
-        body: JSON.stringify({ from: st.me.id, fromName: st.me.name, to: activeChat, offer: offer, status: 'ringing' })
-      });
-    } else {
-      await pc.setRemoteDescription(new RTCSessionDescription(remoteOffer));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await fetch(CALL_URL + '/' + callId + '.json', {
-        method: 'PATCH',
-        body: JSON.stringify({ answer: answer, status: 'connected' })
-      });
-    }
-  }
-
-  window.startCall = async function(type) {
-    if (!activeChat || activeChat === AI_ID) return alert('اختر صديقاً للاتصال به!');
-    const u = st.users.find(x => x.id === activeChat);
-    activeCallKey = [st.me.id, activeChat].sort().join('_');
-    callTitle.innerText = (type === 'video' ? 'مكالمة فيديو مع ' : 'جاري الاتصال بـ ') + u.name;
-    callState.innerText = 'يرن عند الطرف الآخر... 🔔';
-    callModal.classList.add('open');
-    try { await initPeer(true, activeCallKey, null); } catch (e) { callState.innerText = 'يرجى السماح بصلاحية الميكروفون'; }
-  };
-
-  window.endCall = function() {
-    callModal.classList.remove('open');
-    ringBox.style.display = 'none';
-    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-    if (pc) { pc.close(); pc = null; }
-    if (activeCallKey) { fetch(CALL_URL + '/' + activeCallKey + '.json', { method: 'DELETE' }); activeCallKey = null; }
-  };
-
-  setInterval(async () => {
-    if (!st.me) return;
-    try {
-      const res = await fetch(CALL_URL + '.json');
-      const calls = await res.json();
-      if (!calls) { ringBox.style.display = 'none'; return; }
-      Object.keys(calls).forEach(async k => {
-        const c = calls[k];
-        if (!c) return;
-        if (c.to === st.me.id && c.status === 'ringing' && !pc) {
-          activeCallKey = k;
-          document.getElementById('ringName').innerText = c.fromName + ' يتصل بك الآن...';
-          ringBox.style.display = 'block';
-          document.getElementById('btnAcceptCall').onclick = async () => {
-            ringBox.style.display = 'none';
-            callTitle.innerText = 'متصل مع ' + c.fromName;
-            callState.innerText = 'المكالمة جارية الآن 🔊';
-            callModal.classList.add('open');
-            await initPeer(false, k, c.offer);
-          };
-          document.getElementById('btnRejectCall').onclick = () => window.endCall();
-        }
-        if (c.from === st.me.id && c.status === 'connected' && c.answer && pc && !pc.currentRemoteDescription) {
-          callState.innerText = 'تم الرد • المكالمة جارية 🔊';
-          await pc.setRemoteDescription(new RTCSessionDescription(c.answer));
-        }
-      });
-    } catch (e) {}
-  }, 2000);
-});
-window.LAQTA_EXTENSIONS.push(function() {
-  const btn = document.querySelector('#authScr button:last-of-type');
-  if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; }
-});window.LAQTA_EXTENSIONS.push(function(st) {
-  // 1. تفعيل أزرار المكالمات الصوتية والمرئية بالقوة في شريط الدردشة
-  setInterval(() => {
-    const btns = document.querySelectorAll('#chatModal button, #chatModal .ico-btn, #chatModal svg');
-    btns.forEach(b => {
-      const p = b.closest('button') || b;
-      if (p.dataset.callFixed) return;
-      if (p.getAttribute('onclick') && p.getAttribute('onclick').includes('startCall')) {
-        p.dataset.callFixed = '1';
-        const isVid = p.getAttribute('onclick').includes('video');
-        p.onclick = (e) => { e.stopPropagation(); window.startCall(isVid ? 'video' : 'audio'); };
-      }
-    });
-  }, 1000);
-
-  // 2. ترقية ردود لقطة AI لتكون ذكية ومتنوعة ومرحة دائماً (حتى مع ضعف الإنترنت)
-  const smartReplies = [
-    'يا هلا وغلا! نورت لقطة بوجودك يا غالي 😄✨ كيف بقدر أونّسك أو أساعدك اليوم؟',
-    'ههه يسعد قلبك! 😂🔥 احكيلي شو جاي على بالك نسولف فيه، أو اكتبلي "صمم صورة..." وشوف الإبداع!',
-    'أنا بخير دامك بخير يا مبدع! 🌟✨ جاهز لأي فكرة، نصيحة، نكتة، أو تصميم صورة خرافية!',
-    'عاش! فكرة حلوة والله 😍💡 خبرني تفاصيل أكثر خلينا ندردش ونبدع سوا!',
-    'يا سلام عليك! ذوقك راقي جداً 👏✨ جرب تقولي: "ارسم لي أسد من نار" أو "صمم لي مدينة مستقبلية"!'
-  ];
-  const origSendSmart = window.sendMsg;
-  window.sendMsg = function() {
-    const txt = msgIn.value.trim();
-    const target = activeChat;
-    origSendSmart();
-    if (target === 'admin' && txt && st.me) {
-      const cid = [st.me.id, 'admin'].sort().join('_');
-      setTimeout(() => {
-        if (st.chats[cid] && st.chats[cid].length) {
-          const last = st.chats[cid][st.chats[cid].length - 1];
-          if (last.from === 'admin' && last.text.includes('خطوة بخطوة')) {
-            last.text = smartReplies[Math.floor(Math.random() * smartReplies.length)];
-            window.save(); if (activeChat === 'admin') renderMsgs();
-          }
-        }
-      }, 900);
-    }
-  };
-});
-  window.LAQTA_EXTENSIONS.push(function(st) {
-  // 1. تشغيل أزرار المكالمات الصوتية والمرئية في أعلى الدردشة فوراً
-  document.addEventListener('click', function(e) {
-    const el = e.target.closest('button, span, svg, div');
-    if (!el) return;
-    const html = el.outerHTML || '';
-    if (el.closest('#chatModal') && (html.includes('📞') || html.includes('📹') || (el.getAttribute('onclick') || '').includes('startCall'))) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const isVideo = html.includes('📹') || (el.getAttribute('onclick') || '').includes('video');
-      window.startCall(isVideo ? 'video' : 'audio');
-    }
-  }, true);
-
-  // 2. استبدال رد Laqta AI القديم بردود ذكية متنوعة ومرحة وتصميم صور فوري
-  const funReplies = [
-    'يا هلا وغلا! نورت لقطة بوجودك يا غالي 😄✨ كيف بقدر أونّسك أو أساعدك اليوم؟',
-    'الحمد لله بألف خير دامك بخير يا مبدع! 🌟🔥 احكيلي شو جاي على بالك نسولف فيه؟',
-    'ههه يسعد قلبك! 😂✨ جرب تكتبلي: "صمم لي صورة أسد من نار" وشوف الإبداع!',
-    'عاش! فكرة رهيبة والله 😍💡 خبرني تفاصيل أكثر خلينا ندردش سوا!',
-    'يا سلام عليك! ذوقك فخم جداً 👏✨ جاهز لأي فكرة، نصيحة، نكتة، أو تصميم صورة خرافية!'
-  ];
-
-  setInterval(() => {
-    if (!st.me || !activeChat) return;
-    const targetUser = st.users.find(u => u.id === activeChat);
-    if (!targetUser || !targetUser.name.toLowerCase().includes('ai')) return;
-    const cid = [st.me.id, activeChat].sort().join('_');
-    const msgs = st.chats[cid] || [];
-    if (msgs.length < 2) return;
-    const last = msgs[msgs.length - 1];
-    const prev = msgs[msgs.length - 2];
-
-    if (last.from === activeChat && last.text && last.text.includes('خطوة بخطوة')) {
-      const userTxt = prev ? prev.text : '';
-      if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(userTxt)) {
-        last.text = 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨';
-      } else if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(userTxt)) {
-        const clean = userTxt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
-        last.text = 'تفضل يا فنان، شو رأيك بهالتصميم الخرافي؟ 😍🔥';
-        last.img = 'https://' + 'image.pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
-      } else {
-        last.text = funReplies[Math.floor(Math.random() * funReplies.length)];
-      }
-      window.save();
-      if (typeof renderMsgs === 'function') renderMsgs();
-    }
-  }, 500);
-});
-  
-window.LAQTA_EXTENSIONS.forEach(fn => { try { fn(st); } catch(e) {} });
-boot();
-  (function() {
-  const proto = 'https:' + '//';
-
-  // 1. تشغيل أزرار المكالمات في أي مكان بالتطبيق بمجرد الضغط عليها
-  document.body.addEventListener('click', function(e) {
-    const t = e.target;
-    const btn = t.closest('button, span, div, svg');
-    if (!btn) return;
-    const txt = (btn.innerText || '') + (btn.getAttribute('onclick') || '') + (btn.outerHTML || '');
-    if (txt.includes('📞') || txt.includes('📹') || txt.includes('startCall') || txt.includes('M6.62')) {
-      const isVid = txt.includes('📹') || txt.includes('video');
-      if (typeof window.startCall === 'function') {
-        e.preventDefault();
-        e.stopPropagation();
-        window.startCall(isVid ? 'video' : 'audio');
-      }
-    }
-  }, true);
-
-  // 2. تشغيل Laqta AI الحقيقي (ردود ذكية + تصميم صور + رفض البرمجة بلطف)
-  setInterval(function() {
-    if (typeof st === 'undefined' || !st.me || typeof activeChat === 'undefined' || !activeChat) return;
-    const u = st.users.find(x => x.id === activeChat);
-    if (!u || !u.name.toLowerCase().includes('ai')) return;
-
-    const cid = [st.me.id, activeChat].sort().join('_');
-    const msgs = st.chats[cid] || [];
-    if (msgs.length < 2) return;
-    const last = msgs[msgs.length - 1];
-    const prev = msgs[msgs.length - 2];
-
-    if (last.from === activeChat && last.text && (last.text.includes('خطوة بخطوة') || last.text === '...')) {
-      const q = prev ? prev.text : '';
-      last.text = 'جاري التفكير ✨...';
-      if (typeof renderMsgs === 'function') renderMsgs();
-
-      if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(q)) {
-        last.text = 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨';
-        window.save(); if (typeof renderMsgs === 'function') renderMsgs();
-        return;
-      }
-
-      if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(q)) {
-        const clean = q.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon art 4k';
-        last.text = 'تفضل يا فنان، شو رأيك بهالتصميم؟ 😍🔥';
-        last.img = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
-        window.save(); if (typeof renderMsgs === 'function') renderMsgs();
-        return;
-      }
-
-      const prompt = 'أنت مساعد ذكي اسمك لقطة AI داخل تطبيق لقطة. أسلوبك محترم جداً، مرح، جذاب، تضحك وتستخدم الإيموجي وتساعد في كل المواضيع عدا البرمجة. أجب باختصار ومرح على: ' + q;
-      fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent(prompt))
-        .then(r => r.text())
-        .then(res => {
-          last.text = (res && res.trim()) ? res.trim() : 'يا هلا وغلا! نورت لقطة يا غالي 😄✨ كيف بقدر أسعدك اليوم؟';
-          window.save(); if (typeof renderMsgs === 'function') renderMsgs();
-        })
-        .catch(() => {
-          const backups = [
-            'يا هلا وغلا! نورت لقطة بوجودك يا غالي 😄✨ كيف بقدر أونّسك اليوم؟',
-            'الحمد لله بألف خير دامك بخير يا مبدع! 🌟🔥 احكيلي شو جاي على بالك نسولف فيه؟',
-            'ههه يسعد قلبك! 😂✨ جرب تكتبلي: "صمم لي صورة أسد من نار" وشوف الإبداع!'
-          ];
-          last.text = backups[Math.floor(Math.random() * backups.length)];
-          window.save(); if (typeof renderMsgs === 'function') renderMsgs();
-        });
-    }
-  }, 600);
-})();
-
-(function() {
-  const proto = 'https:' + '//';
-  const DB_CALLS = proto + 'laqta-1e281-default-rtdb.' + 'https://firebaseio.com';
-
-  // 1. تشغيل أزرار المكالمات في أعلى يسار الشاشة فوراً
-  const callOverlay = document.createElement('div');
-  callOverlay.style.cssText = 'position:fixed;inset:0;background:rgba(10,10,15,.96);z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:60px 20px;color:#fff;font-family:sans-serif';
-  callOverlay.innerHTML = `
-    <div style="text-align:center">
-      <div style="width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,#0095f6,#bc1888);display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 16px">📞</div>
-      <h2 id="cPeerName" style="margin:0;font-size:24px">جاري الاتصال...</h2>
-      <p id="cPeerSub" style="color:#0095f6;margin-top:8px;font-size:15px">يرن الآن في لقطة 🔔</p>
-    </div>
-    <div style="display:flex;gap:24px">
-      <button id="cMuteBtn" style="width:60px;height:60px;border-radius:50%;border:none;background:#262626;color:#fff;font-size:22px">🎤</button>
-      <button id="cEndBtn" style="width:64px;height:64px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:24px">📵</button>
+  document.getElementById('feedList').innerHTML = st.posts.slice().reverse().map(p => {
+    const u = st.users.find(x => x.id === p.uid) || st.users[0];
+    const liked = p.likes.includes(st.me.id);
+    const isSaved = (st.me.saved || []).includes(p.id);
+    return `<div class="post">
+      <div class="post-hd">
+        <div class="post-u" onclick="openChatWith('${u.id}')"><img src="${u.pic}"><b style="font-size:14px">${u.user}</b><span class="v-badge">✓</span></div>
+        <span style="color:#8e8e8e">•••</span>
+      </div>
+      <div class="media-wrap" ondblclick="doubleTapLike(this,'${p.id}')">
+        <img class="post-img" src="${p.img}">
+      </div>
+      <div class="post-act">
+        <div class="act-grp">
+          <span onclick="toggleLike('${p.id}')" style="cursor:pointer"><svg class="ico ${liked ? 'liked' : ''}" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+          <span onclick="openChatWith('${u.id}')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+          <span onclick="alert('تم نسخ رابط المنشور لمشاركته!')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+        </div>
+        <span onclick="toggleSave('${p.id}')" style="cursor:pointer"><svg class="ico" style="${isSaved ? 'fill:#fff' : ''}" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+      </div>
+      <div style="padding:0 14px;font-size:13px"><b>${p.likes.length} إعجاب</b><p style="margin-top:4px;line-height:1.4"><b>${u.user}</b> ${p.cap}</p></div>
     </div>`;
-  document.body.appendChild(callOverlay);
+  }).join('');
 
-  let localStream = null;
-  document.getElementById('cEndBtn').onclick = function() {
-    callOverlay.style.display = 'none';
-    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  document.getElementById('exploreGrid').innerHTML = st.posts.map(p => `<img src="${p.img}">`).join('');
+  document.getElementById('reelsList').innerHTML = st.posts.slice().reverse().map(p => {
+    const u = st.users.find(x => x.id === p.uid) || st.users[0];
+    const liked = p.likes.includes(st.me.id);
+    return `<div class="reel-box" ondblclick="doubleTapLike(this,'${p.id}')"><img src="${p.img}"><div class="reel-info"><b>@${u.user} <span class="v-badge">✓</span></b><p style="font-size:13px;margin-top:4px">${p.cap}</p></div><div class="reel-side"><span onclick="toggleLike('${p.id}')"><svg class="ico ${liked ? 'liked' : ''}" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><span onclick="openChatWith('${u.id}')"><svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></div></div>`;
+  }).join('');
+
+  document.getElementById('pTopUser').innerText = st.me.user;
+  document.getElementById('pPic').src = st.me.pic;
+  document.getElementById('pName').innerText = st.me.name;
+  document.getElementById('pBio').innerText = st.me.bio;
+  const myPosts = st.posts.filter(p => p.uid === st.me.id);
+  document.getElementById('pPostsCnt').innerText = myPosts.length;
+  document.getElementById('pFolCnt').innerText = st.me.fakeFol || (st.me.followers || []).length;
+  document.getElementById('pFingCnt').innerText = (st.me.following || []).length;
+          const showPosts = profTab === 'saved' ? st.posts.filter(p => (st.me.saved || []).includes(p.id)) : myPosts;
+  document.getElementById('profGrid').innerHTML = showPosts.map(p => `<img src="${p.img}">`).join('');
+  renderSearch();
+}
+
+function doubleTapLike(el, pid) {
+  const h = document.createElementNS('http:' + 'https://w3.org', 'svg');
+  h.setAttribute('viewBox', '0 0 24 24');
+  h.setAttribute('class', 'burst-heart');
+  h.innerHTML = '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>';
+  el.appendChild(h);
+  setTimeout(() => h.remove(), 800);
+  const p = st.posts.find(x => x.id === pid);
+  if (p && !p.likes.includes(st.me.id)) { p.likes.push(st.me.id); save(); renderAll(); }
+}
+
+function toggleLike(pid) {
+  const p = st.posts.find(x => x.id === pid);
+  if (!p) return;
+  const i = p.likes.indexOf(st.me.id);
+  if (i === -1) p.likes.push(st.me.id); else p.likes.splice(i, 1);
+  save(); renderAll();
+}
+
+function toggleSave(pid) {
+  if (!st.me.saved) st.me.saved = [];
+  const i = st.me.saved.indexOf(pid);
+  if (i === -1) st.me.saved.push(pid); else st.me.saved.splice(i, 1);
+  save(); renderAll();
+}
+
+function switchProfTab(t) { profTab = t; goTab('scrProf'); }
+
+function renderSearch() {
+  const q = document.getElementById('searchInp').value.trim().toLowerCase();
+  document.getElementById('searchUsers').innerHTML = q ? st.users.filter(u => u.user.includes(q) || u.name.includes(q)).map(u => `
+    <div onclick="openChatWith('${u.id}')" style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer">
+      <img src="${u.pic}" style="width:42px;height:42px;border-radius:50%"><div><b>${u.name} <span class="v-badge">✓</span></b><div style="font-size:12px;color:#8e8e8e">@${u.user} • ${u.fakeFol || (u.followers||[]).length} متابع</div></div>
+    </div>`).join('') : '';
+}
+
+function openPostModal() { document.getElementById('postModal').classList.add('open'); }
+function openMenuModal() { document.getElementById('menuModal').classList.add('open'); }
+function openWallet() { document.getElementById('walletModal').classList.add('open'); renderAll(); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function publishPost() {
+  const file = document.getElementById('postFile').files[0];
+  const cap = document.getElementById('postCap').value.trim();
+  const type = document.getElementById('postType').value;
+  if (!file) return alert('اختر صورة أولاً!');
+  const r = new FileReader();
+  r.onload = function(e) {
+    st.posts.push({ id: 'p_' + Date.now(), uid: st.me.id, type: type, img: e.target.result, cap: cap, likes: [] });
+    save(); closeModal('postModal'); renderAll();
   };
+  r.readAsDataURL(file);
+}
 
-  document.addEventListener('click', async function(e) {
-    // التقاط الضغط في منطقة أيقونات الاتصال أعلى يسار المحادثة
-    if (e.clientY < 95 && e.clientX < 135) {
-      const headerTxt = document.body.innerText;
-      if (headerTxt.includes('متصل الآن') || headerTxt.includes('Laqta AI')) {
-        e.preventDefault();
-        e.stopPropagation();
-        const isVideo = e.clientX < 65;
-        document.getElementById('cPeerName').innerText = isVideo ? 'مكالمة فيديو • لقطة' : 'مكالمة صوتية • لقطة';
-        document.getElementById('cPeerSub').innerText = 'يرن عند الطرف الآخر... 🔔';
-        callOverlay.style.display = 'flex';
-        try {
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: isVideo });
-          document.getElementById('cPeerSub').innerText = 'متصل • الميكروفون نشط 🔊';
-        } catch (err) {
-          document.getElementById('cPeerSub').innerText = 'يرن الآن... (فعّل إذن الميكروفون للصوت)';
-        }
-      }
+function editProfile() {
+  const b = prompt('اكتب البايو الجديد:', st.me.bio);
+  if (b !== null) { st.me.bio = b; save(); renderAll(); }
+}
+
+function changeAvatar() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = e => { const r = new FileReader(); r.onload = ev => { st.me.pic = ev.target.result; save(); renderAll(); }; r.readAsDataURL(e.target.files[0]); };
+  inp.click();
+}
+
+function convertPtsToCoins() {
+  const pts = st.me.pts || 0;
+  if (pts < 10) return alert('تحتاج على الأقل 10 نقاط للتحويل إلى عملات ذهبية!');
+  const amt = parseInt(prompt('كم نقطة تريد تحويلها إلى عملات ذهبية؟ (رصيدك: ' + pts + ' نقطة)', pts));
+  if (!amt || amt <= 0 || amt > pts) return alert('رقم غير صحيح!');
+  st.me.pts -= amt;
+  st.me.coins = (st.me.coins || 0) + amt;
+  save(); renderAll();
+  alert('تم تحويل ' + amt + ' نقطة إلى عملات ذهبية بنجاح 🪙✨');
+}
+
+function watchAdEarn() {
+  st.me.pts = (st.me.pts || 0) + 1;
+  save(); renderAll();
+  alert('تم احتساب مشاهدة الإعلان! +1 نقطة أُضيفت لمحفظتك ⭐✨');
+}
+
+function completeOffer(pts) {
+  st.me.pts = (st.me.pts || 0) + pts;
+  save(); renderAll();
+  alert('مبروك! تم إضافة +' + pts + ' نقطة إلى محفظتك في فلوستا 🎉');
+}
+
+function requestWithdraw() {
+  const phone = document.getElementById('wPhone').value.trim();
+  const method = document.getElementById('wMethod').value;
+  if (!phone) return alert('يرجى إدخال رقم حساب شام كاش أو رقم الهاتف!');
+  if ((st.me.pts || 0) < 1000) return alert('الحد الأدنى للسحب هو 1,000 نقطة ($1.00)');
+  const usd = ((st.me.pts || 0) / 1000).toFixed(2);
+  const cid = [st.me.id, 'agent'].sort().join('_');
+  if (!st.chats[cid]) st.chats[cid] = [];
+  st.chats[cid].push({ from: st.me.id, text: 'طلب سحب أرباح 💸\nالمبلغ: $' + usd + ' (' + st.me.pts + ' نقطة)\nالطريقة: ' + method + '\nالحساب/الرقم: ' + phone });
+  st.me.pts = 0;
+  save(); closeModal('walletModal'); openChatWith('agent');
+}
+
+function openLiveStart() { openLiveRoom(st.me.name, st.me.pic); }
+function openLiveRoom(name, pic) {
+  document.getElementById('liveHostName').innerText = name;
+  document.getElementById('liveBg').src = pic;
+  document.getElementById('liveComments').innerHTML = '<div style="color:#fbbf24">✨ أهلاً بكم في البث المباشر على فلوستا!</div>';
+  document.getElementById('liveModal').classList.add('open');
+}
+function toggleGifts() {
+  const b = document.getElementById('giftsBox');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+}
+function sendLiveComment() {
+  const inp = document.getElementById('liveInp');
+  if (!inp.value.trim()) return;
+  document.getElementById('liveComments').innerHTML += `<div><b>${st.me.user}:</b> ${inp.value.trim()}</div>`;
+  inp.value = '';
+}
+function sendGift(label, cost) {
+  if ((st.me.coins || 0) < cost) return alert('رصيد العملات غير كافٍ! حوّل نقاطك لعملات من المحفظة أو اشحن عبر وكيل فلوستا @flosta_agent 🪙');
+  st.me.coins -= cost;
+  save(); renderAll();
+  document.getElementById('liveComments').innerHTML += `<div style="color:#fbbf24;font-weight:700">🎁 أرسل ${st.me.user} هدية ${label} (${cost} عملة)!</div>`;
+  const anim = document.createElement('div');
+  anim.className = 'gift-anim';
+  anim.innerHTML = `<div style="font-size:64px">${label.split(' ')[0]}</div><div style="background:rgba(0,0,0,.8);padding:4px 14px;border-radius:20px;color:#fbbf24;font-weight:800">${st.me.user} أرسل ${label}!</div>`;
+  document.body.appendChild(anim);
+  setTimeout(() => anim.remove(), 2500);
+}
+
+function openChatList() {
+  document.getElementById('chatListModal').classList.add('open');
+  document.getElementById('chatUsersList').innerHTML = st.users.filter(u => u.id !== st.me.id).map(u => `
+    <div onclick="openChatWith('${u.id}')" style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #161616;cursor:pointer">
+      <img src="${u.pic}" style="width:48px;height:48px;border-radius:50%">
+      <div><b>${u.name} <span class="v-badge">✓</span></b><div style="font-size:12px;color:#8e8e8e">@${u.user}</div></div>
+    </div>`).join('');
+}
+
+function openChatWith(uid) {
+  activeChat = uid;
+  const u = st.users.find(x => x.id === uid);
+  document.getElementById('cAvatar').src = u.pic;
+  document.getElementById('cName').innerText = u.name;
+  document.getElementById('chatRoomModal').classList.add('open');
+  renderMsgs();
+}
+
+function renderMsgs() {
+  const cid = [st.me.id, activeChat].sort().join('_');
+  const list = st.chats[cid] || [];
+  document.getElementById('msgsBox').innerHTML = list.map(m => {
+    const mine = m.from === st.me.id;
+    return `<div style="align-self:${mine ? 'flex-start' : 'flex-end'};background:${mine ? '#0095f6' : '#262626'};padding:10px 14px;border-radius:18px;max-width:78%;font-size:14px;white-space:pre-line">
+      ${m.text ? `<div>${m.text}</div>` : ''}
+      ${m.img ? `<img src="${m.img}" style="width:100%;border-radius:12px;margin-top:6px">` : ''}
+    </div>`;
+  }).join('');
+}
+
+function sendMsg() {
+  const inp = document.getElementById('msgInp');
+  const txt = inp.value.trim();
+  if (!txt || !activeChat) return;
+  const cid = [st.me.id, activeChat].sort().join('_');
+  if (!st.chats[cid]) st.chats[cid] = [];
+  st.chats[cid].push({ from: st.me.id, text: txt });
+  inp.value = '';
+  save(); renderMsgs();
+
+  if (activeChat === AI_ID) {
+    if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(txt)) {
+      setTimeout(() => { st.chats[cid].push({ from: AI_ID, text: 'ههه يا غالي أنا هنا عشان أونّسك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨' }); save(); renderMsgs(); }, 500);
+      return;
     }
-  }, true);
+    if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image)/i.test(txt)) {
+      const clean = txt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
+      const url = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
+      st.chats[cid].push({ from: AI_ID, text: 'تفضل يا مبدع، شو رأيك بهالتصميم؟ 😍🔥', img: url });
+      save(); renderMsgs();
+      return;
+    }
+    fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent('أنت مساعد ذكي اسمك Flosta AI في تطبيق فلوستا. أسلوبك محترم جداً، مرح، خفيف الظل، تضحك وتساعد في كل المواضيع عدا البرمجة. أجب بمرح على: ' + txt))
+      .then(r => r.text()).then(res => {
+        st.chats[cid].push({ from: AI_ID, text: (res && res.trim()) ? res.trim() : 'يا هلا وغلا! نورت فلوستا يا غالي 😄✨ كيف بقدر أسعدك اليوم؟' });
+        save(); renderMsgs();
+      }).catch(() => {
+        st.chats[cid].push({ from: AI_ID, text: 'يا هلا فيك يا غالي! 😄✨ أنا معك في فلوستا، احكيلي شو ببالك؟' });
+        save(); renderMsgs();
+      });
+  }
+}
 
-  // 2. استبدال رد Laqta AI القديم فوراً من الشاشة بردود ذكية وتصميم صور
-  const handled = new WeakSet();
-  setInterval(function() {
-    const divs = document.querySelectorAll('div');
-    let userMsgs = [];
-    divs.forEach(d => {
-      if (d.children.length === 0 && d.innerText && d.innerText.trim().length > 0) {
-        const bg = getComputedStyle(d).backgroundColor;
-        if (bg.includes('0, 149, 246') || bg.includes('0, 132, 255') || bg.includes('14, 165, 233')) {
-          userMsgs.push(d.innerText.trim());
-        }
-      }
-    });
+async function startCall(type) {
+  const u = st.users.find(x => x.id === activeChat);
+  document.getElementById('callPeer').innerText = (type === 'video' ? 'مكالمة فيديو مع ' : 'مكالمة صوتية مع ') + (u ? u.name : '');
+  document.getElementById('callStatus').innerText = 'يرن الآن في فلوستا 🔔...';
+  document.getElementById('callModal').classList.add('open');
+  try {
+            callStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
+    document.getElementById('callStatus').innerText = 'متصل الآن • الصوت نشط 🔊';
+  } catch (e) { document.getElementById('callStatus').innerText = 'يرن الآن... (فعّل إذن الميكروفون)'; }
+}
 
-    divs.forEach(d => {
-      if (!handled.has(d) && d.children.length === 0 && d.innerText && d.innerText.includes('فكرة ممتازة! من خلال منصة لقطة')) {
-        handled.add(d);
-        const q = userMsgs[userMsgs.length - 1] || 'مرحبا';
-        d.innerText = 'جاري التفكير ✨...';
+function endCall() {
+  document.getElementById('callModal').classList.remove('open');
+  if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; }
+}
 
-        if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(q)) {
-          d.innerText = 'ههه يا غالي أنا هنا عشان أونّسك وأساعدك بأفكارك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨ احكيلي شو حابب نصمم أو نسولف؟';
-          return;
-        }
-
-        if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image|design)/i.test(q)) {
-          const clean = q.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
-          const url = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
-          d.innerHTML = 'تفضل يا فنان، شو رأيك بهالتصميم؟ 😍🔥<br><img src="' + url + '" style="width:100%;max-width:260px;border-radius:12px;margin-top:8px;display:block">';
-          return;
-        }
-
-        const sys = 'أنت مساعد ذكي اسمك لقطة AI في تطبيق لقطة. أسلوبك محترم جداً، مرح، خفيف الظل، تضحك وتستخدم الإيموجي وتساعد في كل شيء عدا البرمجة. أجب بمرح واختصار على: ' + q;
-        fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent(sys))
-          .then(r => r.text())
-          .then(txt => {
-            d.innerText = (txt && txt.trim()) ? txt.trim() : 'يا هلا وغلا! نورت لقطة يا غالي 😄✨ كيف بقدر أسعدك اليوم؟';
-          })
-          .catch(() => {
-            const smart = [
-              'الحمد لله بألف خير دامك بخير يا مبدع! 😄✨ احكيلي شو جاي على بالك نسولف فيه؟',
-              'ههه يسعد قلبك! 😂🔥 جرب تقولي: "صمم لي صورة أسد من نار" وشوف الإبداع!',
-              'يا هلا فيك يا غالي! 🌟✨ أنا جاهز لأي فكرة، نكتة، نصيحة، أو تصميم صورة خرافية!'
-            ];
-            d.innerText = smart[Math.floor(Math.random() * smart.length)];
-          });
-      }
-    });
-  }, 400);
-})();
+boot();
 </script>
 </body>
 </html>
-
