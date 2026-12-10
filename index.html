@@ -151,126 +151,109 @@ svg.ico.liked{fill:#ff3040;stroke:#ff3040;animation:pop .28s ease}
   </div>
 </div>
 
-<!-- قائمة الثلاث شخطات ≡ (مطابقة لإنستغرام) -->
 <div id="menuModal" class="modal" style="background:rgba(0,0,0,.75);justify-content:flex-end" onclick="if(event.target===this)closeModal('menuModal')">
   <div style="background:#1c1c1e;border-radius:20px 20px 0 0;padding:16px 20px 30px">
-    <div style="width:40px;height:4px;background:#444;border-radius:4px;margin:0 auto 16px"></div>
-    <div onclick="closeModal('menuModal');openWallet()" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>🪙</span><b>محفظة فلوستا والأرباح</b></div>
-    <div onclick="closeModal('menuModal');openLiveStart()" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>📡</span><span>بدء بث مباشر (Live)</span></div>
-    <div onclick="closeModal('menuModal');switchProfTab('saved')" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>🔖</span><span>العناصر المحفوظة (Saved)</span></div>
-    <div onclick="closeModal('menuModal');alert('نشاطك في فلوستا: ' + st.posts.length + ' منشورات متاحة')" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>📊</span><span>نشاطك (Your Activity)</span></div>
-    <div onclick="closeModal('menuModal');alert('كود الدعوة الخاص بك هو: ' + st.me.user + '\nشاركه مع أصدقائك لتربح 10% من أرباحهم!')" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>🔗</span><span>رمز QR وكود الدعوة</span></div>
-    <div onclick="closeModal('menuModal');editProfile()" style="padding:13px 0;border-bottom:1px solid #2c2c2e;display:flex;align-items:center;gap:12px;cursor:pointer"><span>⚙️</span><span>الإعدادات وتعديل الحساب</span></div>
-    <div onclick="logout()" style="padding:14px 0 0;display:flex;align-items:center;gap:12px;color:#ef4444;font-weight:700;cursor:pointer"><span>🚪</span><span>تسجيل الخروج</span></div>
+    <div style="width:40px;height:4px;background:#444;border-radius:4px;margin:0 auto 14px"></div>
+    <div onclick="closeModal('menuModal');openSwitchModal()" style="padding:12px 0;border-bottom:1px solid #2c2c2e;cursor:pointer">🔄 <b>إضافة حساب أو التبديل بين الحسابات</b></div>
+    <div onclick="closeModal('menuModal');openWallet()" style="padding:12px 0;border-bottom:1px solid #2c2c2e;cursor:pointer">🪙 <b>محفظة فلوستا والأرباح</b></div>
+    <div onclick="closeModal('menuModal');openLiveStart()" style="padding:12px 0;border-bottom:1px solid #2c2c2e;cursor:pointer">📡 بدء بث مباشر (Live)</div>
+    <div onclick="closeModal('menuModal');switchProfTab('saved')" style="padding:12px 0;border-bottom:1px solid #2c2c2e;cursor:pointer">🔖 العناصر المحفوظة (Saved)</div>
+    <div onclick="closeModal('menuModal');openEditModal()" style="padding:12px 0;border-bottom:1px solid #2c2c2e;cursor:pointer">⚙️ تعديل الملف الشخصي (الاسم واليوزر)</div>
+    <div onclick="logout()" style="padding:13px 0 0;color:#ef4444;font-weight:700;cursor:pointer">🚪 تسجيل الخروج</div>
   </div>
 </div>
 
-<!-- محفظة فلوستا والأرباح + تحويل النقاط + شام كاش -->
+<div id="editProfModal" class="modal">
+  <div class="top-bar"><span onclick="closeModal('editProfModal')">✕</span><b>تعديل الملف الشخصي</b><button onclick="saveProfileEdits()" style="background:none;border:none;color:#0095f6;font-weight:700;font-size:16px">حفظ</button></div>
+  <div style="padding:18px">
+    <div style="text-align:center;margin-bottom:14px"><img id="editPicPrev" onclick="changeAvatar()" style="width:82px;height:82px;border-radius:50%;object-fit:cover;border:2px solid #0095f6"><div onclick="changeAvatar()" style="color:#0095f6;font-size:13px;font-weight:700;margin-top:6px">تغيير الصورة</div></div>
+    <input id="editNameInp" class="inp" placeholder="الاسم الكامل"><input id="editUserInp" class="inp" placeholder="اسم المستخدم (@username)"><textarea id="editBioInp" class="inp" rows="2" placeholder="البايو"></textarea>
+  </div>
+</div>
+
+<div id="switchModal" class="modal" style="background:rgba(0,0,0,.85);justify-content:flex-end" onclick="if(event.target===this)closeModal('switchModal')">
+  <div style="background:#1c1c1e;border-radius:20px 20px 0 0;padding:16px 20px 30px">
+    <b style="display:block;text-align:center;margin-bottom:10px">الحسابات المحفوظة</b><div id="savedAccList"></div>
+    <button onclick="addAnotherAccount()" class="btn-blue" style="margin-top:10px">+ إضافة حساب جديد أو تسجيل الدخول</button>
+  </div>
+</div>
+
 <div id="walletModal" class="modal">
-  <div class="top-bar"><span onclick="closeModal('walletModal')" style="cursor:pointer">➔</span><b>محفظة فلوستا • الأرباح 🪙</b><span></span></div>
-         <div style="overflow-y:auto;padding-bottom:30px">
+  <div class="top-bar"><span onclick="closeModal('walletModal')">➔</span><b>محفظة فلوستا • الأرباح 🪙</b><span></span></div>
+  <div style="overflow-y:auto;padding-bottom:25px">
     <div class="w-card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div>
-          <div style="font-size:12px;color:#a1a1aa">رصيد النقاط (المهام والإعلانات)</div>
-          <div style="font-size:24px;font-weight:800;color:#10b981">⭐ <span id="wPts">0</span> نقطة</div>
-        </div>
-        <div style="text-align:left">
-          <div style="font-size:12px;color:#a1a1aa">العملات الذهبية</div>
-          <div style="font-size:24px;font-weight:800;color:#fbbf24">🪙 <span id="wCoins">0</span></div>
-        </div>
-      </div>
-      <div style="font-size:13px;color:#e5e5e5;margin-top:10px;padding-top:10px;border-top:1px solid #27272a">القيمة القابلة للسحب: <b style="color:#fbbf24">$<span id="wUsd">0.00</span></b> (كل 1,000 نقطة = $1.00)</div>
-      <button onclick="convertPtsToCoins()" style="width:100%;margin-top:10px;background:#27272a;color:#fbbf24;border:1px solid #3f3f46;padding:9px;border-radius:9px;font-weight:700;font-size:13px">تحويل النقاط إلى عملات للهدايا 🪙</button>
+      <div style="display:flex;justify-content:space-between"><div><div style="font-size:12px;color:#a1a1aa">رصيد النقاط</div><div style="font-size:22px;font-weight:800;color:#10b981">⭐ <span id="wPts">0</span></div></div><div style="text-align:left"><div style="font-size:12px;color:#a1a1aa">العملات</div><div style="font-size:22px;font-weight:800;color:#fbbf24">🪙 <span id="wCoins">0</span></div></div></div>
+      <div style="font-size:13px;margin-top:8px;padding-top:8px;border-top:1px solid #27272a">القيمة: <b style="color:#fbbf24">$<span id="wUsd">0.00</span></b> (1,000 نقطة = $1.00)</div>
+      <button onclick="convertPtsToCoins()" style="width:100%;margin-top:8px;background:#27272a;color:#fbbf24;border:none;padding:8px;border-radius:8px;font-weight:700">تحويل النقاط إلى عملات 🪙</button>
     </div>
     <div style="padding:0 14px">
-      <h4 style="margin:10px 0">1. شاهد إعلاناً واربح نقاطاً (مفتوح 24 ساعة)</h4>
-      <button onclick="watchAdEarn()" class="btn-blue" style="background:linear-gradient(45deg,#10b981,#059669)">▶️ شاهد إعلاناً الآن (+1 نقطة)</button>
-      <h4 style="margin:16px 0 8px">2. مهام الألعاب والتطبيقات السريعة (CPA)</h4>
-      <div style="background:#121212;border:1px solid #262626;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">
-        <div><b>تحميل لعبة استراتيجية (المستوى 5)</b><div style="font-size:12px;color:#10b981">المكافأة: +500 نقطة ($0.50)</div></div>
-        <button onclick="completeOffer(500)" style="background:#0095f6;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:700">ابدأ</button>
-      </div>
-      <div style="background:#121212;border:1px solid #262626;border-radius:12px;padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
-        <div><b>تجربة تطبيق تسوق جديد (30 ثانية)</b><div style="font-size:12px;color:#10b981">المكافأة: +250 نقطة ($0.25)</div></div>
-        <button onclick="completeOffer(250)" style="background:#0095f6;color:#fff;border:none;padding:7px 14px;border-radius:8px;font-weight:700">ابدأ</button>
-      </div>
-      <h4 style="margin:14px 0 8px">3. سحب الأرباح عبر وكيل فلوستا (@flosta_agent)</h4>
-      <select id="wMethod" class="inp"><option>شام كاش (Sham Cash)</option><option>سيريتل كاش (Syriatel Cash)</option><option>MTN كاش (MTN Cash)</option><option>شركة الهرم / الفؤاد</option><option>محفظة USDT (TRC20)</option></select>
-      <input id="wPhone" class="inp" placeholder="رقم حساب شام كاش أو رقم الهاتف">
-      <button onclick="requestWithdraw()" class="btn-blue">طلب سحب الأرباح الآن 💸</button>
+      <button onclick="watchAdEarn()" class="btn-blue" style="background:#10b981;margin-bottom:12px">▶️ شاهد إعلاناً الآن (+1 نقطة)</button>
+      <div style="background:#121212;border:1px solid #262626;border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center"><div><b>تحميل لعبة (المستوى 5)</b><div style="font-size:12px;color:#10b981">+500 نقطة ($0.50)</div></div><button onclick="completeOffer(500)" style="background:#0095f6;color:#fff;border:none;padding:6px 12px;border-radius:8px">ابدأ</button></div>
+      <div style="background:#121212;border:1px solid #262626;border-radius:10px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><b>تجربة تطبيق جديد (30 ثانية)</b><div style="font-size:12px;color:#10b981">+250 نقطة ($0.25)</div></div><button onclick="completeOffer(250)" style="background:#0095f6;color:#fff;border:none;padding:6px 12px;border-radius:8px">ابدأ</button></div>
+      <select id="wMethod" class="inp"><option>شام كاش (Sham Cash)</option><option>سيريتل كاش</option><option>MTN كاش</option><option>الهرم / الفؤاد</option><option>USDT (TRC20)</option></select>
+      <input id="wPhone" class="inp" placeholder="رقم حساب شام كاش أو الهاتف"><button onclick="requestWithdraw()" class="btn-blue">طلب سحب الأرباح 💸</button>
     </div>
   </div>
-</div>
-
-<!-- شاشة البث المباشر (لايف تيك توك) + الهدايا من 1 إلى 499 عملة -->
-<div id="liveModal" class="modal" style="background:#09090b">
-  <div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:16px">
+  </div>
+  <div id="liveModal" class="modal" style="background:#09090b">
+  <div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:14px;overflow:hidden" onclick="tapLiveHeart(event)">
     <img id="liveBg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:0">
-    <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center">
-      <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);padding:5px 12px;border-radius:20px">
-        <b id="liveHostName">بث مباشر</b><span style="background:#ff0050;padding:2px 6px;border-radius:6px;font-size:11px;font-weight:800">LIVE</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px">
-        <span style="background:rgba(0,0,0,.6);padding:5px 10px;border-radius:20px;font-size:12px">👁️ <span id="liveViewers">245</span></span>
-        <span onclick="closeModal('liveModal')" style="background:rgba(0,0,0,.6);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer">✕</span>
-      </div>
+    <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center" onclick="event.stopPropagation()">
+      <div style="background:rgba(0,0,0,.6);padding:4px 10px;border-radius:20px"><b id="liveHostName">بث</b> <span style="background:#ff0050;padding:1px 5px;border-radius:4px;font-size:10px">LIVE</span></div>
+      <div style="display:flex;gap:6px;align-items:center"><span style="background:#ff0050;padding:4px 8px;border-radius:14px;font-size:11px">❤️ <span id="liveTaps">0</span></span><span style="background:rgba(0,0,0,.6);padding:4px 8px;border-radius:14px;font-size:11px">👁️ <span id="liveViewers">245</span></span><span onclick="closeModal('liveModal')" style="background:rgba(0,0,0,.6);padding:4px 9px;border-radius:50%">✕</span></div>
     </div>
-    <div style="position:relative;z-index:2">
-      <div id="liveComments" style="max-height:170px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:13px"></div>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input id="liveInp" class="inp" style="margin:0;border-radius:20px;background:rgba(0,0,0,.7)" placeholder="اكتب تعليقاً في اللايف...">
-        <button onclick="sendLiveComment()" style="background:#0095f6;color:#fff;border:none;padding:10px 14px;border-radius:20px;font-weight:700">إرسال</button>
-        <button onclick="toggleGifts()" style="background:linear-gradient(45deg,#f09433,#dc2743);color:#fff;border:none;padding:10px 14px;border-radius:20px;font-weight:700">🎁 هدية</button>
-      </div>
-      <div id="giftsBox" style="display:none;background:rgba(15,15,20,.95);border-radius:16px;margin-top:10px;border:1px solid #27272a">
-        <div class="gift-grid">
-          <div class="gift-item" onclick="sendGift('🌹 وردة',1)"><div>🌹</div><div style="font-size:11px">وردة</div><b style="font-size:11px;color:#fbbf24">1 🪙</b></div>
-          <div class="gift-item" onclick="sendGift('❤️ قلب',10)"><div>❤️</div><div style="font-size:11px">قلب</div><b style="font-size:11px;color:#fbbf24">10 🪙</b></div>
-          <div class="gift-item" onclick="sendGift('🔥 نار',50)"><div>🔥</div><div style="font-size:11px">نار</div><b style="font-size:11px;color:#fbbf24">50 🪙</b></div>
-          <div class="gift-item" onclick="sendGift('💎 ألماسة',150)"><div>💎</div><div style="font-size:11px">ألماسة</div><b style="font-size:11px;color:#fbbf24">150 🪙</b></div>
-          <div class="gift-item" onclick="sendGift('🦁 أسد',299)"><div>🦁</div><div style="font-size:11px">أسد</div><b style="font-size:11px;color:#fbbf24">299 🪙</b></div>
-          <div class="gift-item" onclick="sendGift('🚀 صاروخ',399)"><div>🚀</div><div style="font-size:11px">صاروخ</div><b style="font-size:11px;color:#fbbf24">399 🪙</b></div>
-          <div class="gift-item" onclick="sendGift('🏎️ سيارة ذهبية',450)"><div>🏎️</div><div style="font-size:11px">سيارة</div><b style="font-size:11px;color:#fbbf24">450 🪙</b></div>
-          <div class="gift-item" onclick="sendGift('👑 التاج الملكي',499)"><div>👑</div><div style="font-size:11px">التاج</div><b style="font-size:11px;color:#fbbf24">499 🪙</b></div>
-        </div>
-      </div>
+    <div style="position:relative;z-index:2" onclick="event.stopPropagation()">
+      <div id="liveComments" style="max-height:150px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:8px;font-size:13px"></div>
+      <div style="display:flex;gap:5px"><input id="liveInp" class="inp" style="margin:0;border-radius:20px;background:rgba(0,0,0,.7)" placeholder="تعليق..."><button onclick="sendLiveComment()" style="background:#0095f6;color:#fff;border:none;padding:0 12px;border-radius:20px">إرسال</button><button onclick="shareLive()" style="background:#333;color:#fff;border:none;padding:0 10px;border-radius:20px">✈️</button><button onclick="toggleGifts()" style="background:#dc2743;color:#fff;border:none;padding:0 10px;border-radius:20px">🎁</button></div>
+      <div id="giftsBox" style="display:none;background:rgba(15,15,20,.95);border-radius:12px;margin-top:8px"><div class="gift-grid"><div class="gift-item" onclick="sendGift('🌹 وردة',1)">🌹<br>1 🪙</div><div class="gift-item" onclick="sendGift('❤️ قلب',10)">❤️<br>10 🪙</div><div class="gift-item" onclick="sendGift('🔥 نار',50)">🔥<br>50 🪙</div><div class="gift-item" onclick="sendGift('💎 ألماسة',150)">💎<br>150 🪙</div><div class="gift-item" onclick="sendGift('🦁 أسد',299)">🦁<br>299 🪙</div><div class="gift-item" onclick="sendGift('🚀 صاروخ',399)">🚀<br>399 🪙</div><div class="gift-item" onclick="sendGift('🏎️ سيارة',450)">🏎️<br>450 🪙</div><div class="gift-item" onclick="sendGift('👑 التاج',499)">👑<br>499 🪙</div></div></div>
     </div>
   </div>
 </div>
 
 <div id="postModal" class="modal">
-  <div class="top-bar"><span onclick="closeModal('postModal')">✕</span><b>منشور جديد في فلوستا</b><button onclick="publishPost()" style="background:none;border:none;color:#0095f6;font-weight:700;font-size:16px">نشر</button></div>
-  <div style="padding:16px">
-    <select id="postType" class="inp"><option value="post">منشور صورة</option><option value="reel">مقطع ريلز (Reels)</option></select>
-    <input type="file" id="postFile" accept="image/*" class="inp">
-    <textarea id="postCap" class="inp" rows="3" placeholder="اكتب وصفاً..."></textarea>
+  <div class="top-bar"><span onclick="closeModal('postModal')">✕</span><b>نشر جديد</b><button onclick="publishPost()" style="background:none;border:none;color:#0095f6;font-weight:700">نشر</button></div>
+  <div style="padding:16px"><select id="postType" class="inp"><option value="post">منشور صورة</option><option value="reel">مقطع ريلز فيديو/صورة (Reels)</option><option value="story">ستوري 24 ساعة (Story)</option></select><input type="file" id="postFile" accept="image/*,video/*" class="inp"><textarea id="postCap" class="inp" rows="2" placeholder="اكتب وصفاً..."></textarea></div>
+</div>
+
+<div id="storyViewModal" class="modal" style="background:#000">
+  <div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;z-index:5"><div style="display:flex;align-items:center;gap:8px"><img id="stUserPic" style="width:32px;height:32px;border-radius:50%"><b id="stUserName"></b></div><span onclick="closeModal('storyViewModal')" style="font-size:22px">✕</span></div>
+    <div id="stMediaBox" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1"></div>
+    <div id="stCapTxt" style="position:relative;z-index:5;text-align:center;background:rgba(0,0,0,.6);padding:8px;border-radius:10px"></div>
   </div>
 </div>
 
-<div id="chatListModal" class="modal">
-  <div class="top-bar"><span onclick="closeModal('chatListModal')">➔</span><b>الرسائل • فلوستا</b><span></span></div>
-  <div id="chatUsersList" style="padding:12px;overflow-y:auto"></div>
+<div id="commentsModal" class="modal" style="background:rgba(0,0,0,.85);justify-content:flex-end" onclick="if(event.target===this)closeModal('commentsModal')">
+  <div style="background:#18181b;border-radius:20px 20px 0 0;height:60vh;display:flex;flex-direction:column;padding:14px">
+    <b style="text-align:center;padding-bottom:8px;border-bottom:1px solid #27272a">التعليقات</b>
+    <div id="commentsList" style="flex:1;overflow-y:auto;padding:10px 0;display:flex;flex-direction:column;gap:8px"></div>
+    <div style="display:flex;gap:8px;padding-top:8px"><input id="cmtInp" class="inp" style="margin:0;border-radius:20px" placeholder="أضف تعليقاً..."><button onclick="addComment()" style="background:#0095f6;color:#fff;border:none;padding:0 16px;border-radius:20px">نشر</button></div>
+  </div>
 </div>
+
+<div id="postOptsModal" class="modal" style="background:rgba(0,0,0,.85);justify-content:flex-end" onclick="if(event.target===this)closeModal('postOptsModal')">
+  <div style="background:#1c1c1e;border-radius:20px 20px 0 0;padding:16px 20px 30px">
+    <div onclick="reportCurrentPost()" style="padding:14px 0;border-bottom:1px solid #2c2c2e;color:#fbbf24;font-weight:700;cursor:pointer">🚩 إبلاغ عن هذا المنشور</div>
+    <div onclick="blockCurrentUser()" style="padding:14px 0;color:#ef4444;font-weight:700;cursor:pointer">🚫 حظر هذا المستخدم نهائياً</div>
+  </div>
+</div>
+
+<div id="chatListModal" class="modal"><div class="top-bar"><span onclick="closeModal('chatListModal')">➔</span><b>الرسائل • فلوستا</b><span></span></div><div id="chatUsersList" style="padding:12px;overflow-y:auto"></div></div>
 
 <div id="chatRoomModal" class="modal">
   <div class="top-bar">
-    <div style="display:flex;align-items:center;gap:10px">
-      <span onclick="closeModal('chatRoomModal')" style="font-size:20px;cursor:pointer">➔</span>
-      <img id="cAvatar" style="width:34px;height:34px;border-radius:50%;object-fit:cover">
-      <div><b id="cName" style="font-size:14px"></b><div style="font-size:11px;color:#10b981">متصل الآن</div></div>
-    </div>
-    <div style="display:flex;gap:16px">
-      <span onclick="startCall('audio')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-      <span onclick="startCall('video')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></span>
-    </div>
+    <div style="display:flex;align-items:center;gap:10px"><span onclick="closeModal('chatRoomModal')" style="font-size:20px">➔</span><img id="cAvatar" style="width:34px;height:34px;border-radius:50%"><div><b id="cName" style="font-size:14px"></b><div style="font-size:11px;color:#10b981">متصل الآن</div></div></div>
+    <div style="display:flex;gap:16px"><span onclick="startCall('audio')"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span onclick="startCall('video')"><svg class="ico" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></span></div>
   </div>
   <div id="msgsBox" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px"></div>
-  <div style="padding:10px;border-top:1px solid #181818;display:flex;gap:8px">
-    <input id="msgInp" class="inp" style="margin:0;border-radius:20px" placeholder="اكتب رسالة...">
-    <button onclick="sendMsg()" style="background:#0095f6;color:#fff;border:none;padding:0 18px;border-radius:20px;font-weight:700">إرسال</button>
+  <div style="padding:10px;border-top:1px solid #181818;display:flex;gap:8px;align-items:center">
+    <button onclick="sendChatPhoto()" style="background:#262626;color:#fff;border:none;width:40px;height:40px;border-radius:50%;font-size:18px">📷</button>
+    <input id="msgInp" oninput="toggleChatActionBtn()" class="inp" style="margin:0;border-radius:20px;flex:1" placeholder="رسالة...">
+    <button id="micBtn" onclick="toggleVoiceRec()" style="background:#262626;color:#fff;border:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center"><svg class="ico" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></button>
+    <button id="sendTxtBtn" onclick="sendMsg()" style="display:none;background:#0095f6;color:#fff;border:none;width:42px;height:42px;border-radius:50%;align-items:center;justify-content:center"><svg class="ico" style="width:20px;height:20px;stroke:#fff" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
   </div>
-</div>
+  </div>
+  
 
 <div id="callModal" class="modal" style="background:rgba(10,10,15,.98);justify-content:space-between;align-items:center;padding:60px 20px;text-align:center">
   <div>
@@ -280,49 +263,56 @@ svg.ico.liked{fill:#ff3040;stroke:#ff3040;animation:pop .28s ease}
   </div>
   <button onclick="endCall()" style="width:68px;height:68px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:26px">📵</button>
           </div>
-      <script>
+     <script>
 const proto = 'https:' + '//';
 const DB_URL = proto + 'laqta-1e281-default-rtdb.' + 'https://firebaseio.com';
 const AI_ID = 'flosta_ai';
 const LOGO_SVG = 'data:image/svg+xml,%3Csvg xmlns=%22http:' + 'https://w3.org viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%23f09433%22/%3E%3Cstop offset=%2250%25%22 stop-color=%22%23dc2743%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%23bc1888%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22url(%23g)%22/%3E%3Crect x=%2224%22 y=%2224%22 width=%2252%22 height=%2252%22 rx=%2214%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2212%22 fill=%22none%22 stroke=%22white%22 stroke-width=%226%22/%3E%3Ccircle cx=%2265%22 cy=%2235%22 r=%223.5%22 fill=%22white%22/%3E%3C/svg%3E';
+const BANNER_SVG = 'data:image/svg+xml,%3Csvg xmlns=%22http:' + 'https://w3.org viewBox=%220 0 600 400%22%3E%3Cdefs%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%231e1b4b%22/%3E%3Cstop offset=%2250%25%22 stop-color=%22%23831843%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%239a3412%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22600%22 height=%22400%22 fill=%22url(%23b)%22/%3E%3Ctext x=%22300%22 y=%22190%22 font-size=%2252%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22white%22%3EFlosta • فلوستا%3C/text%3E%3Ctext x=%22300%22 y=%22245%22 font-size=%2222%22 text-anchor=%22middle%22 fill=%22%23fde047%22%3Eشارك لحظاتك واربح كاش يومياً 💸✨%3C/text%3E%3C/svg%3E';
 
-let st = JSON.parse(localStorage.getItem('flosta_clean_v1') || 'null') || {
+let st = JSON.parse(localStorage.getItem('flosta_v2') || 'null') || {
   me: null,
+  savedAccs: [],
   users: [
-    { id: 'official', name: 'فلوستا الرسمي', user: 'flosta', pass: 'flosta2026', bio: 'الحساب الرسمي لمنصة فلوستا (Flosta) ✨ شارك لحظاتك واربح كاش يومياً 💸', pic: LOGO_SVG, pts: 99999, coins: 99999, fakeFol: '1M', followers: ['agent', AI_ID], following: ['agent', AI_ID] },
-    { id: 'agent', name: 'وكيل فلوستا المالي', user: 'flosta_agent', pass: 'agent2026', bio: 'الوكيل الرسمي لشحن العملات وسحب الأرباح عبر شام كاش وسيريتل كاش وUSDT 💳', pic: LOGO_SVG, pts: 50000, coins: 50000, fakeFol: '100K', followers: ['official'], following: ['official'] },
-    { id: AI_ID, name: 'Flosta AI ✨', user: 'flosta_ai', pass: 'ai_lock_99', bio: 'مساعدك الذكي والمرح في فلوستا 🤖✨ أسولف وأضحك وأصمملك صور خرافية (بدون برمجة 😄)', pic: LOGO_SVG, pts: 0, coins: 0, fakeFol: '500K', followers: ['official'], following: [] }
+    { id: 'official', name: 'فلوستا الرسمي', user: 'flosta', pass: 'flosta2026', bio: 'الحساب الرسمي لمنصة فلوستا (Flosta) ✨ خزينة الأرباح والإدارة 💸', pic: LOGO_SVG, pts: 0, coins: 99999, fakeFol: '1M', followers: ['agent', AI_ID], following: ['agent', AI_ID] },
+    { id: 'agent', name: 'وكيل فلوستا المالي', user: 'flosta_agent', pass: 'agent2026', bio: 'الوكيل الرسمي لشحن العملات وسحب الأرباح عبر شام كاش وUSDT 💳', pic: LOGO_SVG, pts: 0, coins: 50000, fakeFol: '100K', followers: ['official'], following: ['official'] },
+    { id: AI_ID, name: 'Flosta AI ✨', user: 'flosta_ai', pass: 'ai_lock_99', bio: 'مساعدك الذكي والمرح في فلوستا 🤖✨ أسولف وأصمملك صور خرافية (بدون برمجة 😄)', pic: LOGO_SVG, pts: 0, coins: 0, fakeFol: '500K', followers: ['official'], following: [] }
   ],
   posts: [
-    { id: 'p1', uid: 'official', type: 'post', img: 'https://unsplash.com', cap: 'أهلاً بكم في تطبيق فلوستا (Flosta) الرسمي! 📸✨ اجمع النقاط من الإعلانات والمهام واسحب أرباحك عبر شام كاش مع الوكيل @flosta_agent 💸', likes: ['official', 'agent'] }
+    { id: 'p1', uid: 'official', type: 'post', isVid: false, img: BANNER_SVG, cap: 'أهلاً بكم في تطبيق فلوستا (Flosta) الرسمي! 📸✨ اجمع النقاط من الإعلانات والمهام واسحب أرباحك عبر شام كاش مع الوكيل @flosta_agent 💸', likes: ['official', 'agent'], comments: [{ user: 'flosta_agent', text: 'جاهزون لاستقبال طلبات السحب عبر شام كاش على مدار الساعة 💳✨' }] }
   ],
+  stories: [],
   chats: {}
 };
 
-let isReg = true, activeChat = null, profTab = 'posts', callStream = null;
+let isReg = true, activeChat = null, profTab = 'posts', activePostId = null, liveTapsCnt = 0, callStream = null, mediaRec = null, audioChunks = [];
 
 function save() {
-  localStorage.setItem('flosta_clean_v1', JSON.stringify(st));
-  fetch(DB_URL, { method: 'PUT', body: JSON.stringify({ users: st.users, posts: st.posts, chats: st.chats }) }).catch(() => {});
+  localStorage.setItem('flosta_v2', JSON.stringify(st));
+  fetch(DB_URL, { method: 'PUT', body: JSON.stringify({ users: st.users, posts: st.posts, stories: st.stories, chats: st.chats }) }).catch(() => {});
 }
 
 function syncCloud() {
   fetch(DB_URL).then(r => r.json()).then(d => {
     if (!d) return;
     if (d.users) d.users.forEach(cu => {
-      const idx = st.users.findIndex(u => u.user === cu.user);
+      const idx = st.users.findIndex(u => u.id === cu.id || u.user === cu.user);
       if (idx === -1) st.users.push(cu);
-      else if (st.me && st.me.user === cu.user) {
-        st.me.pts = Math.max(st.me.pts || 0, cu.pts || 0);
-        st.me.coins = Math.max(st.me.coins || 0, cu.coins || 0);
+      else {
+        st.users[idx].name = cu.name; st.users[idx].user = cu.user; st.users[idx].bio = cu.bio; st.users[idx].pic = cu.pic;
+        st.users[idx].pts = Math.max(st.users[idx].pts || 0, cu.pts || 0);
+        st.users[idx].coins = Math.max(st.users[idx].coins || 0, cu.coins || 0);
       }
+      if (st.me && st.me.id === cu.id) st.me = st.users.find(x => x.id === cu.id);
     });
-    if (d.posts && d.posts.length > st.posts.length) st.posts = d.posts;
+    if (d.posts && d.posts.length >= st.posts.length) st.posts = d.posts;
+    if (d.stories) st.stories = d.stories;
     if (d.chats) st.chats = Object.assign({}, st.chats, d.chats);
-    localStorage.setItem('flosta_clean_v1', JSON.stringify(st));
-    if (st.me) renderAll();
+    localStorage.setItem('flosta_v2', JSON.stringify(st));
+    if (st.me) { renderAll(); if (activeChat) renderMsgs(); }
   }).catch(() => {});
 }
+setInterval(syncCloud, 3500);
 
 function setAuthMode(reg) {
   isReg = reg;
@@ -335,37 +325,44 @@ function setAuthMode(reg) {
   document.getElementById('authBtn').innerText = reg ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
 }
 
-function doAuth() {
+async function doAuth() {
   const u = document.getElementById('aUser').value.trim().toLowerCase().replace(/\s+/g, '_');
   const p = document.getElementById('aPass').value.trim();
   const n = document.getElementById('aName').value.trim() || u;
   const ref = document.getElementById('aRef').value.trim().toLowerCase();
   if (!u || !p) return alert('يرجى إدخال اسم المستخدم وكلمة المرور');
+  try { const r = await fetch(DB_URL); const d = await r.json(); if (d && d.users) d.users.forEach(cu => { if (!st.users.find(x => x.user === cu.user)) st.users.push(cu); }); } catch(e){}
   if (isReg) {
     if (st.users.some(x => x.user === u)) return alert('هذا اليوزر (@' + u + ') محجوز مسبقاً! اختر يوزر آخر.');
     const newU = { id: 'u_' + Date.now(), name: n, user: u, pass: p, bio: 'عضو في مجتمع فلوستا ✨', pic: LOGO_SVG, pts: 50, coins: 20, followers: ['official'], following: ['official', 'agent', AI_ID] };
     if (ref) { const inv = st.users.find(x => x.user === ref); if (inv) inv.pts = (inv.pts || 0) + 100; }
-    st.users.push(newU);
-    st.me = newU;
+    st.users.push(newU); st.me = newU;
   } else {
     const found = st.users.find(x => x.user === u && x.pass === p);
     if (!found) return alert('اسم المستخدم أو كلمة المرور غير صحيحة!');
     st.me = found;
   }
+  if (!st.savedAccs) st.savedAccs = [];
+  if (!st.savedAccs.includes(st.me.id)) st.savedAccs.push(st.me.id);
   save(); boot();
 }
-
-function logout() { st.me = null; localStorage.setItem('flosta_clean_v1', JSON.stringify(st)); location.reload(); }
+       function logout() { st.me = null; localStorage.setItem('flosta_v2', JSON.stringify(st)); location.reload(); }
+function addAnotherAccount() { closeModal('switchModal'); st.me = null; boot(); }
+function openSwitchModal() {
+  document.getElementById('switchModal').classList.add('open');
+  const list = (st.savedAccs || []).map(id => st.users.find(u => u.id === id)).filter(Boolean);
+  document.getElementById('savedAccList').innerHTML = list.map(u => `
+    <div onclick="switchToAcc('${u.id}')" style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2c2c2e;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:10px"><img src="${u.pic}" style="width:40px;height:40px;border-radius:50%"><b>@${u.user}</b></div>
+      <span>${st.me && st.me.id === u.id ? '✅' : '➔'}</span>
+    </div>`).join('');
+}
+function switchToAcc(id) { const u = st.users.find(x => x.id === id); if (u) { st.me = u; save(); closeModal('switchModal'); renderAll(); } }
 
 function boot() {
   syncCloud();
-  if (!st.me) {
-    document.getElementById('authScr').style.display = 'flex';
-    document.getElementById('mainApp').style.display = 'none';
-    return;
-  }
-  document.getElementById('authScr').style.display = 'none';
-  document.getElementById('mainApp').style.display = 'block';
+  if (!st.me) { document.getElementById('authScr').style.display = 'flex'; document.getElementById('mainApp').style.display = 'none'; return; }
+  document.getElementById('authScr').style.display = 'none'; document.getElementById('mainApp').style.display = 'block';
   renderAll();
 }
 
@@ -378,47 +375,54 @@ function goTab(id, btn) {
 }
 
 function renderAll() {
+  const blocked = st.me.blocked || [];
   document.getElementById('topCoins').innerText = st.me.coins || 0;
   document.getElementById('wPts').innerText = st.me.pts || 0;
   document.getElementById('wCoins').innerText = st.me.coins || 0;
   document.getElementById('wUsd').innerText = ((st.me.pts || 0) / 1000).toFixed(2);
 
-  document.getElementById('storiesBar').innerHTML = st.users.map((u, i) => `
-    <div class="st-item" onclick="${i === 0 ? `openLiveRoom('${u.name}','${u.pic}')` : `openChatWith('${u.id}')`}">
+  const visibleUsers = st.users.filter(u => !blocked.includes(u.id));
+  document.getElementById('storiesBar').innerHTML = visibleUsers.map((u, i) => {
+    const uStory = (st.stories || []).slice().reverse().find(s => s.uid === u.id);
+    const act = i === 0 ? `openLiveRoom('${u.name}','${u.pic}')` : (uStory ? `viewStory('${uStory.id}')` : `openChatWith('${u.id}')`);
+    return `<div class="st-item" onclick="${act}">
       <div class="st-ring ${i === 0 ? 'live' : ''}"><img src="${u.pic}"></div>
       ${i === 0 ? '<span class="live-pill">LIVE</span>' : ''}
       <span style="font-size:11px;color:#e5e5e5">${u.user}</span>
-    </div>`).join('');
-
-  document.getElementById('feedList').innerHTML = st.posts.slice().reverse().map(p => {
-    const u = st.users.find(x => x.id === p.uid) || st.users[0];
-    const liked = p.likes.includes(st.me.id);
-    const isSaved = (st.me.saved || []).includes(p.id);
-    return `<div class="post">
-      <div class="post-hd">
-        <div class="post-u" onclick="openChatWith('${u.id}')"><img src="${u.pic}"><b style="font-size:14px">${u.user}</b><span class="v-badge">✓</span></div>
-        <span style="color:#8e8e8e">•••</span>
-      </div>
-      <div class="media-wrap" ondblclick="doubleTapLike(this,'${p.id}')">
-        <img class="post-img" src="${p.img}">
-      </div>
-      <div class="post-act">
-        <div class="act-grp">
-          <span onclick="toggleLike('${p.id}')" style="cursor:pointer"><svg class="ico ${liked ? 'liked' : ''}" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
-          <span onclick="openChatWith('${u.id}')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
-          <span onclick="alert('تم نسخ رابط المنشور لمشاركته!')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
-        </div>
-        <span onclick="toggleSave('${p.id}')" style="cursor:pointer"><svg class="ico" style="${isSaved ? 'fill:#fff' : ''}" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
-      </div>
-      <div style="padding:0 14px;font-size:13px"><b>${p.likes.length} إعجاب</b><p style="margin-top:4px;line-height:1.4"><b>${u.user}</b> ${p.cap}</p></div>
     </div>`;
   }).join('');
 
-  document.getElementById('exploreGrid').innerHTML = st.posts.map(p => `<img src="${p.img}">`).join('');
-  document.getElementById('reelsList').innerHTML = st.posts.slice().reverse().map(p => {
+  const visPosts = st.posts.filter(p => !blocked.includes(p.uid));
+  document.getElementById('feedList').innerHTML = visPosts.slice().reverse().map(p => {
     const u = st.users.find(x => x.id === p.uid) || st.users[0];
     const liked = p.likes.includes(st.me.id);
-    return `<div class="reel-box" ondblclick="doubleTapLike(this,'${p.id}')"><img src="${p.img}"><div class="reel-info"><b>@${u.user} <span class="v-badge">✓</span></b><p style="font-size:13px;margin-top:4px">${p.cap}</p></div><div class="reel-side"><span onclick="toggleLike('${p.id}')"><svg class="ico ${liked ? 'liked' : ''}" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><span onclick="openChatWith('${u.id}')"><svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span></div></div>`;
+    const isSaved = (st.me.saved || []).includes(p.id);
+    const mediaTag = p.isVid ? `<video class="post-img" src="${p.img}" controls playsinline></video>` : `<img class="post-img" src="${p.img}">`;
+    return `<div class="post">
+      <div class="post-hd">
+        <div class="post-u" onclick="openChatWith('${u.id}')"><img src="${u.pic}"><b style="font-size:14px">${u.user}</b><span class="v-badge">✓</span></div>
+        <span onclick="openPostOpts('${p.id}')" style="color:#8e8e8e;cursor:pointer;padding:4px 8px">•••</span>
+      </div>
+      <div class="media-wrap" ondblclick="doubleTapLike(this,'${p.id}')">${mediaTag}</div>
+      <div class="post-act">
+        <div class="act-grp">
+          <span onclick="toggleLike('${p.id}')" style="cursor:pointer"><svg class="ico ${liked ? 'liked' : ''}" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+          <span onclick="openComments('${p.id}')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+          <span onclick="sharePost('${p.id}')" style="cursor:pointer"><svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+        </div>
+        <span onclick="toggleSave('${p.id}')" style="cursor:pointer"><svg class="ico" style="${isSaved ? 'fill:#fff' : ''}" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+      </div>
+      <div style="padding:0 14px;font-size:13px"><b>${p.likes.length} إعجاب</b> • <span onclick="openComments('${p.id}')" style="color:#8e8e8e;cursor:pointer">${(p.comments||[]).length} تعليق</span><p style="margin-top:4px;line-height:1.4"><b>${u.user}</b> ${p.cap}</p></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('exploreGrid').innerHTML = visPosts.filter(p => !p.isVid).map(p => `<img src="${p.img}">`).join('');
+  document.getElementById('reelsList').innerHTML = visPosts.slice().reverse().map(p => {
+    const u = st.users.find(x => x.id === p.uid) || st.users[0];
+    const liked = p.likes.includes(st.me.id);
+    const isSaved = (st.me.saved || []).includes(p.id);
+    const rMedia = p.isVid ? `<video src="${p.img}" style="width:100%;height:100%;object-fit:cover" controls loop playsinline></video>` : `<img src="${p.img}">`;
+    return `<div class="reel-box" ondblclick="doubleTapLike(this,'${p.id}')">${rMedia}<div class="reel-info"><b>@${u.user} <span class="v-badge">✓</span></b><p style="font-size:13px;margin-top:4px">${p.cap}</p></div><div class="reel-side"><span onclick="toggleLike('${p.id}')"><svg class="ico ${liked ? 'liked' : ''}" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><span onclick="openComments('${p.id}')"><svg class="ico" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span onclick="sharePost('${p.id}')"><svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span><span onclick="toggleSave('${p.id}')"><svg class="ico" style="${isSaved ? 'fill:#fff' : ''}" viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span></div></div>`;
   }).join('');
 
   document.getElementById('pTopUser').innerText = st.me.user;
@@ -429,42 +433,55 @@ function renderAll() {
   document.getElementById('pPostsCnt').innerText = myPosts.length;
   document.getElementById('pFolCnt').innerText = st.me.fakeFol || (st.me.followers || []).length;
   document.getElementById('pFingCnt').innerText = (st.me.following || []).length;
-          const showPosts = profTab === 'saved' ? st.posts.filter(p => (st.me.saved || []).includes(p.id)) : myPosts;
-  document.getElementById('profGrid').innerHTML = showPosts.map(p => `<img src="${p.img}">`).join('');
+  const showPosts = profTab === 'saved' ? st.posts.filter(p => (st.me.saved || []).includes(p.id)) : myPosts;
+  document.getElementById('profGrid').innerHTML = showPosts.filter(p => !p.isVid).map(p => `<img src="${p.img}">`).join('');
   renderSearch();
-}
-
-function doubleTapLike(el, pid) {
+       }
+       function doubleTapLike(el, pid) {
   const h = document.createElementNS('http:' + 'https://w3.org', 'svg');
-  h.setAttribute('viewBox', '0 0 24 24');
-  h.setAttribute('class', 'burst-heart');
+  h.setAttribute('viewBox', '0 0 24 24'); h.setAttribute('class', 'burst-heart');
   h.innerHTML = '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>';
-  el.appendChild(h);
-  setTimeout(() => h.remove(), 800);
+  el.appendChild(h); setTimeout(() => h.remove(), 800);
   const p = st.posts.find(x => x.id === pid);
   if (p && !p.likes.includes(st.me.id)) { p.likes.push(st.me.id); save(); renderAll(); }
 }
-
-function toggleLike(pid) {
-  const p = st.posts.find(x => x.id === pid);
-  if (!p) return;
-  const i = p.likes.indexOf(st.me.id);
-  if (i === -1) p.likes.push(st.me.id); else p.likes.splice(i, 1);
-  save(); renderAll();
-}
-
-function toggleSave(pid) {
-  if (!st.me.saved) st.me.saved = [];
-  const i = st.me.saved.indexOf(pid);
-  if (i === -1) st.me.saved.push(pid); else st.me.saved.splice(i, 1);
-  save(); renderAll();
-}
-
+function toggleLike(pid) { const p = st.posts.find(x => x.id === pid); if (!p) return; const i = p.likes.indexOf(st.me.id); if (i === -1) p.likes.push(st.me.id); else p.likes.splice(i, 1); save(); renderAll(); }
+function toggleSave(pid) { if (!st.me.saved) st.me.saved = []; const i = st.me.saved.indexOf(pid); if (i === -1) st.me.saved.push(pid); else st.me.saved.splice(i, 1); save(); renderAll(); }
 function switchProfTab(t) { profTab = t; goTab('scrProf'); }
+
+function openPostOpts(pid) { activePostId = pid; document.getElementById('postOptsModal').classList.add('open'); }
+function reportCurrentPost() {
+  closeModal('postOptsModal');
+  const cid = [st.me.id, 'official'].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = [];
+  st.chats[cid].push({ from: st.me.id, text: '🚩 بلاغ جديد على المنشور رقم: ' + activePostId });
+  save(); alert('تم إرسال البلاغ لإدارة فلوستا (@flosta) بنجاح ✅');
+}
+function blockCurrentUser() {
+  closeModal('postOptsModal');
+  const p = st.posts.find(x => x.id === activePostId);
+  if (!p || p.uid === st.me.id || p.uid === 'official') return alert('لا يمكن حظر هذا الحساب!');
+  if (!st.me.blocked) st.me.blocked = [];
+  st.me.blocked.push(p.uid); save(); renderAll(); alert('تم حظر هذا المستخدم وإخفاء محتواه نهائياً 🚫');
+}
+
+function openComments(pid) {
+  activePostId = pid; document.getElementById('commentsModal').classList.add('open');
+  const p = st.posts.find(x => x.id === pid);
+  document.getElementById('commentsList').innerHTML = (p.comments || []).map(c => `<div><b>@${c.user}:</b> ${c.text}</div>`).join('') || '<div style="color:#8e8e8e;text-align:center">لا توجد تعليقات بعد</div>';
+}
+function addComment() {
+  const inp = document.getElementById('cmtInp'); if (!inp.value.trim()) return;
+  const p = st.posts.find(x => x.id === activePostId);
+  if (!p.comments) p.comments = [];
+  p.comments.push({ user: st.me.user, text: inp.value.trim() });
+  inp.value = ''; save(); openComments(activePostId); renderAll();
+}
+function sharePost(pid) { alert('تم نسخ رابط المنشور/الريلز لمشاركته مع أصدقائك ✈️✨'); }
 
 function renderSearch() {
   const q = document.getElementById('searchInp').value.trim().toLowerCase();
-  document.getElementById('searchUsers').innerHTML = q ? st.users.filter(u => u.user.includes(q) || u.name.includes(q)).map(u => `
+  const blocked = st.me.blocked || [];
+  document.getElementById('searchUsers').innerHTML = q ? st.users.filter(u => !blocked.includes(u.id) && (u.user.includes(q) || u.name.includes(q))).map(u => `
     <div onclick="openChatWith('${u.id}')" style="display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer">
       <img src="${u.pic}" style="width:42px;height:42px;border-radius:50%"><div><b>${u.name} <span class="v-badge">✓</span></b><div style="font-size:12px;color:#8e8e8e">@${u.user} • ${u.fakeFol || (u.followers||[]).length} متابع</div></div>
     </div>`).join('') : '';
@@ -479,94 +496,110 @@ function publishPost() {
   const file = document.getElementById('postFile').files[0];
   const cap = document.getElementById('postCap').value.trim();
   const type = document.getElementById('postType').value;
-  if (!file) return alert('اختر صورة أولاً!');
+  if (!file) return alert('اختر صورة أو فيديو أولاً!');
+  const isVid = file.type.startsWith('video');
   const r = new FileReader();
   r.onload = function(e) {
-    st.posts.push({ id: 'p_' + Date.now(), uid: st.me.id, type: type, img: e.target.result, cap: cap, likes: [] });
+    if (type === 'story') {
+      if (!st.stories) st.stories = [];
+      st.stories.push({ id: 's_' + Date.now(), uid: st.me.id, isVid: isVid, img: e.target.result, cap: cap });
+    } else {
+      st.posts.push({ id: 'p_' + Date.now(), uid: st.me.id, type: type, isVid: isVid, img: e.target.result, cap: cap, likes: [], comments: [] });
+    }
     save(); closeModal('postModal'); renderAll();
   };
   r.readAsDataURL(file);
 }
 
-function editProfile() {
-  const b = prompt('اكتب البايو الجديد:', st.me.bio);
-  if (b !== null) { st.me.bio = b; save(); renderAll(); }
+function viewStory(sid) {
+  const s = (st.stories || []).find(x => x.id === sid); if (!s) return;
+  const u = st.users.find(x => x.id === s.uid) || st.users[0];
+  document.getElementById('stUserPic').src = u.pic; document.getElementById('stUserName').innerText = u.user;
+  document.getElementById('stCapTxt').innerText = s.cap || '';
+  document.getElementById('stMediaBox').innerHTML = s.isVid ? `<video src="${s.img}" style="width:100%;max-height:80vh" autoplay controls playsinline></video>` : `<img src="${s.img}" style="width:100%;max-height:80vh;object-fit:contain">`;
+  document.getElementById('storyViewModal').classList.add('open');
 }
 
+function editProfile() { openEditModal(); }
+function openEditModal() {
+  document.getElementById('editPicPrev').src = st.me.pic;
+  document.getElementById('editNameInp').value = st.me.name;
+  document.getElementById('editUserInp').value = st.me.user;
+  document.getElementById('editBioInp').value = st.me.bio;
+  document.getElementById('editProfModal').classList.add('open');
+}
+function saveProfileEdits() {
+  const newName = document.getElementById('editNameInp').value.trim();
+  const newUser = document.getElementById('editUserInp').value.trim().toLowerCase().replace(/\s+/g, '_');
+  const newBio = document.getElementById('editBioInp').value.trim();
+  if (!newName || !newUser) return alert('الاسم واليوزر مطلوبان!');
+  if (newUser !== st.me.user && st.users.some(x => x.user === newUser)) return alert('هذا اليوزر محجوز مسبقاً!');
+  st.me.name = newName; st.me.user = newUser; st.me.bio = newBio;
+  const idx = st.users.findIndex(x => x.id === st.me.id); if (idx !== -1) st.users[idx] = st.me;
+  save(); closeModal('editProfModal'); renderAll();
+}
 function changeAvatar() {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
-  inp.onchange = e => { const r = new FileReader(); r.onload = ev => { st.me.pic = ev.target.result; save(); renderAll(); }; r.readAsDataURL(e.target.files[0]); };
+  inp.onchange = e => { const r = new FileReader(); r.onload = ev => { st.me.pic = ev.target.result; if(document.getElementById('editPicPrev')) document.getElementById('editPicPrev').src = ev.target.result; save(); renderAll(); }; r.readAsDataURL(e.target.files[0]); };
   inp.click();
 }
 
+function creditOfficial(pts) { const off = st.users.find(x => x.id === 'official'); if (off) off.pts = (off.pts || 0) + pts; }
 function convertPtsToCoins() {
-  const pts = st.me.pts || 0;
-  if (pts < 10) return alert('تحتاج على الأقل 10 نقاط للتحويل إلى عملات ذهبية!');
-  const amt = parseInt(prompt('كم نقطة تريد تحويلها إلى عملات ذهبية؟ (رصيدك: ' + pts + ' نقطة)', pts));
-  if (!amt || amt <= 0 || amt > pts) return alert('رقم غير صحيح!');
-  st.me.pts -= amt;
-  st.me.coins = (st.me.coins || 0) + amt;
-  save(); renderAll();
-  alert('تم تحويل ' + amt + ' نقطة إلى عملات ذهبية بنجاح 🪙✨');
+  const pts = st.me.pts || 0; if (pts < 10) return alert('تحتاج على الأقل 10 نقاط!');
+  const amt = parseInt(prompt('كم نقطة تريد تحويلها لعملات؟ (رصيدك: ' + pts + ')', pts));
+  if (!amt || amt <= 0 || amt > pts) return;
+  st.me.pts -= amt; st.me.coins = (st.me.coins || 0) + amt; save(); renderAll(); alert('تم التحويل لعملات ذهبية 🪙✨');
 }
-
-function watchAdEarn() {
-  st.me.pts = (st.me.pts || 0) + 1;
-  save(); renderAll();
-  alert('تم احتساب مشاهدة الإعلان! +1 نقطة أُضيفت لمحفظتك ⭐✨');
-}
-
-function completeOffer(pts) {
-  st.me.pts = (st.me.pts || 0) + pts;
-  save(); renderAll();
-  alert('مبروك! تم إضافة +' + pts + ' نقطة إلى محفظتك في فلوستا 🎉');
-}
+function watchAdEarn() { st.me.pts = (st.me.pts || 0) + 1; creditOfficial(1); save(); renderAll(); alert('+1 نقطة أُضيفت لمحفظتك ⭐'); }
+function completeOffer(pts) { st.me.pts = (st.me.pts || 0) + pts; creditOfficial(Math.round(pts * 0.43)); save(); renderAll(); alert('مبروك! +' + pts + ' نقطة 🎉'); }
 
 function requestWithdraw() {
-  const phone = document.getElementById('wPhone').value.trim();
-  const method = document.getElementById('wMethod').value;
-  if (!phone) return alert('يرجى إدخال رقم حساب شام كاش أو رقم الهاتف!');
-  if ((st.me.pts || 0) < 1000) return alert('الحد الأدنى للسحب هو 1,000 نقطة ($1.00)');
+  const phone = document.getElementById('wPhone').value.trim(), method = document.getElementById('wMethod').value;
+  if (!phone) return alert('أدخل رقم حساب شام كاش أو الهاتف!');
+  if ((st.me.pts || 0) < 1000) return alert('الحد الأدنى للسحب 1,000 نقطة ($1.00)');
   const usd = ((st.me.pts || 0) / 1000).toFixed(2);
-  const cid = [st.me.id, 'agent'].sort().join('_');
-  if (!st.chats[cid]) st.chats[cid] = [];
-  st.chats[cid].push({ from: st.me.id, text: 'طلب سحب أرباح 💸\nالمبلغ: $' + usd + ' (' + st.me.pts + ' نقطة)\nالطريقة: ' + method + '\nالحساب/الرقم: ' + phone });
-  st.me.pts = 0;
-  save(); closeModal('walletModal'); openChatWith('agent');
+  const cid = [st.me.id, 'agent'].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = [];
+  st.chats[cid].push({ from: st.me.id, text: 'طلب سحب أرباح 💸\nالمبلغ: $' + usd + ' (' + st.me.pts + ' نقطة)\nالطريقة: ' + method + '\nالحساب: ' + phone });
+  st.me.pts = 0; save(); closeModal('walletModal'); openChatWith('agent');
 }
 
 function openLiveStart() { openLiveRoom(st.me.name, st.me.pic); }
 function openLiveRoom(name, pic) {
-  document.getElementById('liveHostName').innerText = name;
-  document.getElementById('liveBg').src = pic;
+  liveTapsCnt = 0; document.getElementById('liveTaps').innerText = '0';
+  document.getElementById('liveHostName').innerText = name; document.getElementById('liveBg').src = pic;
   document.getElementById('liveComments').innerHTML = '<div style="color:#fbbf24">✨ أهلاً بكم في البث المباشر على فلوستا!</div>';
   document.getElementById('liveModal').classList.add('open');
 }
-function toggleGifts() {
-  const b = document.getElementById('giftsBox');
-  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+function tapLiveHeart(e) {
+  liveTapsCnt++; document.getElementById('liveTaps').innerText = liveTapsCnt;
+  const h = document.createElement('div'); h.innerText = ['❤️','🔥','✨','💖'][liveTapsCnt % 4];
+  h.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;font-size:28px;pointer-events:none;z-index:999;animation:floatGift 1.2s ease forwards`;
+  document.body.appendChild(h); setTimeout(() => h.remove(), 1200);
 }
-function sendLiveComment() {
-  const inp = document.getElementById('liveInp');
-  if (!inp.value.trim()) return;
-  document.getElementById('liveComments').innerHTML += `<div><b>${st.me.user}:</b> ${inp.value.trim()}</div>`;
-  inp.value = '';
-}
+function shareLive() { alert('تم نسخ رابط البث المباشر لمشاركته مع أصدقائك ✈️📡'); }
+function toggleGifts() { const b = document.getElementById('giftsBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none'; }
+function sendLiveComment() { const inp = document.getElementById('liveInp'); if (!inp.value.trim()) return; document.getElementById('liveComments').innerHTML += `<div><b>${st.me.user}:</b> ${inp.value.trim()}</div>`; inp.value = ''; }
 function sendGift(label, cost) {
-  if ((st.me.coins || 0) < cost) return alert('رصيد العملات غير كافٍ! حوّل نقاطك لعملات من المحفظة أو اشحن عبر وكيل فلوستا @flosta_agent 🪙');
-  st.me.coins -= cost;
-  save(); renderAll();
+  if ((st.me.coins || 0) < cost) return alert('رصيد العملات غير كافٍ! حوّل نقاطك لعملات من المحفظة 🪙');
+  st.me.coins -= cost; creditOfficial(Math.round(cost * 0.3)); save(); renderAll();
   document.getElementById('liveComments').innerHTML += `<div style="color:#fbbf24;font-weight:700">🎁 أرسل ${st.me.user} هدية ${label} (${cost} عملة)!</div>`;
-  const anim = document.createElement('div');
-  anim.className = 'gift-anim';
+  const anim = document.createElement('div'); anim.className = 'gift-anim';
+         anim.className = 'gift-anim';
   anim.innerHTML = `<div style="font-size:64px">${label.split(' ')[0]}</div><div style="background:rgba(0,0,0,.8);padding:4px 14px;border-radius:20px;color:#fbbf24;font-weight:800">${st.me.user} أرسل ${label}!</div>`;
-  document.body.appendChild(anim);
-  setTimeout(() => anim.remove(), 2500);
+  document.body.appendChild(anim); setTimeout(() => anim.remove(), 2500);
+}
+
+function toggleChatActionBtn() {
+  const hasTxt = document.getElementById('msgInp').value.trim().length > 0;
+  document.getElementById('micBtn').style.display = hasTxt ? 'none' : 'flex';
+  document.getElementById('sendTxtBtn').style.display = hasTxt ? 'flex' : 'none';
 }
 
 function openChatList() {
   document.getElementById('chatListModal').classList.add('open');
-  document.getElementById('chatUsersList').innerHTML = st.users.filter(u => u.id !== st.me.id).map(u => `
+  const blocked = st.me.blocked || [];
+  document.getElementById('chatUsersList').innerHTML = st.users.filter(u => u.id !== st.me.id && !blocked.includes(u.id)).map(u => `
     <div onclick="openChatWith('${u.id}')" style="display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #161616;cursor:pointer">
       <img src="${u.pic}" style="width:48px;height:48px;border-radius:50%">
       <div><b>${u.name} <span class="v-badge">✓</span></b><div style="font-size:12px;color:#8e8e8e">@${u.user}</div></div>
@@ -574,57 +607,78 @@ function openChatList() {
 }
 
 function openChatWith(uid) {
-  activeChat = uid;
-  const u = st.users.find(x => x.id === uid);
-  document.getElementById('cAvatar').src = u.pic;
-  document.getElementById('cName').innerText = u.name;
-  document.getElementById('chatRoomModal').classList.add('open');
-  renderMsgs();
+  activeChat = uid; const u = st.users.find(x => x.id === uid);
+  document.getElementById('cAvatar').src = u.pic; document.getElementById('cName').innerText = u.name;
+  document.getElementById('chatRoomModal').classList.add('open'); renderMsgs();
 }
 
 function renderMsgs() {
-  const cid = [st.me.id, activeChat].sort().join('_');
-  const list = st.chats[cid] || [];
+  const cid = [st.me.id, activeChat].sort().join('_'), list = st.chats[cid] || [];
   document.getElementById('msgsBox').innerHTML = list.map(m => {
     const mine = m.from === st.me.id;
     return `<div style="align-self:${mine ? 'flex-start' : 'flex-end'};background:${mine ? '#0095f6' : '#262626'};padding:10px 14px;border-radius:18px;max-width:78%;font-size:14px;white-space:pre-line">
       ${m.text ? `<div>${m.text}</div>` : ''}
       ${m.img ? `<img src="${m.img}" style="width:100%;border-radius:12px;margin-top:6px">` : ''}
+      ${m.audio ? `<audio controls src="${m.audio}" style="width:200px;height:36px;margin-top:4px"></audio>` : ''}
     </div>`;
   }).join('');
 }
 
+function sendChatPhoto() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = e => {
+    const r = new FileReader();
+    r.onload = ev => {
+      const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = [];
+      st.chats[cid].push({ from: st.me.id, img: ev.target.result }); save(); renderMsgs();
+    };
+    r.readAsDataURL(e.target.files[0]);
+  };
+  inp.click();
+}
+
+async function toggleVoiceRec() {
+  const btn = document.getElementById('micBtn');
+  if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); btn.style.background = '#262626'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRec = new MediaRecorder(stream); audioChunks = [];
+    mediaRec.ondataavailable = e => audioChunks.push(e.data);
+    mediaRec.onstop = () => {
+      const r = new FileReader();
+      r.onload = ev => {
+        const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = [];
+        st.chats[cid].push({ from: st.me.id, audio: ev.target.result }); save(); renderMsgs();
+      };
+      r.readAsDataURL(new Blob(audioChunks, { type: 'audio/webm' }));
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRec.start(); btn.style.background = '#ef4444';
+  } catch (e) { alert('يرجى السماح بإذن الميكروفون للتسجيل الصوتي!'); }
+}
+
 function sendMsg() {
-  const inp = document.getElementById('msgInp');
-  const txt = inp.value.trim();
+  const inp = document.getElementById('msgInp'), txt = inp.value.trim();
   if (!txt || !activeChat) return;
-  const cid = [st.me.id, activeChat].sort().join('_');
-  if (!st.chats[cid]) st.chats[cid] = [];
+  const cid = [st.me.id, activeChat].sort().join('_'); if (!st.chats[cid]) st.chats[cid] = [];
   st.chats[cid].push({ from: st.me.id, text: txt });
-  inp.value = '';
-  save(); renderMsgs();
+  inp.value = ''; toggleChatActionBtn(); save(); renderMsgs();
 
   if (activeChat === AI_ID) {
     if (/(كود|برمج|html|css|javascript|python|سكريبت|هكر|اختراق)/i.test(txt)) {
-      setTimeout(() => { st.chats[cid].push({ from: AI_ID, text: 'ههه يا غالي أنا هنا عشان أونّسك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨' }); save(); renderMsgs(); }, 500);
+      setTimeout(() => { st.chats[cid].push({ from: AI_ID, text: 'ههه يا غالي أنا هنا عشان أونّسك وأصمملك صور رهيبة، أما البرمجة والأكواد فاعتذر منك بكل حب مالي فيها أبداً 😄✨' }); save(); renderMsgs(); }, 400);
       return;
     }
     if (/(صمم|ارسم|صورة|صوره|تخيل|draw|image)/i.test(txt)) {
       const clean = txt.replace(/(صمم لي|صمم|ارسم لي|ارسم|صورة|صوره)/gi, '').trim() || 'futuristic neon lion 4k';
       const url = proto + 'image.' + 'pollinations.ai' + '/prompt/' + encodeURIComponent(clean + ', ultra detailed, 4k') + '?width=768&height=768&nologo=true&seed=' + Math.floor(Math.random()*9999);
-      st.chats[cid].push({ from: AI_ID, text: 'تفضل يا مبدع، شو رأيك بهالتصميم؟ 😍🔥', img: url });
-      save(); renderMsgs();
-      return;
+      st.chats[cid].push({ from: AI_ID, text: 'تفضل يا مبدع، شو رأيك بهالتصميم؟ 😍🔥', img: url }); save(); renderMsgs(); return;
     }
     fetch(proto + 'text.' + 'pollinations.ai' + '/' + encodeURIComponent('أنت مساعد ذكي اسمك Flosta AI في تطبيق فلوستا. أسلوبك محترم جداً، مرح، خفيف الظل، تضحك وتساعد في كل المواضيع عدا البرمجة. أجب بمرح على: ' + txt))
-          .then(r => r.text()).then(res => {
+      .then(r => r.text()).then(res => {
         const cleanRes = (res && !res.includes('Free limit') && !res.includes('http')) ? res.trim() : 'يا هلا وغلا! نورت فلوستا يا غالي 😄✨ أنا معك وجاهز أونّسك أو أصمملك صور خرافية!';
-        st.chats[cid].push({ from: AI_ID, text: cleanRes });
-        save(); renderMsgs();
-      }).catch(() => {
-        st.chats[cid].push({ from: AI_ID, text: 'يا هلا فيك يا غالي! 😄✨ أنا معك في فلوستا، احكيلي شو ببالك؟' });
-        save(); renderMsgs();
-      });
+        st.chats[cid].push({ from: AI_ID, text: cleanRes }); save(); renderMsgs();
+      }).catch(() => { st.chats[cid].push({ from: AI_ID, text: 'يا هلا فيك يا غالي! 😄✨ أنا معك في فلوستا، احكيلي شو ببالك؟' }); save(); renderMsgs(); });
   }
 }
 
@@ -633,18 +687,13 @@ async function startCall(type) {
   document.getElementById('callPeer').innerText = (type === 'video' ? 'مكالمة فيديو مع ' : 'مكالمة صوتية مع ') + (u ? u.name : '');
   document.getElementById('callStatus').innerText = 'يرن الآن في فلوستا 🔔...';
   document.getElementById('callModal').classList.add('open');
-  try {
-            callStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' });
-    document.getElementById('callStatus').innerText = 'متصل الآن • الصوت نشط 🔊';
-  } catch (e) { document.getElementById('callStatus').innerText = 'يرن الآن... (فعّل إذن الميكروفون)'; }
+  try { callStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'video' }); document.getElementById('callStatus').innerText = 'متصل الآن • الصوت نشط 🔊'; }
+  catch (e) { document.getElementById('callStatus').innerText = 'يرن الآن... (فعّل إذن الميكروفون)'; }
 }
-
-function endCall() {
-  document.getElementById('callModal').classList.remove('open');
-  if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; }
-}
+function endCall() { document.getElementById('callModal').classList.remove('open'); if (callStream) { callStream.getTracks().forEach(t => t.stop()); callStream = null; } }
 
 boot();
 </script>
 </body>
 </html>
+
